@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS runs (
+ player TEXT NOT NULL, game TEXT NOT NULL, state TEXT NOT NULL, rev INTEGER NOT NULL,
+ score INTEGER, finished INTEGER, PRIMARY KEY(player,game)
+);
+CREATE INDEX IF NOT EXISTS ranks ON runs(game,score DESC,finished);
+CREATE TABLE IF NOT EXISTS missions(day TEXT PRIMARY KEY, seed INTEGER NOT NULL);
