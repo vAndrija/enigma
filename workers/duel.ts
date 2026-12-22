@@ -1,3 +1,4 @@
+import {bonus} from '../packages/timing.ts'
 import {levelOf,type Level} from '../packages/levels.ts'
 import {notify} from './live.ts'
 import {Hono} from 'hono'
@@ -42,6 +43,6 @@ duel.post('/',async c=>{
  if(!result.meta.changes)return c.text('',409)
  await notify(c.env,'d:'+key)
  }
- const seats=match.seats.map(s=>({name:s.name,me:s.id===u.id,step:s.run?.step||0,points:s.run?.finished?score(s.run):null,elapsed:s.run?.finished?s.run.finished-s.run.started:null}))
+ const seats=match.seats.map(s=>({name:s.name,me:s.id===u.id,step:s.run?.step||0,points:s.run?.finished?score(s.run)+bonus(tier,s.run.finished-s.run.started):null,elapsed:s.run?.finished?s.run.finished-s.run.started:null}))
  return c.json({room:key,level:tier,seats,host:me===match.seats[0],hard:match.hard,run:me?.run?view(me.run,match.seed,en,match.hard,tier):null})
 })

@@ -1,3 +1,4 @@
+import {Speed,clock} from './speed'
 import {GameTitle} from './directory'
 import {label,levels,type Level} from '../packages/levels'
 import {feedback} from './feedback'
@@ -20,6 +21,7 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  if(action==='answer'&&answer!=='hint')feedback(next.run?.finished?'win':next.run?.step>run?.step?'good':'bad')
  if(next.run?.mistakes>run?.mistakes&&action==='answer')F(t('Pogrešno · −10','Incorrect · −10'))
  if(action==='answer'&&answer!=='hint')V('')
+ if(next.run)next.run.offset=next.run.serverNow-Date.now()
  M(next);T(Date.now());localStorage.latestDuel=next.room
  if(action!=='read'&&location.href===originUrl)history.replaceState(history.state,'','#duel-'+next.room)
  }catch(e){
@@ -38,13 +40,14 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  <small>1 VS 1　/　24 H</small><GameTitle id={'duel'}>{t('Dvoboj','Duel')}</GameTitle>{live&&<small role="status">🟢 {t('Uživo','Live')}</small>}
  {!run&&<p>{t('Izaberi nivo prije kreiranja duela. Pošalji link prijatelju. Igrate istih pet zadataka, svako u svom terminu. Više bodova pobjeđuje, a kod izjednačenja odlučuje vrijeme. Oba igrača se prijavljuju i vide nadimke.','Choose a level before creating a duel. Share a link. Solve the same five tasks at your own pace. Points decide, then elapsed time. Both players sign in and see nicknames.')}</p>}
  {!m&&!id?<div className="duelLevels">{levels.map(l=><button key={l} aria-pressed={level===l} onClick={()=>L(l)}>{label(l)}</button>)}</div>:<h3>{label(m?.level||level)}</h3>}
+ <Speed level={m?.level||level} en={en} run={run} now={now}/>
  {!m&&!id&&<><button className="tune" disabled={busy} onClick={()=>send('create')}>{t('Kreiraj duel','Create duel')}</button>
  {last&&<button onClick={()=>{location.hash='duel-'+last;location.reload()}}>{t('Posljednji duel','Latest duel')} ↗</button>}</>}
  {m&&<>
  {m.seats.map((s:any,i:number)=><aside key={i}>{s.name}{s.me?' ◉':''}<span>{s.points===null?s.step+'/5':s.points+' pts · '+(s.elapsed/1000).toFixed(2)+' s'}</span></aside>)}
  {m.host&&<button onClick={()=>navigator.clipboard.writeText(location.href).then(()=>F(t('Link kopiran','Link copied'))).catch(()=>F(location.href))}>↗ {t('Kopiraj poziv','Copy invite')}</button>}
  {!run&&<button disabled={busy} className="tune" onClick={()=>send('begin')}>{t('Započni igru','Start game')} →</button>}
- {run?.p&&<><aside>{Math.max(0,Math.floor((now-run.started)/1000))} s <span>{run.score} pts</span></aside><h2>{run.p.name}</h2><p>{run.p.task}</p>
+ {run?.p&&<><aside>{clock(now+(run.offset||0)-run.started)} <span>{run.score} pts</span></aside><h2>{run.p.name}</h2><p>{run.p.task}</p>
  {m.hard&&run.step===2?<section><Board data={run.p.data} set={V} answer={value} en={en}/></section>:<pre>{run.p.data}</pre>}
  <p>{run.past.join('  ·  ')}</p>
  <form onSubmit={e=>{e.preventDefault();if(!busy&&value)send('answer',value)}}>

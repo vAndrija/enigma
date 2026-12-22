@@ -1,3 +1,4 @@
+import {bonus} from './timing.ts'
 import {logic} from './logic.ts'
 import type {Level} from './levels.ts'
 import {expert} from './expert.ts'
@@ -51,5 +52,6 @@ export function advance(r:Run,seed:number,value:string,hard=false,level:Level=ha
 }
 export function view(r:Run,seed:number,en:boolean,hard=false,level:Level=hard?'hard':'easy'){
  const list=stages(seed,en,level),p=list[r.step]
- return {...r,score:score(r),past:list.slice(0,r.step).map(p=>p.answer),p:p&&{name:p.name,data:p.data,task:p.task,hint:r.hints.includes(r.step)?p.hint:null}}
+ const base=score(r),speed=r.finished?bonus(level,r.finished-r.started):0
+ return {...r,base,speed,score:base+speed,serverNow:Date.now(),past:list.slice(0,r.step).map(p=>p.answer),p:p&&{name:p.name,data:p.data,task:p.task,hint:r.hints.includes(r.step)?p.hint:null}}
 }

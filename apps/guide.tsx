@@ -1,7 +1,7 @@
 import {Effects,feedback} from './feedback'
 import React,{useRef,useState} from 'react'
 const lessons:Record<string,string[]>={
- train:['Izaberi nivo i dnevnu misiju ili trening.|Choose a level, then daily play or practice.','Četiri zadatka daju podatke za sef. Zapiši ih redom.|Four tasks provide clues for the vault. Keep them in order.','Pomoć košta 50 bodova, a greška 10. Sat kreće na start.|Hints cost 50 points and mistakes cost 10. The clock starts when you play.'],
+ train:['Izaberi nivo i dnevnu misiju ili trening.|Choose a level, then daily play or practice.','Četiri zadatka daju podatke za sef. Zapiši ih redom.|Four tasks provide clues for the vault. Keep them in order.','Pomoć košta 50 bodova, a greška 10. Brzina donosi do 500 dodatnih bodova.|Hints cost 50 points and mistakes cost 10. Speed earns up to 500 extra points.'],
  studio:['Izaberi fasciklu i otvori dokumente.|Choose a folder and inspect the documents.','Zakači važne dokaze na tablu. Uporedi vrijeme i iskaze.|Pin useful evidence. Cross-check times and testimonies.','Popuni izvještaj ili namjesti cifre na sefu.|File your report or set the safe dials.'],
  month:['Otvori današnji datum ili raniji neriješen dan.|Open today or any earlier unsolved day.','Riješi zadatak da sačuvaš dio priče u dosijeu.|Solve the puzzle to save the story fragment.','Posljednjeg dana poveži sve dokaze i predaj izvještaj.|On the last day combine all the evidence and file the report.'],
  night:['Počni na broju 1. Prevlači vodoravno ili uspravno.|Start at 1. Drag horizontally or vertically.','Prođi kroz brojeve po redu i koristi svako polje jednom.|Visit numbered stops in order and use every cell once.','Dodirni ranije polje da se vratiš. Završetak mora biti na 25. potezu.|Tap a visited cell to rewind. Reach the terminal on cell 25.'],
@@ -28,7 +28,7 @@ const examples:Record<string,[string,string[],number,string]>={
  lab:['Gdje se pomjera gornje lijevo polje nakon rotacije za 90° udesno?|Where does the upper left cell move after a 90° clockwise turn?',['↗','↙','↘'],0,'Zamisli tablu koja se okreće u smjeru kazaljke na satu.|Imagine the board rotating clockwise.'],
  cup:['Isti broj bodova. Koje vrijeme pobjeđuje?|Same score. Which time wins?',['02:10','02:03','02:08'],1,'Kod jednakih bodova pobjeđuje kraće vrijeme.|With equal points, the fastest wins.'],
  news:['Samo jedna osoba je ušla u 19:00. Iva je ušla u 18:55, Vuk poslije 19:00. Ko ostaje?|Only one entered at 19:00. Iva came at 18:55, Vuk after 19:00. Who remains?',['Iva','Vuk','Ana'],2,'Oba druga vremena isključuju se.|Both other times are excluded.'],
- duel:['Početnih 1.000 bodova, jedan trag i dvije greške. Koliko ostaje?|1,000 points, one hint and two mistakes. How many remain?',['930','940','980'],0,'1.000 − 50 − 10 − 10 = 930.|1,000 − 50 − 10 − 10 = 930.']
+ duel:['Prije bonusa za brzinu imaš 1.000 bodova, jedan trag i dvije greške. Koliko ostaje?|Before the time bonus, 1,000 points, one hint and two mistakes. How many remain?',['930','940','980'],0,'1.000 − 50 − 10 − 10 = 930.|1,000 − 50 − 10 − 10 = 930.']
 }
 function Demo({en,page}:{en:boolean,page:string}){
  const [question,choices,answer,why]=examples[page]

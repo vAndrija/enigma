@@ -105,3 +105,17 @@ test('four tiers, localized stages, full playthrough and hint limits',()=>{
  }
  }
 })
+
+import {bonus,bands} from './packages/timing.ts'
+test('time bands, cutoffs and penalties',()=>{
+ for(const l of ['easy','medium','hard','nightmare']){
+ const list=bands(l)
+ list.forEach(({limit,points},i)=>{
+ assert.equal(bonus(l,limit),points)
+ assert.equal(bonus(l,limit+1),list[i+1]?.points??0)
+ })
+ const r={...start(),step:5,started:100,finished:60100,hints:[2],mistakes:2}
+ assert.equal(view(r,1,false,false,l).score,1430)
+ assert.equal(view({...r,finished:undefined},1,false,false,l).score,930)
+ }
+})

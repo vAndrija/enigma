@@ -81,3 +81,7 @@
 .desk .night .sky{width:30%;max-width:148px}
 .desk .night h2{margin-left:0;text-align:left;max-width:70%}
 @media(max-width:390px){.desk .night h2{font-size:clamp(21px,6vw,24px)}}
+.desk .middle .speedInfo,.desk .middle .speedResult{display:block;background:#21233b;color:#eef0ff;border:1px solid #414566;border-radius:14px;padding:13px 16px;margin:12px 0;font:14px/1.5 system-ui;text-align:left}
+.desk .middle .speedInfo summary,.desk .middle .speedResult strong{color:#ffdc92;font:bold 14px/1.5 system-ui;cursor:pointer}
+.desk .middle .speedInfo p,.desk .middle .speedResult p{color:#d3d8f8;font:14px/1.5 system-ui;margin:7px 0}
+.desk .middle .speedInfo>div{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid #ffffff20;font-variant-numeric:tabular-nums}

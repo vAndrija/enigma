@@ -85,8 +85,8 @@ for(const name of ['one','two']){
  for(const task of expert(seed)){
  match=await call(duel,name,{room:duelId,action:'answer',rev:match.run.rev,value:task.answer})
  }
- assert.equal(match.run.score,1000)
+ assert.equal(match.run.score,1500)
 }
 const resultDuel=await call(duel,'one',{room:duelId,action:'read'})
-assert(resultDuel.seats.every(x=>x.points===1000))
+assert(resultDuel.seats.every(x=>x.points===1500))
 console.log('Duel start and completion OK')

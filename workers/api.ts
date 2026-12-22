@@ -1,3 +1,5 @@
+import {bands} from '../packages/timing.ts'
+import type {Level} from '../packages/levels.ts'
 import {levelOf,prefix,levels} from '../packages/levels.ts'
 import {autoEdition} from './editions.ts'
 import {prepare} from './planner.ts'
@@ -41,12 +43,17 @@ function week(date:string){
  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
  return 'cup-'+d.toISOString().slice(0,10)
 }
-const standings="SELECT r.score,r.player=? AS me, r.finished-json_extract(r.state,'$.started') elapsed,CASE WHEN a.listed=1 THEN p.nickname END name FROM runs r LEFT JOIN agents a ON a.player=r.player LEFT JOIN profiles p ON p.id=r.player WHERE r.game=? AND r.finished IS NOT NULL ORDER BY r.score DESC,elapsed,r.finished LIMIT 10"
+// Runs store base XP. Compute speed for every finisher, including older entries.
+const duration="r.finished-json_extract(r.state,'$.started')"
+function standings(level:Level){
+ const speed=bands(level).map(b=>'WHEN '+duration+' BETWEEN 0 AND '+b.limit+' THEN '+b.points).join(' ')
+ return `SELECT r.score+(CASE ${speed} ELSE 0 END) AS score,r.player=? AS me,${duration} elapsed,CASE WHEN a.listed=1 THEN p.nickname END name FROM runs r LEFT JOIN agents a ON a.player=r.player LEFT JOIN profiles p ON p.id=r.player WHERE r.game=? AND r.finished IS NOT NULL ORDER BY score DESC,elapsed,r.finished LIMIT 10`
+}
 app.get('/cup',async c=>{
  c.header('Cache-Control','no-store')
  const id=await player(c),game=week(day())
  const entry=id?await c.env.DB.prepare('SELECT finished FROM runs WHERE player=? AND game=?').bind(id,game).first<{finished:number|null}>():null
- const board=(await c.env.DB.prepare(standings).bind(id||'',game).all()).results
+ const board=(await c.env.DB.prepare(standings('hard')).bind(id||'',game).all()).results
  return c.json({game,board,status:entry?entry.finished?'done':'resume':'new',signed:id?.startsWith('u:')})
 })
 app.get('/status',async c=>{
@@ -77,7 +84,7 @@ app.post('/play',async c=>{
  await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,1)').bind(id,game,JSON.stringify(initial)).run()
  raw=await read()
  }
- let r=JSON.parse(raw!) as Run & {seed:number}
+ let r=JSON.parse(raw!) as Run & {seed:number,best?:number}
  if(body.begin&&r.rev===0){
  // Old clients created idle sessions just by opening the page.
  r.started=Date.now()
@@ -86,15 +93,30 @@ app.post('/play',async c=>{
  r=JSON.parse((await read())!)
  }
  if(body.rev===r.rev&&body.game===game&&typeof body.value==='string'){
- if(body.value==='reset'&&body.practice)r={...start(),rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
+ if(body.value==='reset'&&body.practice)r={...start(),best:r.finished?Math.min(r.best??Infinity,r.finished-r.started):r.best,rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
  else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard,level)
  else return c.text('invalid',400)
  await db.prepare('UPDATE runs SET state=?,rev=?,score=?,finished=? WHERE player=? AND game=? AND rev=?').bind(JSON.stringify(r),r.rev,score(r),r.finished??null,id,game,body.rev).run()
  r=JSON.parse((await read())!)
  }
  const {seed,...state}=r
- const board=!body.practice&&r.finished?(await db.prepare(cup?standings:'SELECT score, player=? AS me FROM runs WHERE game=? AND finished IS NOT NULL ORDER BY score DESC,finished LIMIT 10').bind(id,game).all()).results:[]
- return c.json({...view(state,seed,body.en,hard,level),level,board,game,date})
+ let board:unknown[]=[],stats=null
+ if(r.finished){
+ const elapsed=r.finished-r.started
+ if(body.practice)stats={best:Math.min(r.best??Infinity,elapsed),record:elapsed<(r.best??Infinity)}
+ else{
+ const pattern=(cup?'cup-':prefix(level))+'20??-??-??'
+ const [leaders,others,personal]=await db.batch([
+ db.prepare(standings(level)).bind(id,game),
+ db.prepare(`SELECT count(*) n,avg(${duration}) average,sum(CASE WHEN ${duration}>? THEN 1 ELSE 0 END) slower FROM runs r WHERE r.game=? AND r.player<>? AND r.finished IS NOT NULL AND ${duration}>=0`).bind(elapsed,game,id),
+ db.prepare(`SELECT min(${duration}) previous FROM runs r WHERE r.player=? AND r.game GLOB ? AND r.game<>? AND r.finished IS NOT NULL AND ${duration}>=0`).bind(id,pattern,game)])
+ board=leaders.results
+ const {n,average,slower}=others.results[0] as {n:number,average:number|null,slower:number}
+ const previous=(personal.results[0] as {previous:number|null}).previous
+ stats={n,average,faster:n?Math.floor(100*slower/n):null,best:Math.min(previous??Infinity,elapsed),record:elapsed<(previous??Infinity)}
+ }
+ }
+ return c.json({...view(state,seed,body.en,hard,level),level,board,stats,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
  if(_.cron!=='0 3 * * *'){await prepare(env);return}

@@ -95,6 +95,29 @@ try{
  if(level==='nightmare')assert.equal((await call('/play','two',{level,game:first.game,rev:first.rev,value:'hint'})).status,400)
  }
  assert.equal(ids.size,4)
+ const {mission}=await import('./packages/engine.ts')
+ const finish=async(practice)=>{
+ const play=async(data)=>await (await call('/play','two',{level:'easy',practice,...data})).json()
+ let cur=await play({begin:true})
+ const seed=JSON.parse(await db.prepare('SELECT state FROM runs WHERE game=?').bind(cur.game).first('state')).seed
+ for(const puzzle of mission(seed))cur=await play({game:cur.game,rev:cur.rev,value:puzzle.answer})
+ assert.equal(cur.score,1500)
+ assert(cur.stats.record)
+ return cur
+ }
+ const done=await finish(false)
+ assert.equal(done.stats.n,0)
+ for(const [player,ms,points] of [['slow',300000,1000],['fast',10000,900]]){
+ await db.prepare('INSERT INTO runs(player,game,state,rev,score,finished) VALUES (?,?,?,1,?,?)').bind(player,done.game,JSON.stringify({started:100}),points,100+ms).run()
+ }
+ const replay=await (await call('/play','two',{level:'easy',begin:true})).json()
+ assert.equal(replay.stats.average,155000)
+ assert.equal(replay.stats.faster,100)
+ assert.deepEqual(replay.board.map(x=>x.score),[1500,1400,1200])
+ const practiceRun=await finish(true)
+ const reset=await (await call('/play','two',{level:'easy',practice:true,game:practiceRun.game,rev:practiceRun.rev,value:'reset'})).json()
+ assert.equal(reset.best,practiceRun.stats.best)
+ console.log('Speed, practice records, averages and standings OK')
  const start={cup:true,begin:true,hard:true}
  assert.equal((await call('/play','guest',start)).status,403)
  const enter=async()=>await (await call('/play','one',start)).json()
