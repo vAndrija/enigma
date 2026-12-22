@@ -1,0 +1,83 @@
+.desk .playTools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.playTools .guideKey{margin:0}
+.playTools .audioKey{display:inline-flex;align-items:center;gap:7px;color:#bfc5db;font:600 12px Arial;padding:7px 9px;background:#ffffff09;border-radius:8px}
+.desk .playTools .audioKey[aria-pressed=true]:not(.rail button):not(fieldset button){background:#263c3f;color:#99edd5;border-radius:8px}
+.guideSheet .demo{padding:16px;border-radius:15px;background:#121629}
+.guideSheet .demo p{margin:9px 0 12px;font-size:16px}
+.demo>div{display:flex;gap:6px}.demo button{background:#333856;border-radius:9px;flex:1;color:white;font:16px monospace}
+.demo output{display:block;color:#ffda94;font-size:14px;line-height:1.45;margin-top:10px}
+.guideSheet .demo+footer{margin-top:14px}
+.burst{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+.burst i{position:absolute;top:-14px;height:13px;width:6px;border-radius:2px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translate(35px,110vh) rotate(670deg)}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
+.desk .middle .intro .chooser,.desk .middle>.chooser{display:flex;gap:9px;flex-direction:column;align-items:start}
+.desk .middle .chooser .mode{display:grid;grid-template-columns:repeat(4,auto);width:fit-content}
+.desk .chooser .mode button:last-child[aria-pressed=true]:not(.rail button):not(fieldset button){background:#80344d}
+.desk .intro .express{object-fit:cover}
+.desk .middle .gameTitle{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:#151a31;border-radius:16px;min-height:136px;margin:14px 0 19px;padding:20px 24px}
+.desk .middle .gameTitle .gameArt{position:absolute;inset:0 0 0 auto;height:100%;width:auto;z-index:-2}
+.gameTitle:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#151a31 0%,#151a31 calc(100% - 290px),transparent calc(100% - 150px))}
+.desk .middle article .gameTitle h1,.desk .middle .gameTitle h1{color:white;font:bold clamp(28px,4vw,43px)/1.06 Arial;letter-spacing:-1.4px;margin:0;max-width:66%;text-shadow:0 2px 10px #141932}
+.desk .middle .studio:not(.newsroom)>small{margin:6px 0}
+.desk .middle .studio>button:first-child{padding:5px 0 12px;font-size:14px}
+.desk .middle .studio>p{line-height:1.6}
+.desk .middle .studio:is(.lab,:has(.duelLevels)) select{background:white;border-color:#d6d5ed}
+.desk .studio .duelLevels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;background:#e9e9f4;border-radius:13px}
+.desk .duelLevels button{font-size:14px;border-radius:9px}
+.desk .duelLevels button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#4b4281;border-radius:9px}
+.desk .missionMeter,.desk .night progress,.desk .flash progress,[data-page=relay] .studio progress{width:100%;height:9px;margin:0 0 18px;accent-color:#b7a6ff}
+.desk .night progress{accent-color:#ffce80;display:block;max-width:380px;margin:0 auto 20px}
+.desk .night h2{font:bold clamp(27px,5vw,40px) Arial;letter-spacing:-1px}
+.desk .night .rail{box-shadow:inset 0 0 0 1px #59869b69,0 16px 34px #07131e70}
+.desk .night .ticket{border:1px dashed #97611b;outline:5px solid #ffdfa5}
+.desk .night nav{margin-top:19px;gap:5px}.desk .night nav button{background:#234054;border-radius:9px;padding:10px;flex:1}
+.desk .flash .tiles button{font-weight:bold;border-radius:7px;border-block:2px dashed #cea577}
+.desk .flash .tiles button:active{transform:translateY(2px)}
+.desk .flash aside{padding:12px;background:#ffffff0c;border-radius:10px}
+.desk[data-page=relay] .studio .paper{font:bold 23px monospace;text-align:center;letter-spacing:2px;background:#171e35;color:#95e7ff;border-left-color:#48a9e6}
+.desk[data-page=party] .studio>aside,.desk[data-page=duel] .studio>aside,.desk[data-page=cup] .middle>aside{border-radius:10px;background:#e9e9f5;padding:13px;font:600 15px Arial;letter-spacing:0}
+.desk[data-page=cup] .middle>aside{background:#242539;color:#fff0ce}
+.desk[data-page=party] .studio>aside button{padding:7px 12px;color:white;background:#7a385a;border-radius:9px}
+.desk[data-page=duo] .studio .paper{background:#222c4a;color:#eef5ff;border-left-color:#a0bafb;border-radius:8px}
+.desk[data-page=duo] .studio .paper small{color:#b2f3f3}
+.desk[data-page=duo] .studio .paper aside{background:#ffffff10;padding:12px;border-radius:8px}
+.desk[data-page=escape] .scene{box-shadow:0 10px 22px #1a273528;border:4px solid #212837}
+.desk[data-page=escape] .studio .paper{border-radius:8px;background:#efe7dd}
+.desk[data-page=studio] .filebar button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#524981;border-radius:11px}
+.desk[data-page=studio] .folders button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#413c6b;border-radius:8px}
+.desk .lab .matrix button,.desk .lab .matrix i{background:#e6e5f5;border-radius:12px;box-shadow:inset 0 -3px 0 #21214712}
+.desk .lab .matrix .on{background:#6b54c5;color:#fff}.desk .lab .matrix .wall{background:#2d2f4c}
+.desk[data-page=news] .newsroom details{padding:19px 16px;margin:12px 0;background:#ececf7;border-radius:13px;border:1px solid #deddf1}
+.desk[data-page=news] .newsroom summary{color:#373058}
+.desk[data-page=news] .newsroom li{border-left:3px solid #9b87de;padding-left:12px}
+.desk .activeRun>section{padding:14px 10px;min-height:180px}
+.desk .activeRun>div>mark{min-width:0;font-size:clamp(13px,2vw,19px);overflow-wrap:anywhere}
+.desk .activeRun mark.current{box-shadow:inset 0 -3px 0 #9381d8}
+.desk .activeRun form input,.desk .studio form input{min-width:0}
+.desk .archive .calendar button.found::after{content:' ✓';font-size:10px}
+.desk .archive .calendar button[aria-current=true]{box-shadow:0 0 15px #a58aff4a}
+@media(prefers-reduced-motion:no-preference){
+ .activeRun,.demo,.studio .scene button.seen,.archive article,.lab .matrix{animation:appear .2s ease-out}
+ .rail .head span{animation:pulseStation .28s ease-out}
+ @keyframes pulseStation{50%{transform:scale(1.15)}}
+ .tile .gameArt{transition:transform .25s}
+ .tile:hover .gameArt{transform:scale(1.035)}
+}
+@media(max-width:610px){
+ .desk .middle .gameTitle{min-height:102px;padding:16px}
+ .desk .middle .gameTitle:before{background:linear-gradient(90deg,#151a31 12%,#151a31bc 47%,transparent 87%)}
+ .desk .middle .gameTitle .gameArt{right:-42px}
+ .desk .middle article .gameTitle h1,.desk .middle .gameTitle h1{font-size:26px;max-width:64%}
+ .desk .middle .intro .chooser nav,.desk .middle .chooser .mode{width:100%}
+ .desk .middle .chooser .mode{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .desk .middle .intro .chooser nav button,.desk .middle .chooser .mode button,.desk .duelLevels button{font-size:12px;padding:10px 2px}
+ .desk .night nav button{font-size:13px;padding:10px 4px}
+ .desk .activeRun>div:has(mark){gap:3px}
+ .desk .activeRun>div>mark{padding:8px 1px;font-size:11px}
+ .desk .archive .calendar button.found::after{content:''}
+}
+@media(max-width:370px){.desk .middle .chooser .mode,.desk .studio .duelLevels{grid-template-columns:1fr 1fr}.desk .night{padding:15px}}
+.desk .night .sky{width:30%;max-width:148px}
+.desk .night h2{margin-left:0;text-align:left;max-width:70%}
+@media(max-width:390px){.desk .night h2{font-size:clamp(21px,6vw,24px)}}

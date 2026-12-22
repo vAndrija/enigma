@@ -1,3 +1,4 @@
+import {feedback} from './feedback'
 import React,{useState,useMemo,useRef} from 'react'
 import {rail,cells,valid} from '../packages/rail.ts'
 import './night.css'
@@ -14,6 +15,7 @@ export function Night({en}:{en:boolean}){
  const won=path.length===25
  const album=Object.keys(localStorage).filter(k=>/^rail:\d{4}-\d\d-\d\d$/.test(k)&&localStorage[k].split(',').length===25).sort().reverse()
  function update(p:number[]){
+ if(p.length===25&&current.current.length!==25)feedback('win')
  current.current=p;set(p);if(p.length===25||!album.includes(key))localStorage[key]=JSON.stringify(p);h(-1);M('')
  }
  const current=useRef(path),pointer=useRef<number|null>(null)
@@ -55,6 +57,7 @@ export function Night({en}:{en:boolean}){
  {open&&<>
  <p>{t('Kreni od 1. Prevlači ili dodiruj susjedna polja vodoravno ili uspravno. Obiđi svih 25 polja tačno jednom, a brojeve redom. Dodir na ranije polje vraća te do njega.','Start at 1. Drag or tap adjacent cells horizontally or vertically. Visit all 25 cells exactly once and pass the numbers in order. Tap a visited cell to rewind.')}</p>
  <aside>{date}<span>{path.length} / 25</span></aside>
+ <progress value={path.length} max={25} aria-label={en?"Stations":"Stanice"}/>
  <div className="rail" onPointerDown={e=>{
  if(!e.isPrimary||e.button!==0||won)return
  const cell=(e.target as Element).closest('[data-cell]')

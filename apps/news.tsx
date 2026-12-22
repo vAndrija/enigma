@@ -1,3 +1,5 @@
+import {GameTitle} from './directory'
+import {feedback} from './feedback'
 import {Overview,SeasonEditor} from './editorial'
 import {modes} from '../packages/lineup'
 import React,{useState,useEffect} from 'react'
@@ -48,14 +50,14 @@ export function News({admin,en,initial}:{admin:boolean,en:boolean,initial?:any[]
  try{
  const r=await call(action==='feed'?undefined:{action,id,choice,theme,mode,date:when,doc:action==='save'?draft:undefined})
  if(action==='generate')D(r)
- else if(action==='solve')A(x=>({...x,[id!]:r.why?'✓ '+r.why:'Provjeri alibije i pokušaj ponovo.'}))
+ else if(action==='solve'){feedback(r.why?'win':'bad');A(x=>({...x,[id!]:r.why?'✓ '+r.why:'Provjeri alibije i pokušaj ponovo.'}))}
  else {I(r);if(action==='publish')M(when?'Zakazano za '+when:'Objavljeno');if(action==='review')M('Provjera završena.');if(action==='save'){setTab(1);D(blank);focusOn(r.savedId);document.querySelector('.calendar')?.scrollIntoView({block:'end'});M('Nacrt sačuvan. Pregledaj ga prije objave.')}}
  }catch(e){M(String(e).includes('409')?'Termin je zauzet ili provjera nije prošla.':String(e).includes('429')?'Dnevni limit je dostignut.':action==='review'?'Provjera nedostupna. Nacrt je sačuvan.':String(e).includes('403')?'Prijavi se na vrhu stranice nalogom koji ima admin prava.':action==='generate'?'AI nije vratio ispravan nacrt. Pokušaj ponovo.':action==='save'?'Popuni sva polja i unesi tri različita odgovora.':'Greška pri učitavanju.')}
  finally{B(false)}
  }
  useEffect(()=>{if(!initial)run(admin?'list':'feed')},[])
  return <article className="studio newsroom"><small>ENIGMA　/　{admin?'ADMIN':'SR'}</small>
- <h1>{admin?'Redakcija':en?'Short cases · Serbian':'Kratke istrage'}</h1>
+ {admin?<h1>Redakcija</h1>:<GameTitle id="news">{en?'Short cases · Serbian':'Kratke istrage'}</GameTitle>}
  <output role="status">{busy?'…':msg}</output>
  {admin&&items&&<>
  <div className="adminTabs">{['Pregled','Kalendar','Editor','Mjesečne priče','Prijave ('+items.reports.filter((r:any)=>!r.resolved).length+')'].map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>{M('');setTab(i)}}>{name}</button>)}<button disabled={busy} onClick={()=>run('list')}>↻ Osvježi</button></div>

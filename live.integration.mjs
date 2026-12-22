@@ -75,6 +75,26 @@ try{
  assert.equal((await call('/news','one',{...lock,date:'2026-12'})).status,400)
  assert.equal((await call('/case','two',{m:future})).status,400)
  assert(!(await (await call('/news','two')).text()).includes('Negativ 17'))
+ const {repair}=await import('./workers/planner.ts')
+ const flagged=assemble(base,41)
+ await db.prepare('INSERT INTO stories(id,doc,created,mode,review) VALUES(?,?,?,?,?)').bind('rejected',JSON.stringify(flagged),Date.now(),'night',JSON.stringify({ok:false,issues:['Drugi odgovor']})).run()
+ assert(await repair(env,date))
+ assert((await list()).repairs.some(r=>r.original==='rejected'&&r.correction))
+ let calls=0
+ const fixed={...originals[1],evidence:Array.from({length:12},(_,i)=>'Dokaz '+i+'|Evidence '+i)}
+ const rewriting={DB:db,AI:{run:async model=>({response:model===judge?{coherent:++calls===2,difficulty:3,reason:'Test'}:fixed})}}
+ assert(await saveEdition(rewriting,upcoming()[1],originals[0],''))
+ const revised=(await list()).editions.find(e=>e.month===upcoming()[1])
+ assert(JSON.parse(revised.verdict).repaired)
+ assert.equal(revised.approved,0)
+ const ids=new Set()
+ for(const level of ['easy','medium','hard','nightmare']){
+ const first=await (await call('/play','two',{level,begin:true})).json()
+ assert.equal(first.level,level)
+ ids.add(first.game)
+ if(level==='nightmare')assert.equal((await call('/play','two',{level,game:first.game,rev:first.rev,value:'hint'})).status,400)
+ }
+ assert.equal(ids.size,4)
  const start={cup:true,begin:true,hard:true}
  assert.equal((await call('/play','guest',start)).status,403)
  const enter=async()=>await (await call('/play','one',start)).json()

@@ -1,7 +1,7 @@
 export type Activity={game:string,score:number|null,finished:number,clean:number}
 export function career(rows:Activity[],date:string){
  const xp=rows.reduce((n,r)=>n+(r.score??100),0)
- const dates=new Set(rows.map(r=>r.game.replace(/^expert-/,'')))
+ const dates=new Set(rows.map(r=>r.game.replace(/^(expert|medium|nightmare)-/,'')))
  const days=Array.from({length:366},(_,i)=>new Date(Date.parse(date)-86400000*i).toISOString().slice(0,10))
  let streak=0
  for (const d of days.slice(dates.has(date)?0:1)){if(!dates.has(d))break;streak++}

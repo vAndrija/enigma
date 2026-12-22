@@ -1,3 +1,5 @@
+import {GameTitle} from './directory'
+import {feedback} from './feedback'
 import React,{useEffect,useRef,useState} from 'react'
 const range=(n:number)=>Array.from({length:n},(_,i)=>i)
 const rand=(n:number)=>Math.floor(Math.random()*n)
@@ -68,6 +70,7 @@ export function Lab({en,back}:{en:boolean,back:()=>void}){
  L(n);G(next);C(type===4?[next.start]:[]);T(0);P(type===0||type===2?'show':'play')
  }
  function finish(ok:boolean){
+ feedback(ok?'win':'bad')
  P(ok?'won':'loss')
  if(ok)localStorage[key]=Math.max(level+1,Number(localStorage[key]||0))
  }
@@ -90,7 +93,7 @@ export function Lab({en,back}:{en:boolean,back:()=>void}){
  }
  const active=phase==='show'||phase==='play'
  return <article className="studio lab"><button onClick={back}>← {l('Sve igre|All games')}</button><small>LAB　/　06</small>
- <h1>{l('Poligon|Training lab')}</h1>
+ <GameTitle id={'lab'}>{l('Poligon|Training lab')}</GameTitle>
  <select aria-label="Game" value={type} onChange={e=>{Y(+e.target.value);P('idle');L(0);C([])}}>{names.map((name,i)=><option key={i} value={i}>{l(name)}</option>)}</select>
  <p>{l(instructions[type])}</p>
  <aside>{l('Nivo|Level')} {level+1}<span>{l('Lični rekord|Personal best')} · {localStorage[key]||0}</span></aside>

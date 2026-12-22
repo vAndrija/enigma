@@ -1,3 +1,4 @@
+import {feedback} from './feedback'
 import React,{useEffect,useState} from 'react'
 const faces=['6258','8836','8998','7371','5326','3665','8695','2194','5447','2859','1787','5513']
 export function Flash({en}:{en:boolean}){
@@ -8,9 +9,10 @@ export function Flash({en}:{en:boolean}){
  const key='sprint:'+date,running=end>0&&time>0,score=Math.max(0,round-errors)
  useEffect(()=>{
  if(!running)return
+ let finished=false
  function tick(){
  const left=Math.max(0,Math.ceil((end-performance.now())/1000));T(left)
- if(!left)localStorage[key]=Math.max(Number(localStorage[key]||0),score)
+ if(!left&&!finished){finished=true;feedback(score>0?'win':'bad');localStorage[key]=Math.max(Number(localStorage[key]||0),score)}
  }
  const id=setInterval(tick,150)
  return ()=>clearInterval(id)
@@ -30,11 +32,11 @@ export function Flash({en}:{en:boolean}){
  <p>{t('Dodirni kartu čiji broj odudara. Svaki pogodak vrijedi bod, svaka greška oduzima bod.','Tap the odd ticket. Gain one point per hit and lose one per mistake.')}</p>
  <aside>{date}<span>{t('Rekord','Best')} · {localStorage[key]||0}</span></aside>
  {hash&&<p>{t('Cilj prijatelja','Friend’s target')} · {Number(hash[2])}</p>}
- {running?<><aside>{time} s<span>{score} pts　/　{errors} ✕</span></aside>
+ {running?<><progress aria-label="Timer" max={60} value={time}/><aside>{time} s<span>{score} pts　/　{errors} ✕</span></aside>
  <div className="tiles" style={{gridTemplateColumns:'repeat('+size+',1fr)'}}>
  {Array.from({length:size*size},(_,j)=><button key={j} onClick={()=>{
  if(performance.now()>=end)return
- if(j===odd)R(r=>r+1);else E(e=>e+1)
+ feedback(j===odd?'good':'bad');if(j===odd)R(r=>r+1);else E(e=>e+1)
  }}>{j===odd?alt:face}</button>)}</div></>:<>
  {end>0&&<><h2>{score} / {t('bodova','points')}</h2><button onClick={share}>{t('Kopiraj izazov za prijatelja','Copy challenge link')} ↗</button><p>{msg}</p></>}
  <button className="tune" onClick={()=>{R(0);E(0);T(60);M('');D(performance.now()+60000)}}>{t('Započni izazov','Start challenge')} →</button></>}

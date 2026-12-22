@@ -1,5 +1,5 @@
 import {days} from './case.ts'
-export type Script={title:string,intro:string,beats:string[],ending:string}
+export type Script={title:string,intro:string,beats:string[],evidence?:string[],ending:string}
 export const originals:Script[]=[
 {title:'Negativ 17|Negative 17',intro:'U zatvorenom bioskopu projektor se sam pali svake noći. Na platnu se na trenutak pojavljuje trg koji više ne postoji.|Every night the projector in a closed cinema switches on by itself. A vanished square flashes on screen.',beats:[
 'Pronađen je račun za struju. Potrošnja skoči svake noći na tačno devet minuta.|The power bill shows a nine-minute spike every night.',
@@ -40,7 +40,8 @@ export const originals:Script[]=[
 ]
 export function validScript(s:Script){
  const pair=(x:string)=>typeof x==='string'&&x.length<=1400&&x.split('|').length===2&&x.split('|').every(y=>y.trim().length>1)
- return !!s&&pair(s.title)&&s.title.length<=160&&pair(s.intro)&&pair(s.ending)&&Array.isArray(s.beats)&&s.beats.length===16&&s.beats.every(pair)&&new Set(s.beats).size===16
+ return !!s&&pair(s.title)&&s.title.length<=160&&pair(s.intro)&&pair(s.ending)&&Array.isArray(s.beats)&&s.beats.length===16&&s.beats.every(pair)&&new Set(s.beats).size===16&&
+ (s.evidence===undefined||(Array.isArray(s.evidence)&&s.evidence.length===12&&s.evidence.every(pair)&&new Set([...s.beats,...s.evidence]).size===28))
 }
 export function episode(m:string,seed:number,en=false,script?:Script){
  const s=script||originals[(Number(m.slice(5))+1)%2]
@@ -55,7 +56,7 @@ export function episode(m:string,seed:number,en=false,script?:Script){
  const k=i%4,v=order[k][Math.floor(i/4)]
  const digits=order[k].slice(Math.floor(i/4)+1).concat(order[k].slice(0,Math.floor(i/4)))
  const text=i<4?t('Isključeno','Ruled out')+' · '+groups[k][v]:i<8?t('Jedna od ove tri opcije','One of these three options')+' · '+digits.sort().map(j=>groups[k][j]).join(' / '):t('Od preostale dvije opcije isključi','Of the remaining two eliminate')+' · '+groups[k][v]
- return labels[k]+' — '+text
+ return labels[k]+' — '+(s.evidence?read(s.evidence[i])+' ':'')+text
  })
  const pieces:string[]=[]
  for(let i=0;i<16;i++){

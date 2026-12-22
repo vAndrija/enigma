@@ -1,3 +1,5 @@
+import {GameTitle} from './directory'
+import {feedback} from './feedback'
 import React,{useState,useEffect} from 'react'
 import {evidence} from './evidence'
 type Lang={en:boolean}
@@ -15,6 +17,7 @@ function Desk({en,index}:{en:boolean,index:number}){
  if(!res.ok)throw Error()
  const data=await res.json() as {solved:boolean}
  R(data.solved?'solved':value?'wrong':'')
+ if(value)feedback(data.solved?'win':'bad')
  if(data.solved)window.dispatchEvent(new Event('career'))
  }catch{R('error')}finally{B(false)}
  }
@@ -45,6 +48,7 @@ function Duo({en}:{en:boolean}){
  const data=await res.json() as any
  P(data.part);D(data.solved)
  M(!data.solved&&value?t('Pokušajte ponovo.','Try again.'):'')
+ if(value)feedback(data.solved?'win':'bad')
  if(data.solved)window.dispatchEvent(new Event('career'))
  }catch{M('Offline')}
  }
@@ -63,7 +67,7 @@ export function Studio({en,duo,back}:Lang&{duo:boolean,back:()=>void}){
  const [index,I]=useState(0)
  return <article className="studio"><button onClick={back}>← {en?'All games':'Sve igre'}</button>
  <small>{duo?'ENIGMA DUO':'ENIGMA OS'}</small>
- <h1>{duo?(en?'Time bridge':'Most kroz vrijeme'):(en?'Case desk':'Istražni sto')}</h1>
+ <GameTitle id={duo?'duo':'studio'}>{duo?(en?'Time bridge':'Most kroz vrijeme'):(en?'Case desk':'Istražni sto')}</GameTitle>
  {duo?<Duo en={en}/>:<>
  <div className="filebar">{evidence.map((f,i)=><button key={i} aria-pressed={i===index} onClick={()=>I(i)}><svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path fill="#cd8648" d="M1 28V2H14L18 6H35V28Z"/><path fill="#fff5df" d="M4 8H33V24H4Z"/><path fill="#ffcc83" d="M1 28L4 11H38L35 28Z"/></svg><span>{f[1].split('|')[+en]||f[1]}</span></button>)}</div>
  <Desk en={en} key={index} index={index}/></>}

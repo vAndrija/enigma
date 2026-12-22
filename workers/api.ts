@@ -1,3 +1,4 @@
+import {levelOf,prefix,levels} from '../packages/levels.ts'
 import {autoEdition} from './editions.ts'
 import {prepare} from './planner.ts'
 import {news} from './news.ts'
@@ -51,13 +52,13 @@ app.get('/cup',async c=>{
 app.get('/status',async c=>{
  c.header('Cache-Control','no-store')
  const id=await player(c),date=day()
- const rows=id?await c.env.DB.prepare('SELECT game,rev,finished FROM runs WHERE player=? AND game IN (?,?,?,?)').bind(id,date,'expert-'+date,'practice','expert-practice').all<{game:string,rev:number,finished:number|null}>():null
+ const rows=id?await c.env.DB.prepare('SELECT game,rev,finished FROM runs WHERE player=? AND game IN (?,?,?,?,?,?,?,?)').bind(id,...levels.flatMap(l=>[prefix(l)+date,prefix(l)+'practice'])).all<{game:string,rev:number,finished:number|null}>():null
  return c.json({date,games:Object.fromEntries((rows?.results??[]).map(r=>[r.game,r.finished?'done':r.rev?'resume':'new']))})
 })
 app.post('/play',async c=>{
  if(c.req.header('x-game')!=='1')return c.text('invalid',403)
  c.header('Cache-Control','no-store')
- const db=c.env.DB, body=await c.req.json() as {cup?:boolean,begin?:boolean,hard?:boolean,game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
+ const db=c.env.DB, body=await c.req.json() as {level?:string,cup?:boolean,begin?:boolean,hard?:boolean,game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
  let id=await player(c)
  const cup=body.cup===true
  if(cup&&(!id?.startsWith('u:')||body.practice||body.hard!==true))return c.text('',403)
@@ -65,12 +66,14 @@ app.post('/play',async c=>{
  id=crypto.randomUUID()
  setCookie(c,'agent',id,{httpOnly:true,secure:c.req.url.startsWith('https'),sameSite:'Strict',path:'/',maxAge:31536000})
  }
- const hard=body.hard===true,date=day(),game=cup?week(date):(hard?'expert-':'')+(body.practice?'practice':date)
+ const level=cup?'hard':levelOf(body.level,body.hard===true)
+ if(level==='nightmare'&&body.value==='hint')return c.text('',400)
+ const hard=level==='hard'||level==='nightmare',date=day(),game=cup?week(date):prefix(level)+(body.practice?'practice':date)
  const read=()=>db.prepare('SELECT state FROM runs WHERE player=? AND game=?').bind(id,game).first<string>('state')
  let raw=await read()
  if(!body.begin&&(!raw||body.game!==game))return c.json({expired:true},409)
  if(!raw){
- const initial={...start(),rev:1,seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,game.startsWith("cup-")?game:date)}
+ const initial={...start(),rev:1,seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,cup||level==='medium'||level==='nightmare'?game:date)}
  await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,1)').bind(id,game,JSON.stringify(initial)).run()
  raw=await read()
  }
@@ -84,14 +87,14 @@ app.post('/play',async c=>{
  }
  if(body.rev===r.rev&&body.game===game&&typeof body.value==='string'){
  if(body.value==='reset'&&body.practice)r={...start(),rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
- else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard)
+ else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard,level)
  else return c.text('invalid',400)
  await db.prepare('UPDATE runs SET state=?,rev=?,score=?,finished=? WHERE player=? AND game=? AND rev=?').bind(JSON.stringify(r),r.rev,score(r),r.finished??null,id,game,body.rev).run()
  r=JSON.parse((await read())!)
  }
  const {seed,...state}=r
  const board=!body.practice&&r.finished?(await db.prepare(cup?standings:'SELECT score, player=? AS me FROM runs WHERE game=? AND finished IS NOT NULL ORDER BY score DESC,finished LIMIT 10').bind(id,game).all()).results:[]
- return c.json({...view(state,seed,body.en,hard),board,game,date})
+ return c.json({...view(state,seed,body.en,hard,level),level,board,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
  if(_.cron!=='0 3 * * *'){await prepare(env);return}

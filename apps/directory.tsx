@@ -94,3 +94,6 @@ export function Library({en,go,full=false}:Omit<Props,'page'>&{full?:boolean}){
  {!filtered.length&&<p role="status">{group===4&&!stars.length?(en?'Select a heart to save a game on this device.':'Označi igru srcem da je sačuvaš na ovom uređaju.'):(en?'No matches. Try another search or category.':'Nema rezultata. Promijeni pretragu ili kategoriju.')}</p>}
  </div>
 }
+export function GameTitle({id,children}:{id:string,children:React.ReactNode}){
+ return <div className="gameTitle"><h1>{children}</h1><Cover id={id}/></div>
+}

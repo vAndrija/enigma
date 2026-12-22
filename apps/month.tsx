@@ -1,3 +1,4 @@
+import {feedback} from './feedback'
 import React,{useState,useEffect,useRef} from 'react'
 import {Board} from './board'
 import './month.css'
@@ -26,6 +27,7 @@ export function Monthly({en,back}:{en:boolean,back:()=>void}){
  const a=await r.json() as Case
  if(a.m!==s?.m)setFilter('')
  if(a.i!==s?.i||a.m!==s?.m){V('');G(['','','',''])}
+ if(value)feedback(a.wrong?'bad':a.ending?'win':'good')
  S(a)
  if(!hint&&!a.wrong&&s)requestAnimationFrame(()=>ref.current?.scrollIntoView({block:'start'}))
  }catch{E(t('Veza je prekinuta. Pokušaj ponovo.','Connection lost. Please retry.'))}finally{B(false)}

@@ -1,3 +1,5 @@
+import {GameTitle} from './directory'
+import {feedback} from './feedback'
 import {useLive} from './live'
 import React,{useState,useEffect} from 'react'
 type Props={en:boolean,back:()=>void}
@@ -15,6 +17,7 @@ export function Party({en,back}:Props){
  B(true);M('')
  try{
  const data=await request('salon',{action,vote,room:g?.room||incoming})
+ if(g&&!g.finished&&data.finished)feedback(data.winner===(data.spy!==data.me)?'win':'bad')
  G(data);if(action!=='read')R(false)
  if(action!=='read')history.replaceState(null,'','#room-'+data.room)
  }catch(e){
@@ -24,7 +27,7 @@ export function Party({en,back}:Props){
  }
  const live=useLive(g&&!g.finished?g.room:undefined,busy,()=>act('read'))
  return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button><small>04 – 08　/　PARTY</small>
- <h1>{t('Saboter','Saboteur')}</h1>{live&&<small role="status">🟢 {t('Uživo','Live')}</small>}
+ <GameTitle id={'party'}>{t('Saboter','Saboteur')}</GameTitle>{live&&<small role="status">🟢 {t('Uživo','Live')}</small>}
  <p>{t('Svi osim sabotera znaju istu lokaciju. Postavljajte pitanja naglas ili na pozivu. Nakon rasprave glasajte jednom. Stroga većina mora pronaći sabotera.','Everyone but the saboteur knows the location. Ask questions in person or on a call. Vote once after discussing. A strict majority must identify the saboteur.')}</p>
  <p>{t('Potrebna je prijava. Članovi vide nadimke. Soba traje dva sata.','Sign-in required. Players see nicknames. Rooms last two hours.')}</p>
  {!g?<button className="tune" disabled={busy} onClick={()=>act(incoming?'join':'new')}>{incoming?t('Pridruži se','Join room'):t('Otvori sobu','Create room')}</button>:<>
@@ -45,12 +48,13 @@ export function Escape({en,back}:Props){
  try{
  const v=await request('escape',{value:code});G(v)
  M(code&&!v.solved?t('Brava je zaključana.','Still locked.'):'')
+ if(code)feedback(v.solved?'win':'bad')
  if(v.solved)window.dispatchEvent(new Event('career'))
  }catch{M('Offline')}
  }
  useEffect(()=>{run()},[])
  return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button><small>ESCAPE　/　24 H</small>
- <h1>{t('Čekaonica','Waiting room')}</h1>
+ <GameTitle id={'escape'}>{t('Čekaonica','Waiting room')}</GameTitle>
  <p>{t('Otvori četiri predmeta. Svaki znak je jedna cifra. Različiti znakovi mogu imati istu vrijednost.','Inspect four objects. Each symbol is a digit. Different symbols may share values.')}</p>
  {g&&<>
  <div className="scene">
@@ -85,6 +89,7 @@ export function Relay({en,back}:Props){
  B(true)
  try{
  const data=await request('event',{value,en,cycle:g?.cycle,index:g?.mine})
+ if(value)feedback(data.wrong?'bad':data.total>=9?'win':'good')
  if(data.mine>g?.mine)window.dispatchEvent(new Event('career'))
  G(data);V('');M(data.wrong?t('Pokušaj ponovo.','Try again.'):'')
  }catch(e){M((e as Error).message==='401'?t('Prijavi se na vrhu stranice za zajedničku misiju.','Sign in above for the community mission.'):'Offline')}
@@ -92,11 +97,11 @@ export function Relay({en,back}:Props){
  }
  useEffect(()=>{load()},[en])
  return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button><small>GLOBAL　/　72 H</small>
- <h1>{t('Protokol 17','Protocol 17')}</h1>
+ <GameTitle id={'relay'}>{t('Protokol 17','Protocol 17')}</GameTitle>
  <p>{t('Svi igrači skupljaju devet fragmenata jedne poruke. Svako može vratiti do tri. Novi krug počinje svaka 72 sata.','Together, recover nine message fragments. Each player can recover up to three. A new round begins every 72 hours.')}</p>
  {g&&<>
  <aside>{t('Do','Until')} {new Date(g.end).toLocaleString(en?'en-GB':'sr-Latn-RS',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<span>{Math.min(g.total,9)}/9</span></aside>
- <div className="paper">{Array.from({length:9},(_,i)=>g.pieces[i]||'▰').join(' ')}</div>
+ <progress value={Math.min(g.total,9)} max={9} aria-label={en?"Fragments":"Fragmenti"}/><div className="paper">{Array.from({length:9},(_,i)=>g.pieces[i]||'▰').join(' ')}</div>
  <p>{t('Tvoj doprinos','Your contribution')} · {g.mine}/3</p>
  {g.task&&<><h2>{g.task.name}</h2><p>{g.task.task}</p><pre>{g.task.data}</pre><form onSubmit={e=>{e.preventDefault();load(v)}}><input placeholder="…" inputMode="numeric" aria-label="Answer" maxLength={5} required value={v} onChange={e=>V(e.target.value)}/><button disabled={busy}>{t('Provjeri','Check')}</button></form></>}
  <button disabled={busy} onClick={()=>load()}>↻ {t('Osvježi','Refresh')}</button></>}

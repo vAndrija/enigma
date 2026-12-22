@@ -87,3 +87,21 @@ test('daily cases and unique radio settings',()=>{
  if(!p.kind)assert.equal(Array.from({length:90},(_,i)=>90+i).filter(v=>[7,11,5].every(d=>v%d===+p.answer%d)).length,1)
  }
 })
+
+import {stages as byLevel} from './packages/engine.ts'
+test('four tiers, localized stages, full playthrough and hint limits',()=>{
+ for(const level of ['easy','medium','hard','nightmare']){
+ const strict=level==='hard'||level==='nightmare'
+ for(let seed=0;seed<500;seed++){
+ const r=start(), ps=byLevel(seed,false,level)
+ assert.equal(ps.length,5)
+ assert.deepEqual(ps.map(p=>p.answer),byLevel(seed,true,level).map(p=>p.answer))
+ if(level==='nightmare')assert.throws(()=>advance(r,seed,'hint',strict,level))
+ for(const p of ps){
+ assert(!('answer' in view(r,seed,false,strict,level).p))
+ advance(r,seed,p.answer,strict,level)
+ }
+ assert.ok(r.finished)
+ }
+ }
+})
