@@ -110,3 +110,5 @@
 .desk .middle .vidik h3{font:700 21px system-ui;color:white;margin-top:18px}
 .desk .middle .vidik form{padding:0}
 .desk .middle .vidik .storyTabs button{flex:1}
+.desk .middle :is(.leagueBox,.vidik) form{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;max-width:none;padding:0;justify-content:stretch}
+.desk .middle :is(.leagueBox,.vidik) form input{width:100%;min-width:0;box-sizing:border-box}
