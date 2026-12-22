@@ -15,13 +15,13 @@ async function seedFor(db:D1Database,key:string){
 app.post('/play',async c=>{
  if(c.req.header('x-game')!=='1')return c.text('invalid',403)
  c.header('Cache-Control','no-store')
- const db=c.env.DB, body=await c.req.json() as {game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
+ const db=c.env.DB, body=await c.req.json() as {hard?:boolean,game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
  let id=getCookie(c,'agent')
  if(!id||! /^[a-f0-9-]{36}$/.test(id)){
  id=crypto.randomUUID()
  setCookie(c,'agent',id,{httpOnly:true,secure:c.req.url.startsWith('https'),sameSite:'Strict',path:'/',maxAge:31536000})
  }
- const date=day(),game=body.practice?'practice':date
+ const hard=body.hard===true,date=day(),game=(hard?'expert-':'')+(body.practice?'practice':date)
  const read=()=>db.prepare('SELECT state FROM runs WHERE player=? AND game=?').bind(id,game).first<string>('state')
  let raw=await read()
  if(!raw){
@@ -32,14 +32,14 @@ app.post('/play',async c=>{
  let r=JSON.parse(raw!) as Run & {seed:number}
  if(body.rev===r.rev&&body.game===game&&typeof body.value==='string'){
  if(body.value==='reset'&&body.practice)r={...start(),rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
- else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value)
+ else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard)
  else return c.text('invalid',400)
  await db.prepare('UPDATE runs SET state=?,rev=?,score=?,finished=? WHERE player=? AND game=? AND rev=?').bind(JSON.stringify(r),r.rev,score(r),r.finished??null,id,game,body.rev).run()
  r=JSON.parse((await read())!)
  }
  const {seed,...state}=r
  const board=!body.practice&&r.finished?(await db.prepare('SELECT score, player=? AS me FROM runs WHERE game=? AND finished IS NOT NULL ORDER BY score DESC,finished LIMIT 10').bind(id,date).all()).results:[]
- return c.json({...view(state,seed,body.en),board,game,date})
+ return c.json({...view(state,seed,body.en,hard),board,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
  await seedFor(env.DB,day(new Date(Date.now()+86400000)))

@@ -1,3 +1,4 @@
+import {expert} from './expert.ts'
 export const day=(date=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Belgrade'}).format(date)
 export type Run={step:number, hints:number[], mistakes:number, started:number, rev:number, finished?:number}
 export const start=():Run=>({step:0,hints:[],mistakes:0,started:Date.now(),rev:0})
@@ -31,18 +32,18 @@ export function mission(seed:number,en=false){
  const order=[1,3,0,2]
  return [...stages,{name:t('Sef','Vault'),data:order.map(i=>'0'+(i+1)).join(' → '),task:t('Uzmi posljednju cifru svakog rješenja po prikazanom redoslijedu.','Take the last digit of each solution in the order shown.'),hint:digits[1]+' • • '+digits[2],answer:order.map(i=>digits[i]).join('')}]
 }
-export function advance(r:Run,seed:number,value:string){
- const p=mission(seed)[r.step]
+export function advance(r:Run,seed:number,value:string,hard=false){
+ const p=(hard?expert:mission)(seed)[r.step]
  if(!p)return
  if(value==='hint'){if(!r.hints.includes(r.step))r.hints.push(r.step)}
  else if(/^\d{1,6}$/.test(value)){
- if(r.step===4?value===p.answer:Number(value)===Number(p.answer))r.step++
+ if(hard||r.step===4?value===p.answer:Number(value)===Number(p.answer))r.step++
  else r.mistakes++
  }else throw Error('invalid input')
  r.rev++
  if(r.step===5)r.finished=Date.now()
 }
-export function view(r:Run,seed:number,en:boolean){
- const list=mission(seed,en),p=list[r.step]
+export function view(r:Run,seed:number,en:boolean,hard=false){
+ const list=(hard?expert:mission)(seed,en),p=list[r.step]
  return {...r,score:score(r),past:list.slice(0,r.step).map(p=>p.answer),p:p&&{name:p.name,data:p.data,task:p.task,hint:r.hints.includes(r.step)?p.hint:null}}
 }

@@ -19,3 +19,6 @@ Anonymous sessions are disposable. Users can start over by clearing cookies. Ran
 - Queues, Workflows, Workers AI, R2, KV, Turnstile, abuse controls, admin and monitoring.
 - Payment provider, ads, subscriptions and entitlements.
 - Terraform environments, deployment automation, load tests and recovery exercises.
+
+## Expert (default)
+Five-train ordering, hidden cargo, interactive light grid, control lock and a final extraction using all four answers. Daily and practice sessions use separate keys from Classic. Local notes remain in the browser. Run python3 generate.py > packages/templates.ts to regenerate the fixed constraint bank for a future version. Version the game keys before changing any published template order. Tests exhaust the template solution spaces and all switch configurations.
