@@ -50,22 +50,25 @@ export function Hub({en,refresh}:{en:boolean,refresh:string}){
 export function Express(){
  return <svg className="express" viewBox="0 0 720 235" aria-hidden="true">
  <defs>
- <linearGradient id="dusk" x2="0" y2="1"><stop stopColor="#112f40"/><stop offset=".44" stopColor="#537780"/><stop offset=".78" stopColor="#efa46c"/></linearGradient>
+ <linearGradient id="dusk" x2="0" y2="1"><stop stopColor="#101733"/><stop offset=".44" stopColor="#5764a2"/><stop offset=".78" stopColor="#e18e74"/></linearGradient>
  <linearGradient id="beam"><stop stopColor="#fff3ba" stopOpacity=".9"/><stop offset="1" stopColor="#ffec9f" stopOpacity="0"/></linearGradient>
  <path id="pine" d="M0 0L-7 21L-3 20L-12 36L-6 34L-16 53L-8 50L-20 70H20L8 50L16 53L6 34L12 36L3 20L7 21Z"/>
  </defs>
  <rect width="720" height="235" fill="url(#dusk)"/>
- {Array.from({length:65},(_,i)=><circle key={i} cx={(i*131)%720} cy={(i*i*13)%82} r={i%7===0?1.35:.65} fill="#ffedc7"/>)}
+ {Array.from({length:65},(_,i)=><circle key={i} cx={(i*139)%720} cy={(i*37+i*i*5)%82} r={i%7===0?1.35:.65} fill="#ffedc7"/>)}
  <circle cx="532" cy="94" r="83" fill="#fff3c4" opacity=".08"/><circle cx="532" cy="94" r="66" fill="#fff1ba"/>
  <path fill="#efc89e" opacity=".65" d="M350 89L446 85L492 89ZM504 66L608 62L672 66ZM84 51L151 47L264 51Z"/>
- <path fill="#526775" d="M0 151L122 67L175 90L229 46L273 72L288 69L384 142L457 85L485 98L567 52L668 121L720 68V210H0Z"/>
+ <path fill="#59527e" d="M0 151L122 67L175 90L229 46L273 72L288 69L384 142L457 85L485 98L567 52L668 121L720 68V210H0Z"/>
  <path fill="#e5c2a2" d="M178 88L229 46L273 72L247 65L254 80L226 58L212 76L215 65ZM501 89L567 52L624 91L580 72L587 83L565 63L548 81L550 71Z"/>
- <path fill="#294e59" d="M0 66L94 108L138 96L196 123L284 90L390 155L491 116L563 127L720 57V235H0Z"/>
- <g fill="#173c43">{Array.from({length:98},(_,i)=><use href="#pine" key={i} transform={'translate('+i*7.5+' '+(147-52*Math.cos(i/15)**2+i*19%22)+') scale('+(.28+i%6*.08)+')'}/>)}</g>
- <path fill="#13383d" d="M0 122Q250 172 399 158T720 107V235H0Z"/>
- <path fill="#0b252d" d="M0 177H720V235H0Z"/>
- {Array.from({length:9},(_,i)=><path key={i} transform={'translate('+i*85+' 0)'} fill="#365961" d="M0 235V224A34 34 0 0 1 68 224V235Z"/>)}
+ <path fill="#303963" d="M0 66L94 108L138 96L196 123L284 90L390 155L491 116L563 127L720 57V235H0Z"/>
+ <g fill="#172746">{Array.from({length:98},(_,i)=><use href="#pine" key={i} transform={'translate('+i*7.5+' '+(147-52*Math.cos(i/15)**2+i*19%22)+') scale('+(.28+i%6*.08)+')'}/>)}</g>
+ <path fill="#182543" d="M0 122Q250 172 399 158T720 107V235H0Z"/>
+ <path fill="#0b1021" d="M0 177H720V235H0Z"/>
+ {Array.from({length:9},(_,i)=><path key={i} transform={'translate('+i*85+' 0)'} fill="#303e64" d="M0 235V224A34 34 0 0 1 68 224V235Z"/>)}
  <path stroke="#b27a5e" strokeWidth="2" d="M0 178H720M0 184H720"/>
+ <path stroke="#12172b" strokeWidth="3" d="M559 177V101M550 106H568M601 177V84M592 89H610"/>
+ <path fill="none" stroke="#12172b" d="M359 88Q458 126 559 106Q580 104 601 89Q691 82 740 34"/>
+ <rect x="550" y="103" width="17" height="32" rx="8" fill="#0b1629"/><circle cx="558.5" cy="112" r="5" fill="#ff7251"/><circle cx="558.5" cy="126" r="4" fill="#354060"/>
  <path fill="url(#beam)" d="M474 165L647 133V185H474Z"/>
  <g fill="#f7e0ae" stroke="#102c34" strokeWidth="2">
  {[0,1,2].map(i=><g key={i} transform={'translate('+(-20+132*i)+' 0)'}><rect y="134" width="131" height="40" rx="6"/><path fill="#cd532f" stroke="none" d="M1 157H130V170H1Z"/><rect y="139" width="130" height="16" fill="#16313b"/>
@@ -75,6 +78,6 @@ export function Express(){
  <path fill="#cd532f" stroke="none" d="M377 157H458L477 168H377Z"/>
  <circle cx="473" cy="165" r="4" fill="#fffac9"/>
  </g>
- <g fill="#081f26">{[[-3,16,3.4],[50,59,2.7],[90,121,1.8],[605,151,1.25],[650,83,2.5],[693,41,3],[718,3,4]].map(([x,y,k])=><use key={x} href="#pine" transform={'translate('+x+' '+y+') scale('+k+')'}/>)}</g>
+ <g fill="#080f21">{[[-3,16,3.4],[50,59,2.7],[90,121,1.8],[605,151,1.25],[650,83,2.5],[693,41,3],[718,3,4]].map(([x,y,k])=><use key={x} href="#pine" transform={'translate('+x+' '+y+') scale('+k+')'}/>)}</g>
  </svg>
 }

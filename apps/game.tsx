@@ -13,7 +13,7 @@ import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
 import './shell.css'
-import {Directory,Picks} from './directory'
+import {Directory,Library,Icon} from './directory'
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Bilješke'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Bilješke'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
 }
@@ -69,23 +69,26 @@ function App(){
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr';localStorage.mode=level?'expert':'classic';localStorage.lang=en?'en':'sr'},[practice,en,hard])
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
- return <main className="desk" data-page={page}><Directory en={en} page={page} go={go}/><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#d64f29" d="M18 0L36 18L18 36L0 18Z"/><path fill="#fff3d9" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
- <Hub en={en} refresh={page+String(s?.finished)}/>
- <div className="middle" key={page}>{!en&&!['news','admin'].includes(page)&&<Bonus mode={page}/>}{page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
+ return <main className="desk" data-page={page} data-playing={!!s}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
+
+ <div className="middle" key={page}>{!en&&!['news','admin','rank','library'].includes(page)&&<Bonus mode={page}/>}{page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('library')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('library')}/>:page==='lab'?<Lab en={en} back={()=>go('library')}/>:page==='relay'?<Relay en={en} back={()=>go('library')}/>:page==='party'?<Party en={en} back={()=>go('library')}/>:page==='escape'?<Escape en={en} back={()=>go('library')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('library')}/>:<>
  {cup?<><small>ENIGMA CUP　/　{ranking?.game.slice(4)}</small><h2>{t('Sedmični turnir','Weekly cup')}</h2>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vrijeme od starta, uključujući pauze. Novi turnir ponedjeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
  {ranking&&!ranking.signed&&<p>{t('Prijavi se za učešće.','Sign in to compete.')}</p>}
- {ranking?.board.map((r:any,i:number)=><aside key={i}>{i+1}. {r.me?t('Ti','You'):r.name||'Agent'}<span>{r.score} · {(r.elapsed/1000).toFixed(1)} s</span></aside>)}</>}</>:<div className="chooser">
+ {ranking?.board.map((r:any,i:number)=><aside key={i}>{i+1}. {r.me?t('Ti','You'):r.name||'Agent'}<span>{r.score} · {(r.elapsed/1000).toFixed(1)} s</span></aside>)}</>}</>:s?<div className="chooser">
+ <nav className="mode">{[t('Ekspert','Expert'),t('Osnovni','Classic')].map((label,i)=><button key={i} disabled={busy} aria-pressed={hard===!i} onClick={()=>{if(hard!==!i){leave();H(!i)}}}>{label}</button>)}</nav>
+ <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
+ </div>:null}
+ {!s&&<article className="intro"><Express/><div className="panelbody">
+ <small><i/>{cup?'ENIGMA CUP':practice?t('TRENING','PRACTICE'):t('DNEVNA MISIJA','DAILY MISSION')}　·　{t('5 ZADATAKA','5 STAGES')}</small>
+ <h1>{t('Posljednji voz','The last train')}</h1>
+ <p>{hard?t('Rekonstruiši red vožnje, pronađi skriveni teret i otvori sef prije polaska.','Rebuild the timetable, find the hidden cargo and open the vault before departure.'):t('Prati obrasce i poveži četiri rješenja da otvoriš posljednji sef.','Follow the patterns and combine four answers to unlock the final vault.')}</p>
+ {!cup&&<div className="chooser">
  <nav className="mode">{[t('Ekspert','Expert'),t('Osnovni','Classic')].map((label,i)=><button key={i} disabled={busy} aria-pressed={hard===!i} onClick={()=>{if(hard!==!i){leave();H(!i)}}}>{label}</button>)}</nav>
  <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
  </div>}
- {!s&&<article className="intro"><Express/><div className="panelbody">
- <small>{hard?t('EKSPERT','EXPERT'):t('OSNOVNI','CLASSIC')}　/　{cup?'CUP':practice?t('TRENING','PRACTICE'):t('DNEVNA MISIJA','DAILY CASE')}</small>
- <h1>{t('Posljednji voz','The last train')}</h1>
- <p>{hard?t('Rekonstruiši red vožnje, pronađi skriveni teret i ugasi signalne lampice. Četiri rješenja otvaraju posljednji sef.','Rebuild the timetable, locate hidden cargo and turn off the lights. Four solutions unlock the final vault.'):t('Prati obrasce i poveži četiri rješenja da otvoriš posljednji sef.','Follow the patterns and combine four answers to unlock the final vault.')}</p>
- <aside>05 {t('zadataka','stages')} <span>1 000 {t('bodova','points')}</span></aside>
- <button disabled={busy||(cup&&!ranking?.signed)} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} →</button>
- <footer>{mode==='done'?t('Misija završena','Mission complete'):mode==='resume'?t('Vrijeme teče od prvog pokretanja.','Time runs from your first start.'):t('Vrijeme počinje tek kad pokreneš igru.','The timer starts when you press play.')}</footer>
+  <button disabled={busy||(cup&&!ranking?.signed)} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} <Icon id="arrow"/></button>
+ <footer>{mode==='done'?t('Misija završena','Mission complete'):mode==='resume'?t('Vrijeme teče od prvog pokretanja.','Time runs from your first start.'):t('Do 1.000 bodova','Up to 1,000 points')}</footer>
  </div></article>}
  {s&&<><aside>{cup?s.game:s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1000</span></aside>
  <article><small>{practice?t('VJEŽBA','TRAINING'):t('DOSIJE • POSLJEDNJI VOZ','CASE • THE LAST TRAIN')}</small>
@@ -100,6 +103,6 @@ function App(){
  </article>
  {practice&&<button disabled={busy} onClick={()=>play('reset')}>↻ {t('Nova vježba','New practice')}</button>}
  {!practice&&!cup&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&!cup&&<Picks en={en} go={go}/>}<p role="status">{error}</p></>}</div></main>
+ {(!s||s.finished)&&!cup&&<Library en={en} go={go}/>}<p role="status">{error}</p></>}</div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
