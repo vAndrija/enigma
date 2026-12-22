@@ -1,3 +1,8 @@
+import {event} from './event.ts'
+import {salon} from './salon.ts'
+import {escape} from './escape.ts'
+import {files} from './files.ts'
+import {hub} from './hub.ts'
 import {player,auth} from './auth.ts'
 import {month} from './month.ts'
 import { Hono } from 'hono'
@@ -8,6 +13,11 @@ type Env={DB:D1Database}
 const app=new Hono<{Bindings:Env}>()
 app.route('/api/auth',auth)
 app.route('/case',month)
+app.route('/hub',hub)
+app.route('/files',files)
+app.route('/salon',salon)
+app.route('/escape',escape)
+app.route('/event',event)
 app.get('/',c=>c.html(html))
 async function seedFor(db:D1Database,key:string){
  const get=()=>db.prepare('SELECT seed FROM missions WHERE day=?').bind(key).first<number>('seed')
@@ -56,10 +66,10 @@ app.post('/play',async c=>{
  r=JSON.parse((await read())!)
  }
  const {seed,...state}=r
- const board=!body.practice&&r.finished?(await db.prepare('SELECT score, player=? AS me FROM runs WHERE game=? AND finished IS NOT NULL ORDER BY score DESC,finished LIMIT 10').bind(id,date).all()).results:[]
+ const board=!body.practice&&r.finished?(await db.prepare('SELECT score, player=? AS me FROM runs WHERE game=? AND finished IS NOT NULL ORDER BY score DESC,finished LIMIT 10').bind(id,game).all()).results:[]
  return c.json({...view(state,seed,body.en,hard),board,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
- await env.DB.batch(['sessions','logins'].map(table=>env.DB.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(Date.now())))
+ await env.DB.batch(['sessions','logins','salons'].map(table=>env.DB.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(Date.now())))
  await seedFor(env.DB,day(new Date(Date.now()+86400000)))
 }}

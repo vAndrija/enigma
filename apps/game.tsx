@@ -1,3 +1,7 @@
+import {Lab} from './lab'
+import {Party,Escape,Relay} from './party'
+import {Hub,Express} from './hub'
+import {Studio} from './studio'
 import {Profile} from './profile'
 import {Flash} from './flash'
 import {Board} from './board'
@@ -10,7 +14,13 @@ function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Bilješke'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Bilješke'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
 }
 function App(){
- const [monthly,openMonth]=useState(false)
+ const [page,show]=useState(location.hash.startsWith('#room-')?'party':location.hash.startsWith('#duo-')?'duo':'train')
+ function go(id:string){
+ if(busy)return
+ if(['duo','party'].includes(page)&&page!==id)history.replaceState(null,'',location.pathname)
+ leave();show(['night','sprint'].includes(id)?'train':id)
+ requestAnimationFrame(()=>{if(id==='night'||id==='sprint')document.querySelector(id==='night'?'.night':'#sprint')?.scrollIntoView();else window.scrollTo(0,0)})
+ }
  const [hard,H]=useState(localStorage.mode!=='classic')
 
 
@@ -40,18 +50,21 @@ function App(){
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr';localStorage.mode=hard?'expert':'classic';localStorage.lang=en?'en':'sr'},[practice,en,hard])
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
- if(monthly)return <main><Monthly en={en} back={()=>openMonth(false)}/></main>
- return <main><header><strong><b>✳</b> ENIGMA</strong><Profile en={en}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ↗</button></header>
+ return <main className="desk"><header><strong><b>✳</b> ENIGMA</strong><Profile en={en}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
+ <Hub en={en} refresh={page+String(s?.finished)} go={go}/>
+ <div className="middle">{page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
+ <div className="chooser">
  <nav className="mode">{[t('Ekspert','Expert'),t('Osnovni','Classic')].map((label,i)=><button key={i} disabled={busy} aria-pressed={hard===!i} onClick={()=>{if(hard!==!i){leave();H(!i)}}}>{label}</button>)}</nav>
  <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
- {!s&&<article className="intro">
+ </div>
+ {!s&&<article className="intro"><Express/><div className="panelbody">
  <small>{hard?t('EKSPERT','EXPERT'):t('OSNOVNI','CLASSIC')}　/　{practice?t('TRENING','PRACTICE'):t('DNEVNA MISIJA','DAILY CASE')}</small>
  <h1>{t('Posljednji voz','The last train')}</h1>
  <p>{hard?t('Rekonstruiši red vožnje, pronađi skriveni teret i ugasi signalne lampice. Četiri rješenja otvaraju posljednji sef.','Rebuild the timetable, locate hidden cargo and turn off the lights. Four solutions unlock the final vault.'):t('Prati obrasce i poveži četiri rješenja da otvoriš posljednji sef.','Follow the patterns and combine four answers to unlock the final vault.')}</p>
  <aside>05 {t('zadataka','stages')} <span>1 000 {t('bodova','points')}</span></aside>
  <button disabled={busy} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} →</button>
  <footer>{mode==='done'?t('Misija završena','Mission complete'):mode==='resume'?t('Vrijeme teče od prvog pokretanja.','Time runs from your first start.'):t('Vrijeme počinje tek kad pokreneš igru.','The timer starts when you press play.')}</footer>
- </article>}
+ </div></article>}
  {s&&<><aside>{s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1000</span></aside>
  <article><small>{practice?t('VJEŽBA','TRAINING'):t('DOSIJE • POSLJEDNJI VOZ','CASE • THE LAST TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
@@ -65,7 +78,8 @@ function App(){
  </article>
  {practice&&<button disabled={busy} onClick={()=>play('reset')}>↻ {t('Nova vježba','New practice')}</button>}
  {!practice&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&<button className="caseLink" disabled={busy} onClick={()=>{openMonth(true);window.scrollTo(0,0)}}><small>{t('MJESEČNA MISTERIJA','MONTHLY MYSTERY')}</small><em>{t('Šesti vagon','The sixth car')} ↗</em>{t('Otvori dosije','Open file')} →</button>}
- {(!s||s.finished)&&<><Night en={en}/><Flash en={en}/></>}<p role="status">{error}</p></main>
+ {(!s||s.finished)&&<div className="pair"><button onClick={()=>go('studio')}><small>▤　ENIGMA OS</small>{t('Istražni sto','Case desk')} ↗</button><button onClick={()=>go('duo')}><small>◷　ENIGMA DUO</small>{t('Misija za dvoje','Duo mission')} ↗</button></div>}
+ {(!s||s.finished)&&<button className="caseLink" disabled={busy} onClick={()=>{go('month')}}><small>{t('MJESEČNA MISTERIJA','MONTHLY MYSTERY')}</small><em>{t('Šesti vagon','The sixth car')} ↗</em>{t('Otvori dosije','Open file')} →</button>}
+ {(!s||s.finished)&&<><div className="pair extra"><button onClick={()=>go('escape')}><small>ESCAPE　/　24 H</small>{t('Čekaonica','Waiting room')} ↗</button><button onClick={()=>go('party')}><small>PARTY　/　4 – 8</small>{t('Saboter','Saboteur')} ↗</button></div><button className="relaylink" onClick={()=>go('relay')}>◎　{t('Protokol 17 · Zajednička misija','Protocol 17 · Community mission')} ↗</button><button className="relaylink" onClick={()=>go('lab')}>✳　{t('Poligon · 6 mini-igara','Lab · 6 mini games')} ↗</button><Night en={en}/><Flash en={en}/></>}<p role="status">{error}</p></>}</div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

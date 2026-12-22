@@ -33,7 +33,7 @@ export function Profile({en}:{en:boolean}){
  const r=await fetch('/api/auth/'+path,{method:'POST',headers:{'x-game':'1'},body:name})
  if(!r.ok)throw Error()
  if(path==='logout')location.replace('/')
- else {await refresh();E(t('Sačuvano','Saved'))}
+ else {await refresh();window.dispatchEvent(new Event('career'));E(t('Sačuvano','Saved'))}
  }catch{E(failure)}
  }
  return <><button className="user" onClick={()=>O(!open)}>{u?t('Profil','Profile'):t('Prijava','Sign in')}</button>

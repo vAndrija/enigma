@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS salons(
+ id TEXT PRIMARY KEY, doc TEXT NOT NULL, rev INTEGER NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS salon_expires ON salons(expires);

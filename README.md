@@ -30,3 +30,10 @@ Fake Ticket is a casual 60-second browser sprint. Its dated challenge link carri
 
 ## Google profiles
 Apply migration 0002. Bind GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET as Worker secrets only. Never commit a Google client file. Preserve secret_text bindings if deploying via Workers API. Login uses Arctic with a single-use state and PKCE, verified Google ID tokens and nonce, anonymous aliases and 30-day D1 sessions. Callback path is /api/auth/callback/google on the dev origin. Configure a separate client and origin for another deployment. Existing profile runs take precedence over conflicting guest runs. Browser-only items remain local. Test with npm test (Google responses mocked).
+
+## Agency dashboard
+Apply 0003 and 0004 before deploying the Worker. No new Cloudflare product bindings. The desktop view has three columns and collapses at 1100 and 790px. XP uses the most recent 1500 non-training finishes (daily score, other activities 100 each). Streak counts daily cases and looks back up to 366 days. Weekly rankings use a rolling seven days. Public score sharing is opt-in. Agent tags let signed-in players follow up to 50 profiles. This is a following list, not a mutual request system.
+
+Case desk has five short missions. DUO uses complementary clues derived from a shared URL code, is meant for voice calls, and awards XP once. No voice, live presence or role enforcement. Saboteur uses two-hour rooms with signed-in nicknames and manual refresh. Reopen the invite after sign-in. Four to eight players, simultaneous votes protected by revision checks. Slow players must finish voting. Protocol 17 runs in fixed 72h cycles, three personal tasks per player, nine total to uncover the full message. Daily waiting room has one generated lock per Belgrade date. Training lab uses device-only records.
+
+For higher traffic, measure D1 rows read by rankings and replace full aggregations with materialized standings. The index page is served by Worker code and counts toward requests. No subscription, automatic scaling of plan, or payment integration is configured.
