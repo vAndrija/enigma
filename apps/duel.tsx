@@ -1,0 +1,49 @@
+import React,{useState,useEffect} from 'react'
+import {Board} from './board'
+export function Duel({en,hard,back}:{en:boolean,hard:boolean,back:()=>void}){
+ const t=(a:string,b:string)=>en?b:a
+ const id=location.hash.match(/^#duel-([a-f0-9-]{36})$/)?.[1]
+ const [m,M]=useState<any>(),[value,V]=useState(''),[busy,B]=useState(false),[msg,F]=useState(''),[now,T]=useState(Date.now())
+ const run=m?.run
+ async function send(action:string,answer?:string){
+ B(true);F('')
+ try{
+ const res=await fetch('/duel',{method:'POST',headers:{'x-game':'1'},body:JSON.stringify({action,hard,en,room:m?.room||id,value:answer,rev:run?.rev})})
+ if(!res.ok)throw Error(String(res.status))
+ const next=await res.json() as any
+ if(next.run?.mistakes>run?.mistakes&&action==='answer')F(t('Pogrešno · −10','Incorrect · −10'))
+ if(answer!=='hint')V('')
+ M(next);T(Date.now());localStorage.latestDuel=next.room
+ history.replaceState(null,'','#duel-'+next.room)
+ }catch(e){
+ const code=(e as Error).message
+ F(code==='401'?t('Prijavi se za duel.','Sign in to play.'):code==='409'?t('Drugi igrač je upravo odigrao. Osvježi duel i ponovi.','Refresh the duel and retry.'):t('Duel je pun, istekao ili nije dostupan.','Duel is full, expired or unavailable.'))
+ }finally{B(false)}
+ }
+ useEffect(()=>{if(id)send('read')},[en])
+ useEffect(()=>{if(!run||run.finished)return;const timer=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(timer)},[run?.started,run?.finished])
+ const ready=m?.seats.length===2&&m.seats.every((s:any)=>s.points!=null)
+ const [a,b]=m?.seats||[]
+ const diff=ready?(a.points-b.points||b.elapsed-a.elapsed):0
+ const last=localStorage.latestDuel
+ return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button>
+ <small>1 VS 1　/　24 H</small><h1>{t('Dvoboj','Duel')}</h1>
+ {!run&&<p>{t('Izaberi nivo na početnoj stranici. Pošalji link prijatelju. Igrate istih pet zadataka, svako u svom terminu. Više bodova pobjeđuje, a kod izjednačenja odlučuje vrijeme. Oba igrača se prijavljuju i vide nadimke.','Select difficulty on the home page. Share a link. Solve the same five tasks at your own pace. Points decide, then elapsed time. Both players sign in and see nicknames.')}</p>}
+ <h3>{(m?.hard??hard)?t('Ekspert','Expert'):t('Osnovni','Classic')}</h3>
+ {!m&&!id&&<><button className="tune" disabled={busy} onClick={()=>send('create')}>{t('Kreiraj duel','Create duel')}</button>
+ {last&&<button onClick={()=>{location.hash='duel-'+last;location.reload()}}>{t('Posljednji duel','Latest duel')} ↗</button>}</>}
+ {m&&<>
+ {m.seats.map((s:any,i:number)=><aside key={i}>{s.name}{s.me?' ◉':''}<span>{s.points===null?s.step+'/5':s.points+' pts · '+(s.elapsed/1000).toFixed(2)+' s'}</span></aside>)}
+ {m.host&&<button onClick={()=>navigator.clipboard.writeText(location.href).then(()=>F(t('Link kopiran','Link copied'))).catch(()=>F(location.href))}>↗ {t('Kopiraj poziv','Copy invite')}</button>}
+ {!run&&<button disabled={busy} className="tune" onClick={()=>send('begin')}>{t('Započni igru','Start game')} →</button>}
+ {run?.p&&<><aside>{Math.max(0,Math.floor((now-run.started)/1000))} s <span>{run.score} pts</span></aside><h2>{run.p.name}</h2><p>{run.p.task}</p>
+ {m.hard&&run.step===2?<section><Board data={run.p.data} set={V} answer={value} en={en}/></section>:<pre>{run.p.data}</pre>}
+ <p>{run.past.join('  ·  ')}</p>
+ <form onSubmit={e=>{e.preventDefault();if(!busy&&value)send('answer',value)}}>
+ {!(m.hard&&run.step===2)&&<input inputMode="numeric" aria-label="Answer" maxLength={6} value={value} onChange={e=>V(e.target.value.replace(/\D/g,''))}/>}
+ <button disabled={busy||!value}>{t('Provjeri','Submit')}</button></form>
+ {run.p.hint?<p>{run.p.hint}</p>:<button disabled={busy} onClick={()=>send('answer','hint')}>{t('Trag','Hint')} −50</button>}</>}
+ {ready?<div className="solved">{diff?t('Pobjednik · ','Winner · ')+(diff>0?a:b).name:t('Neriješeno','Draw')}</div>:run?.finished?<p>{t('Čeka se drugi rezultat.','Waiting for opponent.')}</p>:null}</>}
+ {(id||m)&&<button disabled={busy} onClick={()=>send('read')}>↻ {t('Osvježi duel','Refresh duel')}</button>}
+ <output>{msg}</output></article>
+}

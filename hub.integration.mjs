@@ -74,3 +74,19 @@ for(const name of guests.slice(0,3)){
  assert.equal(v.pieces.length,3*(1+guests.indexOf(name)))
 }
 console.log('Shared event gates OK')
+import {duel} from './workers/duel.ts'
+const challenge=await call(duel,'one',{action:'create',hard:true})
+assert.equal(challenge.run,null)
+const duelId=challenge.room
+for(const name of ['one','two']){
+ let match=await call(duel,name,{room:duelId,action:'begin'})
+ assert(!('seed' in match.run))
+ const seed=JSON.parse(db.prepare('SELECT doc FROM salons WHERE id=?').get('d:'+duelId).doc).seed
+ for(const task of expert(seed)){
+ match=await call(duel,name,{room:duelId,action:'answer',rev:match.run.rev,value:task.answer})
+ }
+ assert.equal(match.run.score,1000)
+}
+const resultDuel=await call(duel,'one',{room:duelId,action:'read'})
+assert(resultDuel.seats.every(x=>x.points===1000))
+console.log('Duel start and completion OK')

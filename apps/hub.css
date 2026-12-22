@@ -54,3 +54,4 @@ main.desk{max-width:1370px;padding:0 3vw 48px;display:grid;grid-template-columns
 .matrix .on{background:#c74b26;color:white}.matrix .wall{background:#163e3c;color:white}.matrix.sample{max-width:150px;gap:3px}
 .lab .m3,.lab .m5{grid-template-columns:repeat(2,1fr)}.m3 button,.m5 button{aspect-ratio:auto;padding:12px 0;font:18px monospace}
 .lab progress{width:100%;accent-color:#c84a23}
+.duellink{display:block;background:#f9ecd5;color:#854224;width:100%;padding:16px;border:1px solid #dabd96;border-radius:16px;margin-top:16px}

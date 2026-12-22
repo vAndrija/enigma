@@ -1,3 +1,4 @@
+import {duel} from './duel.ts'
 import {event} from './event.ts'
 import {salon} from './salon.ts'
 import {escape} from './escape.ts'
@@ -15,6 +16,7 @@ app.route('/api/auth',auth)
 app.route('/case',month)
 app.route('/hub',hub)
 app.route('/files',files)
+app.route('/duel',duel)
 app.route('/salon',salon)
 app.route('/escape',escape)
 app.route('/event',event)

@@ -1,3 +1,4 @@
+import {Duel} from './duel'
 import {Lab} from './lab'
 import {Party,Escape,Relay} from './party'
 import {Hub,Express} from './hub'
@@ -13,11 +14,15 @@ import './style.css'
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Bilješke'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Bilješke'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
 }
+const pending=sessionStorage.getItem('pendingInvite')
+if(pending&&/^#(duo|room|duel)-[a-f0-9-]+$/.test(pending)&&!location.hash&&!location.search){
+ history.replaceState(null,'',pending);sessionStorage.removeItem('pendingInvite')
+}
 function App(){
- const [page,show]=useState(location.hash.startsWith('#room-')?'party':location.hash.startsWith('#duo-')?'duo':'train')
+ const [page,show]=useState(location.hash.startsWith('#duel-')?'duel':location.hash.startsWith('#room-')?'party':location.hash.startsWith('#duo-')?'duo':'train')
  function go(id:string){
  if(busy)return
- if(['duo','party'].includes(page)&&page!==id)history.replaceState(null,'',location.pathname)
+ if(['duo','party','duel'].includes(page)&&page!==id)history.replaceState(null,'',location.pathname)
  leave();show(['night','sprint'].includes(id)?'train':id)
  requestAnimationFrame(()=>{if(id==='night'||id==='sprint')document.querySelector(id==='night'?'.night':'#sprint')?.scrollIntoView();else window.scrollTo(0,0)})
  }
@@ -52,7 +57,7 @@ function App(){
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
  return <main className="desk"><header><strong><b>✳</b> ENIGMA</strong><Profile en={en}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
  <Hub en={en} refresh={page+String(s?.finished)} go={go}/>
- <div className="middle">{page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
+ <div className="middle">{page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
  <div className="chooser">
  <nav className="mode">{[t('Ekspert','Expert'),t('Osnovni','Classic')].map((label,i)=><button key={i} disabled={busy} aria-pressed={hard===!i} onClick={()=>{if(hard!==!i){leave();H(!i)}}}>{label}</button>)}</nav>
  <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
@@ -65,6 +70,7 @@ function App(){
  <button disabled={busy} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} →</button>
  <footer>{mode==='done'?t('Misija završena','Mission complete'):mode==='resume'?t('Vrijeme teče od prvog pokretanja.','Time runs from your first start.'):t('Vrijeme počinje tek kad pokreneš igru.','The timer starts when you press play.')}</footer>
  </div></article>}
+ {!s&&<button className="duellink" onClick={()=>go('duel')}>1 × 1　{t('Izazovi prijatelja','Challenge a friend')} →</button>}
  {s&&<><aside>{s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1000</span></aside>
  <article><small>{practice?t('VJEŽBA','TRAINING'):t('DOSIJE • POSLJEDNJI VOZ','CASE • THE LAST TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
