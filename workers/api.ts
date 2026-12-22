@@ -1,3 +1,4 @@
+import {leagues} from './leagues.ts'
 import {bands} from '../packages/timing.ts'
 import type {Level} from '../packages/levels.ts'
 import {levelOf,prefix,levels} from '../packages/levels.ts'
@@ -25,6 +26,7 @@ app.route('/news',news)
 app.route('/live',live)
 app.route('/case',month)
 app.route('/hub',hub)
+app.route('/leagues',leagues)
 app.route('/files',files)
 app.route('/duel',duel)
 app.route('/salon',salon)
@@ -84,7 +86,7 @@ app.post('/play',async c=>{
  await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,1)').bind(id,game,JSON.stringify(initial)).run()
  raw=await read()
  }
- let r=JSON.parse(raw!) as Run & {seed:number,best?:number}
+ let r=JSON.parse(raw!) as Run & {seed:number,best?:number,stage?:number}
  if(body.begin&&r.rev===0){
  // Old clients created idle sessions just by opening the page.
  r.started=Date.now()
@@ -93,8 +95,11 @@ app.post('/play',async c=>{
  r=JSON.parse((await read())!)
  }
  if(body.rev===r.rev&&body.game===game&&typeof body.value==='string'){
- if(body.value==='reset'&&body.practice)r={...start(),best:r.finished?Math.min(r.best??Infinity,r.finished-r.started):r.best,rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
- else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard,level)
+ if(body.practice&&(body.value==='reset'||body.value==='repeat')){
+ const stage=(r.stage??1)+(r.finished&&body.value==='reset'?1:0)
+ if(stage>10)return c.json({locked:true},403)
+ r={...start(),stage,best:r.finished?Math.min(r.best??Infinity,r.finished-r.started):r.best,rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
+ }else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard,level)
  else return c.text('invalid',400)
  await db.prepare('UPDATE runs SET state=?,rev=?,score=?,finished=? WHERE player=? AND game=? AND rev=?').bind(JSON.stringify(r),r.rev,score(r),r.finished??null,id,game,body.rev).run()
  r=JSON.parse((await read())!)

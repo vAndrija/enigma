@@ -1,3 +1,4 @@
+import {Leagues} from './leagues'
 import React,{useEffect,useState} from 'react'
 import './hub.css'
 const icons=['◈','♞','✦','◉','♜','✳']
@@ -23,6 +24,7 @@ export function Hub({en,refresh}:{en:boolean,refresh:string}){
  const a=me?.agent
  const badges=t('Prvi trag|Savršena misija|Tri dana|7 dokaza|10 bez pomoći|Cijeli mjesec|Detektiv|U paru','First clue|Perfect run|Three days|7 clues|10 unaided|Full month|Detective|Partner').split('|')
  return <>
+ <Leagues en={en} signed={!!a}/>
  <div className="playerRail"><div className="railpanel leftpane">
  <div className="identity"><span>{icons[a?.avatar||0]}</span><div><small>{t('NIVO','LEVEL')} {me?.level||1}</small><h3>{a?.nickname||t('Gost','Guest')}</h3></div></div>
  <progress max={1000} value={(me?.xp||0)%1000}/><aside>{me?.xp||0} XP<span>+{1000-(me?.xp||0)%1000} XP ↗</span></aside>

@@ -118,6 +118,28 @@ try{
  const reset=await (await call('/play','two',{level:'easy',practice:true,game:practiceRun.game,rev:practiceRun.rev,value:'reset'})).json()
  assert.equal(reset.best,practiceRun.stats.best)
  console.log('Speed, practice records, averages and standings OK')
+ let next=reset
+ for(let stage=2;stage<=10;stage++){
+ assert.equal(next.stage,stage)
+ await db.prepare("UPDATE runs SET state=json_set(state,'$.finished',1000) WHERE game=?").bind(next.game).run()
+ const res=await call('/play','two',{level:'easy',practice:true,game:next.game,rev:next.rev,value:'reset'})
+ if(stage===10){assert.equal(res.status,403);break}
+ next=await res.json()
+ }
+ const league=(user,action,id='',value='')=>call('/leagues',user,{action,id,value})
+ assert.equal((await league('guest','new','','Test')).status,401)
+ const made=await (await league('one','new','','Voz')).json()
+ const lid=made.selected
+ assert.equal((await league('two','list',lid)).status,403)
+ const joined=await (await league('two','join','',made.list[0].invite)).json()
+ assert.equal(joined.list[0].invite,null)
+ assert.equal(joined.board.length,2)
+ assert.equal(joined.board[0].xp,1000)
+ assert.equal((await league('two','rotate',lid)).status,403)
+ assert.equal((await league('one','rotate',lid)).status,200)
+ assert.equal((await league('two','leave',lid)).status,200)
+ assert.equal((await league('two','join','',made.list[0].invite)).status,409)
+ console.log('League privacy, scores, invite rotation and stage 11 lock OK')
  const start={cup:true,begin:true,hard:true}
  assert.equal((await call('/play','guest',start)).status,403)
  const enter=async()=>await (await call('/play','one',start)).json()

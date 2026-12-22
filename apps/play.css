@@ -85,3 +85,28 @@
 .desk .middle .speedInfo summary,.desk .middle .speedResult strong{color:#ffdc92;font:bold 14px/1.5 system-ui;cursor:pointer}
 .desk .middle .speedInfo p,.desk .middle .speedResult p{color:#d3d8f8;font:14px/1.5 system-ui;margin:7px 0}
 .desk .middle .speedInfo>div{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid #ffffff20;font-variant-numeric:tabular-nums}
+.desk .middle :is(.leagueBox,.vidik){margin:0 0 14px;background:linear-gradient(130deg,#222343,#17192b);color:#f6f4ff;border:1px solid #3c4060;border-radius:16px;padding:18px;min-width:0;overflow-wrap:anywhere}
+.desk .middle details.vidik{padding:12px 16px}
+.desk .middle .vidik summary{font:600 14px/1.5 system-ui;color:#d5caff;cursor:pointer}
+.desk .middle :is(.leagueBox,.vidik) p{font:15px/1.55 system-ui;color:#e1e4fa;white-space:pre-line;margin:12px 0}
+.desk .middle :is(.leagueBox,.vidik) small{display:block;color:#c2bbff;margin:12px 0;letter-spacing:.05em}
+.desk .middle :is(.leagueBox,.vidik) :is(input,select){width:100%;min-width:0;background:#111425;color:white;border:1px solid #484e72;padding:11px;border-radius:10px;font:16px system-ui}
+.desk .middle :is(.leagueBox,.vidik) select{margin-top:12px}
+.desk .middle :is(.leagueBox,.vidik) form,.storyTabs{display:flex;gap:7px;margin:12px 0}
+.desk .middle :is(.leagueBox,.vidik) button,.desk .middle .steps button{background:#393d64;color:white;padding:10px 12px;border-radius:9px;font:600 14px system-ui;width:auto;min-width:0}
+.desk .middle .leagueBox aside{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff25;padding:12px 0;gap:8px}
+.leagueBox aside span{white-space:nowrap;color:#ffd383}
+.desk .middle .leagueBox code{display:block;padding:10px;color:#a0ffe4}
+.desk .middle .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0}
+.desk .middle .steps button:disabled{opacity:.42}
+.desk .middle :is(.steps,.storyTabs) button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#bbaaff;color:#14182b}
+.desk .middle p.locked{font:600 13px system-ui;text-align:center;margin:12px}
+.desk .middle .leagueBox aside{margin:0;width:100%;align-items:center}
+.desk .middle .leagueBox aside b,.desk .middle .vidik b{font:600 15px system-ui;letter-spacing:0;color:#f4f0ff}
+.desk .middle .leagueBox summary,.desk .middle .vidik output{color:#dacdff;cursor:pointer}
+.desk .middle :is(.leagueBox,.vidik) form button{flex:0 0 auto}
+.desk .middle :is(.leagueBox,.vidik) input{flex:1 1 0;width:0}
+.desk .middle .vidik .fragment{display:block;margin:12px 0;color:#ffe29f;letter-spacing:3px;font:700 19px monospace}
+.desk .middle .vidik h3{font:700 21px system-ui;color:white;margin-top:18px}
+.desk .middle .vidik form{padding:0}
+.desk .middle .vidik .storyTabs button{flex:1}
