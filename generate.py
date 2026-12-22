@@ -4,6 +4,7 @@ def find(options,rows,k):
  for _ in range(20000):
   pick=random.sample(rows,k)
   masks=[row[1] for row in pick]
+  if len(set(map(tuple,masks))) != k:continue
   if any(all(m[i] for m in masks) for i in range(1,len(options))):continue
   if any(not any(all(m[i] for m in masks if m!=x) for i in range(1,len(options))) for x in masks):continue
   return [p[0] for p in pick]
