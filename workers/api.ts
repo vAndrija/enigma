@@ -33,7 +33,7 @@ app.post('/play',async c=>{
  if(!body.begin&&(!raw||body.game!==game))return c.json({expired:true},409)
  if(!raw){
  const initial={...start(),rev:1,seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,date)}
- await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,0)').bind(id,game,JSON.stringify(initial)).run()
+ await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,1)').bind(id,game,JSON.stringify(initial)).run()
  raw=await read()
  }
  let r=JSON.parse(raw!) as Run & {seed:number}
