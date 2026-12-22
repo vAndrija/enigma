@@ -22,3 +22,8 @@ Anonymous sessions are disposable. Users can start over by clearing cookies. Ran
 
 ## Expert (default)
 Five-train ordering, hidden cargo, interactive light grid, control lock and a final extraction using all four answers. Daily and practice sessions use separate keys from Classic. Local notes remain in the browser. Run python3 generate.py > packages/templates.ts to regenerate the fixed constraint bank for a future version. Version the game keys before changing any published template order. Tests exhaust the template solution spaces and all switch configurations.
+
+## The Sixth Car and Fake Ticket
+Open the monthly dossier from the home screen. The server unlocks days by Belgrade date starting December 2026. Each monthly seed produces a new set of clues and a solution using the same story. Seven recurring tasks include visual memory, witnesses and radio tuning. Solved days are separate D1 run rows linked to the anonymous agent cookie. The finale requires all receipts. Local scratchpads do not sync. The integration test simulates a full month in SQLite and tests access controls and rollover.
+
+Fake Ticket is a casual 60-second browser sprint. Its dated challenge link carries the target score in the URL fragment. Scores are self-reported, locally stored and unranked. No schema changes are required.

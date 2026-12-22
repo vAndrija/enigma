@@ -1,9 +1,11 @@
+import {month} from './month.ts'
 import { Hono } from 'hono'
 import {getCookie,setCookie} from 'hono/cookie'
 import {advance,day,score,start,view,type Run} from '../packages/engine.ts'
 import html from '../dist/index.html'
 type Env={DB:D1Database}
 const app=new Hono<{Bindings:Env}>()
+app.route('/case',month)
 app.get('/',c=>c.html(html))
 async function seedFor(db:D1Database,key:string){
  const get=()=>db.prepare('SELECT seed FROM missions WHERE day=?').bind(key).first<number>('seed')

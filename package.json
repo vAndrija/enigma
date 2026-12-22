@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --experimental-strip-types --test test.mjs",
+    "test": "node --experimental-strip-types --test test.mjs && node --experimental-strip-types case.integration.mjs",
     "build": "vite build && node build.mjs && tsc",
     "dev": "npm run build && wrangler dev"
   },

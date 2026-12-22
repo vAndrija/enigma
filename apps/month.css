@@ -1,0 +1,17 @@
+.caseLink,.cover{width:100%;text-align:left;display:block;background:radial-gradient(circle at 90% 48%,#f9bf6325 0 6%,#f9bf6377 6.2% 6.5%,transparent 6.7% 11%,#f9bf6355 11.2% 11.6%,transparent 12%),linear-gradient(115deg,#502233,#893931);color:#ffefca;border-radius:18px;margin:18px 0;padding:25px}
+.caseLink:hover{color:#fff}.caseLink small,.cover small{color:#ffd698}.caseLink em,.archive h2{display:block;font:normal 32px Georgia;margin:10px 0 20px}
+.cover progress{width:100%;accent-color:#eec987}.cover aside{margin-bottom:0}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar button{border-radius:8px;background:white;border:1px solid #d9d9d0;font:16px monospace}
+.calendar button:disabled{opacity:.42;background:transparent}.calendar .found{background:#155345;color:white}.calendar [aria-current=true]{outline:2px solid #b43e24}
+.archive article{scroll-margin:15px}.archive pre{padding:18px 10px;background:#142f31;color:#fff2cd;border-radius:12px;font-size:clamp(14px,3.6vw,18px);line-height:1.85;overflow-wrap:anywhere}
+.archive input[type=range]{width:100%;padding:10px 0;accent-color:#b43e24}.archive output{display:block;text-align:center;font:26px monospace}
+.archive form button,.tune{flex:1}.archive fieldset{background:#143632;width:fit-content;margin:12px auto;border-radius:12px}.tune{display:block;width:100%;background:#143632;color:white;border-radius:12px;margin:16px 0}.tune:hover{color:#ffdb99}
+.archive blockquote{margin:10px 0;background:#f6ecd9;padding:14px;line-height:1.6;border-left:3px solid #ad5439}.archive select{display:block;padding:10px;width:100%;margin:6px 0 16px;font-size:16px}
+.archive details{margin:26px 0}.archive [role=alert]{color:#af341a}
+.flash{border:1px solid #c6b693;background:#f5e5be;border-radius:18px;padding:14px 20px;overflow-wrap:anywhere}
+.openFlash{display:block;text-align:left;width:100%}
+.flash em{display:block;font:32px Georgia;margin-top:8px}
+.tiles{display:grid;gap:5px;margin-bottom:16px}
+.tiles button{background:#fffaf0;min-width:0;font:bold clamp(12px,3.5vw,18px) monospace;padding:18px 0;border-radius:5px;box-shadow:0 2px #bea677;touch-action:manipulation}
+.tiles button:active{background:#f3b690}

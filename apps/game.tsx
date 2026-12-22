@@ -1,21 +1,15 @@
+import {Flash} from './flash'
+import {Board} from './board'
+import {Monthly} from './month'
 import {Night} from './night.tsx'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
-function Board({data,answer,set,en}:{data:string,answer:string,set:(s:string)=>void,en:boolean}){
- return <fieldset>{[...data].map((bit,i)=>{
- const on=[...answer].reduce((lit,n)=>{
- const j=+n-1
- return Math.abs(j%3-i%3)+Math.abs(Math.floor(j/3)-Math.floor(i/3))<=1?!lit:lit
- },bit==='1')
- const key=String(i+1),active=answer.includes(key)
- return <button key={i} aria-pressed={active} aria-label={key+' '+(on?(en?'on':'upaljeno'):(en?'off':'ugašeno'))} className={on?'lit':''} onClick={()=>set(active?answer.replace(key,''):[...answer,key].sort().join(''))}>{key}{on?' ●':' ○'}</button>
- })}</fieldset>
-}
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Bilješke'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Bilješke'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
 }
 function App(){
+ const [monthly,openMonth]=useState(false)
  const [hard,H]=useState(localStorage.mode!=='classic')
 
 
@@ -45,6 +39,7 @@ function App(){
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr';localStorage.mode=hard?'expert':'classic';localStorage.lang=en?'en':'sr'},[practice,en,hard])
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
+ if(monthly)return <main><Monthly en={en} back={()=>openMonth(false)}/></main>
  return <main><header><strong><b>✳</b> ENIGMA</strong><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ↗</button></header>
  <nav className="mode">{[t('Ekspert','Expert'),t('Osnovni','Classic')].map((label,i)=><button key={i} disabled={busy} aria-pressed={hard===!i} onClick={()=>{if(hard!==!i){leave();H(!i)}}}>{label}</button>)}</nav>
  <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
@@ -69,6 +64,7 @@ function App(){
  </article>
  {practice&&<button disabled={busy} onClick={()=>play('reset')}>↻ {t('Nova vježba','New practice')}</button>}
  {!practice&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&<Night en={en}/>}<p role="status">{error}</p></main>
+ {(!s||s.finished)&&<button className="caseLink" disabled={busy} onClick={()=>{openMonth(true);window.scrollTo(0,0)}}><small>{t('MJESEČNA MISTERIJA','MONTHLY MYSTERY')}</small><em>{t('Šesti vagon','The sixth car')} ↗</em>{t('Otvori dosije','Open file')} →</button>}
+ {(!s||s.finished)&&<><Night en={en}/><Flash en={en}/></>}<p role="status">{error}</p></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

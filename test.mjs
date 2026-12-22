@@ -63,3 +63,27 @@ test('365 unique-solution night puzzles',()=>{
  assert(!valid([0,24],stops))
  }
 })
+import {calendar,dossier,puzzle,days} from './packages/case.ts'
+test('month gates and leap day',()=>{
+ assert.equal(calendar('2026-12','2026-12-22'),22)
+ assert.equal(calendar('2027-01','2026-12-31'),0)
+ assert.equal(calendar('2026-12','2027-01-01'),31)
+ assert.equal(days('2028-02'),29)
+})
+test('reconstruct all monthly reports from their evidence',()=>{
+ for (const m of ['2026-12','2027-02','2027-04','2028-02']){
+ for(let seed=0;seed<100;seed++){
+ const d=dossier(m,seed)
+ const digits=[16,33,45,78].map(rpm=>d.pieces.filter(x=>x.includes(rpm+' RPM')).reduce((a,x)=>a+Number(x.match(/RPM.*?(\d)/)[1]),0)%4)
+ assert.equal(digits.join(''),d.answer)
+ assert.equal(d.answer,dossier(m,seed,true).answer)
+ assert(d.pieces.every(x=>x&&!x.includes('undefined')))
+ }}
+})
+test('daily cases and unique radio settings',()=>{
+ for(let i=1;i<=310;i++){
+ const p=puzzle(i,i)
+ assert.equal(p.answer,puzzle(i,i,true).answer)
+ if(!p.kind)assert.equal(Array.from({length:90},(_,i)=>90+i).filter(v=>[7,11,5].every(d=>v%d===+p.answer%d)).length,1)
+ }
+})
