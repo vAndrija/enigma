@@ -11,6 +11,7 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  const [level,L]=useState(initial)
  const run=m?.run
  async function send(action:string,answer?:string){
+ const originUrl=location.href
  B(true);F('')
  try{
  const res=await fetch('/duel',{method:'POST',headers:{'x-game':'1'},body:JSON.stringify({action,level,en,room:m?.room||id,value:answer,rev:run?.rev})})
@@ -20,7 +21,7 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  if(next.run?.mistakes>run?.mistakes&&action==='answer')F(t('Pogrešno · −10','Incorrect · −10'))
  if(action==='answer'&&answer!=='hint')V('')
  M(next);T(Date.now());localStorage.latestDuel=next.room
- if(action!=='read')history.replaceState(null,'','#duel-'+next.room)
+ if(action!=='read'&&location.href===originUrl)history.replaceState(history.state,'','#duel-'+next.room)
  }catch(e){
  const code=(e as Error).message
  F(code==='401'?t('Prijavi se za duel.','Sign in to play.'):code==='409'?t('Drugi igrač je upravo odigrao. Osvježi duel i ponovi.','Refresh the duel and retry.'):t('Duel je pun, istekao ili nije dostupan.','Duel is full, expired or unavailable.'))

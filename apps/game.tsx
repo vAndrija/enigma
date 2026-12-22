@@ -13,12 +13,12 @@ import {Flash} from './flash'
 import {Board} from './board'
 import {Monthly} from './month'
 import {Night} from './night.tsx'
-import React,{useState,useEffect} from 'react'
+import React,{useRef,useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
 import './shell.css'
 import './play.css'
-import {Directory,Library,Icon,GameTitle} from './directory'
+import {games,Directory,Library,Icon,GameTitle} from './directory'
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Bilješke'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Bilješke'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
 }
@@ -27,17 +27,47 @@ if(pending==='/admin'&&!location.search){history.replaceState(null,'','/admin');
 if(pending&&/^#(duo|room|duel)-[a-f0-9-]+$/.test(pending)&&!location.hash&&!location.search){
  history.replaceState(null,'',pending);sessionStorage.removeItem('pendingInvite')
 }
+function route(){
+ if(location.pathname==='/admin')return 'admin'
+ const id=location.hash.slice(1)
+ if(Object.hasOwn(games,id)||id==='library'||id==='rank')return id
+ if(id.startsWith('room-'))return 'party'
+ return ['duo','duel','sprint'].find(x=>id.startsWith(x+'-'))||'train'
+}
 function App(){
- const [page,show]=useState(location.pathname==='/admin'?'admin':location.hash.startsWith('#sprint-')?'sprint':location.hash.startsWith('#duel-')?'duel':location.hash.startsWith('#room-')?'party':location.hash.startsWith('#duo-')?'duo':'train')
- function go(id:string){
- if(busy)return
- if(['duo','party','duel','sprint'].includes(page)&&page!==id)history.replaceState(null,'',location.pathname)
- if(id==='admin'||page==='admin')history.replaceState(null,'',id==='admin'?'/admin':'/')
- leave();show(id)
+ const [page,show]=useState(route)
+ const generation=useRef(0)
+ const [visit,setVisit]=useState(0)
+ function navigate(id:string){
+ generation.current++
+ setVisit(v=>v+1)
+ B(false);leave();show(id)
  window.dispatchEvent(new Event('navigateGame'))
  window.scrollTo({top:0,behavior:'instant'})
- 
  }
+ function go(id:string){
+ if(id!==page||s){
+ history.pushState({from:page},'',id==='admin'?'/admin':id==='train'?'/':'/#'+id)
+ }
+ navigate(id)
+ }
+ function library(){
+ if(history.state?.from==='library')history.back()
+ else go('library')
+ }
+ useEffect(()=>{
+ const old=history.scrollRestoration
+ history.scrollRestoration='manual'
+ function pop(){
+ const id=route(),state=history.state
+ navigate(id)
+ if(state?.run&&state.page===id&&(id==='cup'||id==='train')){
+ H(state.level);P(state.training);S(state.run);T(Date.now())
+ }
+ }
+ window.addEventListener('popstate',pop)
+ return ()=>{window.removeEventListener('popstate',pop);history.scrollRestoration=old}
+ },[])
  const [level,H]=useState<Level>(()=>levelOf(localStorage.mode,localStorage.mode!=='classic'))
 
 
@@ -61,23 +91,29 @@ function App(){
  function leave(){S(null);A('');F('')}
  const board=hard&&s?.step===2
  async function play(value?:string){
+ const token=generation.current
  B(true);F('')
  try{
  const res=await fetch('/play',{method:'POST',headers:{'x-game':'1','Content-Type':'application/json'},body:JSON.stringify({cup,level:tier,begin:!s,hard,practice,en,value,rev:s?.rev,game:s?.game})})
+ if(token!==generation.current)return
  if(res.status===409){leave();return}
  if(!res.ok)throw Error()
  const next:any=await res.json()
+ if(token!==generation.current)return
+ const entry={page,level,training,run:next}
+ if(!s&&!history.state?.run)history.pushState(entry,'',location.href)
+ else history.replaceState(entry,'',location.href)
  if(value&&value!=='hint'&&value!=='reset')feedback(next.finished?'win':next.step>s.step?'good':'bad')
  if(value&&next.step===s.step&&next.mistakes>s.mistakes)F(t('Pokušaj ponovo. −10','Try again. −10'))
  S(next);if(value!=='hint')A('');T(Date.now())
- }catch{F(t('Veza je prekinuta. Osvježi stranicu.','Connection lost. Refresh the page.'))}finally{B(false)}
+ }catch{if(token===generation.current)F(t('Veza je prekinuta. Osvježi stranicu.','Connection lost. Refresh the page.'))}finally{if(token===generation.current)B(false)}
  }
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr';localStorage.mode=level;localStorage.lang=en?'en':'sr'},[practice,en,tier])
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
  return <main className="desk" data-page={page} data-playing={!!s} data-level={tier}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
 
- <div className="middle" key={page}><Guide page={page} en={en}/> {!en&&!['news','admin','rank','library'].includes(page)&&<Bonus mode={page}/>}{page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('library')}/>:page==='duel'?<Duel en={en} level={level} back={()=>go('library')}/>:page==='lab'?<Lab en={en} back={()=>go('library')}/>:page==='relay'?<Relay en={en} back={()=>go('library')}/>:page==='party'?<Party en={en} back={()=>go('library')}/>:page==='escape'?<Escape en={en} back={()=>go('library')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('library')}/>:<>
+ <div className="middle" key={visit}><Guide page={page} en={en}/> {!en&&!['news','admin','rank','library'].includes(page)&&<Bonus mode={page}/>}{page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={library}/>:page==='duel'?<Duel en={en} level={level} back={library}/>:page==='lab'?<Lab en={en} back={library}/>:page==='relay'?<Relay en={en} back={library}/>:page==='party'?<Party en={en} back={library}/>:page==='escape'?<Escape en={en} back={library}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={library}/>:<>
  {cup?<><small>ENIGMA CUP　/　{ranking?.game.slice(4)}</small><GameTitle id="cup">{t('Sedmični turnir','Weekly cup')}</GameTitle>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vrijeme od starta, uključujući pauze. Novi turnir ponedjeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
  {ranking&&!ranking.signed&&<p>{t('Prijavi se za učešće.','Sign in to compete.')}</p>}

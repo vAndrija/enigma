@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-const games:Record<string,string[]> = {
+export const games:Record<string,string[]> = {
  train:['Posljednji voz','The last train','M6 17V6Q6 3 12 3T18 6V17H6ZM6 11H18M12 5V11M9 14H9.1M15 14H15.1M9 17L5 21M15 17L19 21'],
  month:['Mjesečna misterija','Monthly mystery','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
  studio:['Istražni sto','Case desk','M3 19V5H10L12 8H21V19ZM3 11H21'],

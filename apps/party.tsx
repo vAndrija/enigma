@@ -14,12 +14,13 @@ export function Party({en,back}:Props){
  const [g,G]=useState<any>(),[msg,M]=useState(''),[busy,B]=useState(false),[reveal,R]=useState(false)
  const places=t('Sahat-kula|Botanička bašta|Opera|Biblioteka|Brod|Tramvaj|Opservatorija|Svjetionik|Cirkus|Hotel|Stadion|Muzej','Clock tower|Botanical garden|Opera|Library|Ship|Tram|Observatory|Lighthouse|Circus|Hotel|Stadium|Museum').split('|')
  async function act(action:string,vote?:number){
+ const originUrl=location.href
  B(true);M('')
  try{
  const data=await request('salon',{action,vote,room:g?.room||incoming})
  if(g&&!g.finished&&data.finished)feedback(data.winner===(data.spy!==data.me)?'win':'bad')
  G(data);if(action!=='read')R(false)
- if(action!=='read')history.replaceState(null,'','#room-'+data.room)
+ if(action!=='read'&&location.href===originUrl)history.replaceState(history.state,'','#room-'+data.room)
  }catch(e){
  const code=(e as Error).message
  M(code==='401'?t('Prijavi se na vrhu stranice. Nakon prijave ponovo otvori poziv.','Sign in above, then reopen the invite.'):code==='404'?t('Soba je istekla.','Room expired.'):t('Soba se promijenila ili je puna. Osvježi i pokušaj ponovo.','Room changed or is full. Refresh and retry.'))
