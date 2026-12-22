@@ -6,6 +6,11 @@ export function Profile({en}:{en:boolean}){
  const query=new URLSearchParams(location.search)
  const reason=query.get('reason'),ref=query.get('ref')
  const messages:Record<string,string>={
+ keys:t('Google ključevi trenutno nisu dostupni. Pokušaj ponovo.','Google signing keys unavailable. Please retry.'),
+ token:t('Potvrda prijave nije važeća. Pokreni novu prijavu.','Invalid sign-in token. Start again.'),
+ nonce:t('Potvrda ne odgovara ovoj prijavi. Pokušaj ponovo.','Session mismatch. Please retry.'),
+ subject:t('Nedostaje oznaka Google naloga.','Missing Google account identifier.'),
+ email:t('Google nije potvrdio email adresu ovog naloga.','Google has not verified this email address.'),
  state:t('Prijava se nije vratila u istu sesiju. Omogući kolačiće i pokušaj ponovo u istom tabu.','Enable cookies and try again in the same tab.'),
  expired:t('Prijava je istekla. Pokreni je ponovo.','Login expired. Try again.'),
  denied:t('Google nije odobrio prijavu ili je izbor otkazan.','Google declined the request or sign-in was cancelled.'),

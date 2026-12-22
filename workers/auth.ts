@@ -1,6 +1,10 @@
 import {Hono,type Context} from 'hono'
 import {getCookie,setCookie} from 'hono/cookie'
 import {Google,generateState,generateCodeVerifier} from 'arctic'
+import {createRemoteJWKSet,jwtVerify,customFetch} from 'jose'
+const googleKeys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'),{
+ [customFetch]:(url,init)=>fetch(url,{...init,redirect:'manual'})
+})
 type Env={DB:D1Database,GOOGLE_CLIENT_ID:string,GOOGLE_CLIENT_SECRET:string}
 const origin='https://enigma-dev.enigma-lab-47262174.workers.dev'
 const callback=origin+'/api/auth/callback/google'
@@ -29,6 +33,7 @@ auth.get('/google',async c=>{
  if(!c.env.GOOGLE_CLIENT_SECRET||new URL(c.req.url).origin!==origin)return c.text('Login unavailable',503)
  const state=generateState(),verifier=generateCodeVerifier(),guest=getCookie(c,'agent')
  const url=google(c.env).createAuthorizationURL(state,verifier,['openid','profile','email'])
+ url.searchParams.set('nonce',await digest(verifier))
  url.searchParams.set('prompt','select_account')
  await c.env.DB.prepare('INSERT INTO logins VALUES (?,?,?)').bind(state,guest&&/^[a-f0-9-]{36}$/.test(guest)?guest:null,Date.now()+600000).run()
  setCookie(c,flow,state+'.'+verifier,{...opts,maxAge:600})
@@ -52,11 +57,15 @@ auth.get('/callback/google',async c=>{
  if(!login)return fail('expired')
  stage='exchange'
  const tokens=await google(c.env).validateAuthorizationCode(code,verifier)
- stage='google'
- const res=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tokens.accessToken()},redirect:'error'})
- if(!res.ok)throw Error()
- const info=await res.json() as {sub:string,email_verified:boolean}
- if(!info.sub||typeof info.sub!=='string'||info.email_verified!==true)throw Error()
+ stage='token'
+ const idToken=tokens.idToken()
+ const {payload:info}=await jwtVerify(idToken,googleKeys,{
+ algorithms:['RS256'],issuer:['accounts.google.com','https://accounts.google.com'],
+ audience:c.env.GOOGLE_CLIENT_ID,requiredClaims:['exp','iat','sub','nonce'],maxTokenAge:'10m',clockTolerance:30
+ })
+ if(info.nonce!==await digest(verifier))return fail('nonce')
+ if(!info.sub||typeof info.sub!=='string')return fail('subject')
+ if(info.email_verified!==true)return fail('email')
  stage='storage'
  const uuid=crypto.randomUUID()
  const user=await db.prepare("INSERT INTO profiles VALUES (?,?,?) ON CONFLICT(subject) DO UPDATE SET subject=excluded.subject RETURNING id").bind('u:'+uuid,info.sub,'Agent-'+uuid.slice(0,6)).first<{id:string}>()
@@ -71,7 +80,13 @@ auth.get('/callback/google',async c=>{
  setCookie(c,'agent','',{...opts,maxAge:0})
  console.info('enigma.oauth.success')
  return c.redirect('/')
- }catch{return fail(stage)}
+ }catch(e){
+ if(stage==='token'&&e instanceof Error){
+ const code='code' in e?String(e.code):''
+ if(['ERR_JWKS_TIMEOUT','ERR_JOSE_GENERIC','ERR_JWKS_NO_MATCHING_KEY'].includes(code)||e.name==='TypeError')return fail('keys')
+ }
+ return fail(stage)
+ }
 })
 auth.get('/me',async c=>{
  const u=await identity(c)

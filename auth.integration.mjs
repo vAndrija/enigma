@@ -17,7 +17,14 @@ const url=new URL(start.headers.get('location'))
 assert.equal(url.searchParams.get('code_challenge_method'),'S256')
 cookie=start.headers.getSetCookie()[0].split(';')[0]
 assert.match((await call('/callback/google?state=bad&code=x')).headers.get('location'),/login=failed&reason=state&ref=[a-f0-9]{8}/)
-globalThis.fetch=async r=>Response.json(String(r.url||r).includes('userinfo')?{sub:'123',email_verified:true}:{access_token:'test',token_type:'Bearer'})
+const {SignJWT,generateKeyPair,exportJWK}=await import('jose')
+const keys=await generateKeyPair('RS256')
+const jwk={...await exportJWK(keys.publicKey),kid:'fixture',alg:'RS256'}
+const sign=(nonce,aud='test',verified=true)=>new SignJWT({nonce,email_verified:verified})
+.setProtectedHeader({kid:'fixture',alg:'RS256'}).setSubject('123').setIssuer('https://accounts.google.com')
+.setAudience(aud).setIssuedAt().setExpirationTime('5m').sign(keys.privateKey)
+let token=await sign(url.searchParams.get('nonce'))
+globalThis.fetch=async r=>Response.json(String(r.url||r).includes('/certs')?{keys:[jwk]}:{id_token:token,token_type:'Bearer',access_token:'unused'})
 const path='/callback/google?code=test&state='+url.searchParams.get('state')
 const cb=await call(path)
 assert.equal(cb.headers.get('location'),'/')
@@ -29,3 +36,13 @@ assert.equal((await (await call('/me')).json()).name,'Andrija')
 await call('/logout','')
 assert.equal(await (await call('/me')).json(),null)
 console.log('Mock OAuth, migration, username and logout OK')
+
+for(const reason of ['token','nonce','email']){
+ const login=await call('/google')
+ const params=new URL(login.headers.get('location')).searchParams
+ cookie=login.headers.getSetCookie()[0].split(';')[0]
+ token=await sign(reason==='nonce'?'wrong':params.get('nonce'),reason==='token'?'other':'test',reason!=='email')
+ const res=await call('/callback/google?code=test&state='+params.get('state'))
+ assert(res.headers.get('location').includes('reason='+reason))
+ assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,0)
+}
