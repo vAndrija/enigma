@@ -12,10 +12,16 @@ async function seedFor(db:D1Database,key:string){
  await db.prepare('INSERT OR IGNORE INTO missions VALUES (?,?)').bind(key,crypto.getRandomValues(new Uint32Array(1))[0]).run()
  return (await get())!
 }
+app.get('/status',async c=>{
+ c.header('Cache-Control','no-store')
+ const id=getCookie(c,'agent'),date=day()
+ const rows=id?await c.env.DB.prepare('SELECT game,rev,finished FROM runs WHERE player=? AND game IN (?,?,?,?)').bind(id,date,'expert-'+date,'practice','expert-practice').all<{game:string,rev:number,finished:number|null}>():null
+ return c.json({date,games:Object.fromEntries((rows?.results??[]).map(r=>[r.game,r.finished?'done':r.rev?'resume':'new']))})
+})
 app.post('/play',async c=>{
  if(c.req.header('x-game')!=='1')return c.text('invalid',403)
  c.header('Cache-Control','no-store')
- const db=c.env.DB, body=await c.req.json() as {hard?:boolean,game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
+ const db=c.env.DB, body=await c.req.json() as {begin?:boolean,hard?:boolean,game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
  let id=getCookie(c,'agent')
  if(!id||! /^[a-f0-9-]{36}$/.test(id)){
  id=crypto.randomUUID()
@@ -24,12 +30,20 @@ app.post('/play',async c=>{
  const hard=body.hard===true,date=day(),game=(hard?'expert-':'')+(body.practice?'practice':date)
  const read=()=>db.prepare('SELECT state FROM runs WHERE player=? AND game=?').bind(id,game).first<string>('state')
  let raw=await read()
+ if(!body.begin&&(!raw||body.game!==game))return c.json({expired:true},409)
  if(!raw){
- const initial={...start(),seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,date)}
+ const initial={...start(),rev:1,seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,date)}
  await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,0)').bind(id,game,JSON.stringify(initial)).run()
  raw=await read()
  }
  let r=JSON.parse(raw!) as Run & {seed:number}
+ if(body.begin&&r.rev===0){
+ // Old clients created idle sessions just by opening the page.
+ r.started=Date.now()
+ r.rev=1
+ await db.prepare('UPDATE runs SET state=?,rev=1 WHERE player=? AND game=? AND rev=0').bind(JSON.stringify(r),id,game).run()
+ r=JSON.parse((await read())!)
+ }
  if(body.rev===r.rev&&body.game===game&&typeof body.value==='string'){
  if(body.value==='reset'&&body.practice)r={...start(),rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
  else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard)

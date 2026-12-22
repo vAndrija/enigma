@@ -8,3 +8,7 @@ fieldset button.lit{background:#ffc465;color:#182d29}
 fieldset button[aria-pressed=true]{outline:2px solid #fb8c77;outline-offset:1px}
 details{margin-bottom:16px}summary{cursor:pointer;color:#58685d}textarea{width:100%;margin-top:10px;padding:12px;min-height:120px;resize:vertical;background:#fafaf6;border:1px solid #ddd;border-radius:8px;font:16px monospace}
 mark{font-size:clamp(11px,3vw,15px)}
+.intro aside{border-block:1px solid #deded4;padding:18px 0;margin-bottom:24px}
+.intro button{display:block;width:100%;background:#143632;color:#fff;border-radius:12px;padding:18px;font-size:18px}
+.intro button:hover{background:#21534b}
+.intro footer{margin:16px 0 0;line-height:1.5;letter-spacing:0;color:#536259}
