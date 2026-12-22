@@ -112,3 +112,11 @@
 .desk .middle .vidik .storyTabs button{flex:1}
 .desk .middle :is(.leagueBox,.vidik) form{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;max-width:none;padding:0;justify-content:stretch}
 .desk .middle :is(.leagueBox,.vidik) form input{width:100%;min-width:0;box-sizing:border-box}
+.desk .middle .switchPanel{width:min(100%,330px);min-width:0;box-sizing:border-box;padding:14px 10px;margin:auto;background:#262b48;color:#e4e6fa;text-align:center;font:14px/1.4 system-ui;letter-spacing:normal;border-radius:14px}
+.desk .middle .switchPanel [role=status]{font-weight:700;color:#ffe2a4}
+.desk .middle .switchPanel fieldset{width:min(100%,260px);min-width:0;box-sizing:border-box;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px auto;padding:4px;gap:10px}
+.desk .middle .switchPanel fieldset button{width:100%;min-width:0;height:60px;margin:0;padding:3px;font:700 16px/1.3 system-ui;background:#284a47;color:white}
+.desk .middle .switchPanel fieldset button.lit{background:#ffc465;color:#182d29}
+.desk .middle .switchPanel fieldset button[aria-pressed=true]{outline:3px solid #b49aff;outline-offset:1px}
+.desk .middle .switchPanel fieldset button span{display:block;font:600 12px/1.3 system-ui;color:inherit}
+.desk .middle div.switchPanel{display:block;white-space:normal}.desk .middle .switchPanel>div{display:block;width:auto;white-space:normal}.desk .middle .switchPanel fieldset button{display:block;white-space:nowrap}
