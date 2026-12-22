@@ -42,6 +42,14 @@ try{
  assert(!(await review(env,story)).ok)
  await prepare(env)
  const list=async()=>await (await call('/news','one',{action:'list'})).json()
+ const report={action:'report',mode:'night',issue:'1',note:'Probna prijava igrača'}
+ assert.equal((await call('/news','guest',report)).status,401)
+ assert.equal((await call('/news','two',report)).status,200)
+ assert.equal((await call('/news','two',report)).status,409)
+ const reportId=(await list()).reports[0].id
+ assert.equal((await call('/news','two',{action:'resolve',id:reportId})).status,403)
+ await call('/news','one',{action:'resolve',id:reportId})
+ assert.equal((await list()).reports[0].resolved,1)
  const plan=(await list()).plan
  assert.equal(plan.length,30)
  const {date,story:id}=plan[0]
@@ -53,6 +61,20 @@ try{
  assert.equal((await call('/news','two',{action:'solve',id,choice:0})).status,404)
  assert(!(await (await call('/news','two')).json()).some(r=>r.id===id))
  console.log('30-day queue, 8000 puzzles, blind review, difficulty gate, embargo OK')
+ const {saveEdition,upcoming}=await import('./workers/editions.ts')
+ const {originals}=await import('./packages/seasons.ts')
+ const future=upcoming()[0]
+ const mock={DB:db,AI:{run:async()=>({response:{coherent:true,difficulty:3,reason:'Test'}})}}
+ assert(await saveEdition(mock,future,originals[0],''))
+ assert(!await saveEdition(mock,future,originals[1],''))
+ const entry=(await list()).editions[0]
+ const lock={action:'edition-lock',date:future,revision:entry.revision}
+ assert.equal((await call('/news','two',lock)).status,403)
+ assert.equal((await call('/news','one',lock)).status,200)
+ assert.equal((await call('/news','one',lock)).status,409)
+ assert.equal((await call('/news','one',{...lock,date:'2026-12'})).status,400)
+ assert.equal((await call('/case','two',{m:future})).status,400)
+ assert(!(await (await call('/news','two')).text()).includes('Negativ 17'))
  const start={cup:true,begin:true,hard:true}
  assert.equal((await call('/play','guest',start)).status,403)
  const enter=async()=>await (await call('/play','one',start)).json()

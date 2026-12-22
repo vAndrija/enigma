@@ -10,10 +10,10 @@ export function valid(d:Story){
  Number.isInteger(d.answer)&&d.answer>=0&&d.answer<3
 }
 export const writer='@cf/mistralai/mistral-small-3.1-24b-instruct',judge='@cf/meta/llama-3.3-70b-instruct-fp8-fast'
-export async function ask(env:Env,model:string,system:string,input:string){
+export async function ask(env:Env,model:string,system:string,input:string,max?:number){
  const quota=await env.DB.prepare('INSERT INTO ai_usage VALUES (?,1) ON CONFLICT(date) DO UPDATE SET calls=calls+1 WHERE calls<60 RETURNING calls').bind(new Date().toISOString().slice(0,10)).first()
  if(!quota)throw Error('limit')
- const r=await env.AI.run(model,{messages:[{role:'system',content:system},{role:'user',content:input}],max_tokens:model===judge?340:600}) as unknown as {response?:string,choices?:{message:{content:string}}[]}
+ const r=await env.AI.run(model,{messages:[{role:'system',content:system},{role:'user',content:input}],max_tokens:max??(model===judge?340:600)}) as unknown as {response?:string,choices?:{message:{content:string}}[]}
  const raw=r.response??r.choices?.[0]?.message.content??''
  if(typeof raw==='object'&&raw!==null)return raw
  return JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
@@ -73,10 +73,23 @@ export async function prepare(env:Env){
  const used=await db.prepare('SELECT calls FROM ai_usage WHERE date=?').bind(new Date().toISOString().slice(0,10)).first<number>('calls')
  if((used??0)>=48)return
  const job=await db.prepare('UPDATE lineup SET attempts=attempts+1,lease=? WHERE date=(SELECT date FROM lineup WHERE date BETWEEN ? AND ? AND story IS NULL AND lease<? AND attempts<3 ORDER BY attempts,date LIMIT 1) RETURNING date,mode,attempts').bind(Date.now()+300000,days[0],days[29],Date.now()).first<{date:string,mode:string,attempts:number}>()
- if(!job)return
+ if(!job)return repair(env,days[0])
  const seed=crypto.getRandomValues(new Uint32Array(1))[0]
  const theme=['stara fotografija','nestali rukopis','slika','muzička kutija','plavi kofer','filmska traka','džepni sat','pozorišna maska','stari pečat','gramofonska ploča','maketa'][Math.floor(Date.parse(job.date)/86400000)%11]
  const d=assemble(await ask(env,writer,prompt,modes[job.mode]+' • '+theme),seed)
  const report=await review(env,d),id=crypto.randomUUID()
  await db.batch([db.prepare('INSERT INTO stories(id,doc,created,mode,review) VALUES(?,?,?,?,?)').bind(id,JSON.stringify(d),Date.now(),job.mode,JSON.stringify(report)),db.prepare('UPDATE lineup SET story=?,lease=0 WHERE date=? AND attempts=?').bind(id,job.date,job.attempts)])
+}
+
+// Only one automatic rewrite per original. Keep the rejected version for comparison.
+async function repair(env:Env,first:string){
+ const db=env.DB
+ const old=await db.prepare("SELECT s.* FROM lineup l JOIN stories s ON s.id=l.story LEFT JOIN repairs r ON r.original=s.id WHERE l.date>=? AND s.published=0 AND json_extract(s.review,'$.ok')=0 AND r.original IS NULL AND NOT EXISTS(SELECT 1 FROM repairs WHERE correction=s.id) ORDER BY l.date LIMIT 1").bind(first).first<{id:string,doc:string,mode:string,review:string}>()
+ if(!old)return
+ const lock=await db.prepare('INSERT OR IGNORE INTO repairs(original,started) VALUES(?,?) RETURNING original').bind(old.id,Date.now()).first()
+ if(!lock)return
+ const original=JSON.parse(old.doc)
+ const doc=assemble({title:original.title,scene:original.scene.split(' Evidencija bilježi')[0],choices:original.choices},crypto.getRandomValues(new Uint32Array(1))[0])
+ const report=await review(env,doc),id=crypto.randomUUID()
+ await db.batch([db.prepare('INSERT INTO stories(id,doc,created,mode,review) VALUES(?,?,?,?,?)').bind(id,JSON.stringify(doc),Date.now(),old.mode,JSON.stringify(report)),db.prepare('UPDATE repairs SET correction=? WHERE original=?').bind(id,old.id),db.prepare('UPDATE lineup SET story=? WHERE story=? AND NOT EXISTS(SELECT 1 FROM stories WHERE id=? AND published=1)').bind(id,old.id,old.id)])
 }

@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 const games:Record<string,string[]> = {
  train:['Posljednji voz','The last train','M6 17V6Q6 3 12 3T18 6V17H6ZM6 11H18M12 5V11M9 14H9.1M15 14H15.1M9 17L5 21M15 17L19 21'],
- month:['Šesti vagon','The sixth car','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
+ month:['Mjesečna misterija','Monthly mystery','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
  studio:['Istražni sto','Case desk','M3 19V5H10L12 8H21V19ZM3 11H21'],
  news:['Kratke istrage','Short cases','M16 10A6 6 0 1 1 4 10A6 6 0 1 1 16 10M14 14L21 21M8 10L10 12L13 8'],
  escape:['Čekaonica','Waiting room','M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
@@ -81,7 +81,7 @@ function readFavorites():string[]{
 const norm=(s:string)=>s.toLowerCase().replaceAll('đ','dj').normalize('NFD').replace(/\p{M}/gu,'')
 export function Library({en,go,full=false}:Omit<Props,'page'>&{full?:boolean}){
  const [group,G]=useState(0),[query,Q]=useState(''),[stars,S]=useState(readFavorites)
- const filtered=(group===4?stars:sets[group].slice(2)).filter(id=>(full||id!=='train'||group!==0||!!query.trim())&&norm([...games[id].slice(0,2),...captions[id],id==='studio'?'enigma os':''].join(' ')).includes(norm(query.trim())))
+ const filtered=(group===4?stars:sets[group].slice(2)).filter(id=>(full||id!=='train'||group!==0||!!query.trim())&&norm([...games[id].slice(0,2),...captions[id],id==='studio'?'enigma os':id==='month'?'Šesti vagon Negativ 17 Ponoćna plima':''].join(' ')).includes(norm(query.trim())))
  return <div className="library">
  <div className="libTitle"><h2>{full?(en?'All games':'Sve igre'):(en?'Explore games':'Istraži igre')}</h2>
  <label><Icon id="search"/><input type="search" aria-label={en?'Search games':'Pretraži igre'} placeholder={en?'Search games':'Pretraži igre'} value={query} onChange={e=>Q(e.target.value)}/></label></div>

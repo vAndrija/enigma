@@ -1,3 +1,4 @@
+import {episode} from '../packages/seasons.ts'
 import {player,auth} from './auth.ts'
 import {Hono} from 'hono'
 import {getCookie,setCookie} from 'hono/cookie'
@@ -22,11 +23,14 @@ month.post('/',async c=>{
  await db.prepare('INSERT OR IGNORE INTO missions VALUES (?,?)').bind(key,crypto.getRandomValues(new Uint32Array(1))[0]).run()
  seed=(await readSeed())!
  }
- const {title,groups,pieces,answer,ending}=dossier(m,seed,!!b.en)
+ const legacy=m==='2026-12'
+ const script=legacy?null:await db.prepare('SELECT doc FROM editions WHERE month=? AND approved=1').bind(m).first<string>('doc')
+ const file=legacy?{...dossier(m,seed,!!b.en),intro:null,labels:null}:episode(m,seed,!!b.en,script?JSON.parse(script):undefined)
+ const {title,groups,pieces,answer,ending,intro,labels}=file
  const read=async()=>new Set((await db.prepare('SELECT game FROM runs WHERE player=? AND game LIKE ?').bind(id,key+':%').all<{game:string}>()).results.map(r=>Number(r.game.split(':')[1])))
  const done=await read()
  const unlocked=pieces.every((_,j)=>done.has(j+1))&&available===pieces.length
- const p=puzzle(seed,i||1,!!b.en)
+ const p=puzzle(seed,i||1,!!b.en,!legacy)
  let wrong=false
  if(b.value!==undefined){
  if(!i&&!unlocked)return c.text('',403)
@@ -35,6 +39,6 @@ month.post('/',async c=>{
  done.add(i)
  }else wrong=true
  }
- return c.json({title,date,m,available,i,wrong,groups,pieces:pieces.map((v,j)=>done.has(j+1)?v:null),ending:done.has(0)?ending:null,
+ return c.json({title,intro,labels,date,m,available,i,wrong,groups,pieces:pieces.map((v,j)=>done.has(j+1)?v:null),ending:done.has(0)?ending:null,
  puzzle:i&&!done.has(i)?{name:p.name,data:p.data,task:p.task,kind:p.kind,hint:b.hint?p.hint:null}:null})
 })

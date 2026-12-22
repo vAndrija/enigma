@@ -1,3 +1,5 @@
+import {Report} from './report'
+import {Guide} from "./guide"
 import {News,Bonus} from './news'
 import {Duel} from './duel'
 import {Lab} from './lab'
@@ -71,7 +73,7 @@ function App(){
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
  return <main className="desk" data-page={page} data-playing={!!s}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
 
- <div className="middle" key={page}>{!en&&!['news','admin','rank','library'].includes(page)&&<Bonus mode={page}/>}{page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('library')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('library')}/>:page==='lab'?<Lab en={en} back={()=>go('library')}/>:page==='relay'?<Relay en={en} back={()=>go('library')}/>:page==='party'?<Party en={en} back={()=>go('library')}/>:page==='escape'?<Escape en={en} back={()=>go('library')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('library')}/>:<>
+ <div className="middle" key={page}><Guide page={page} en={en}/> {!en&&!['news','admin','rank','library'].includes(page)&&<Bonus mode={page}/>}{page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('library')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('library')}/>:page==='lab'?<Lab en={en} back={()=>go('library')}/>:page==='relay'?<Relay en={en} back={()=>go('library')}/>:page==='party'?<Party en={en} back={()=>go('library')}/>:page==='escape'?<Escape en={en} back={()=>go('library')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('library')}/>:<>
  {cup?<><small>ENIGMA CUP　/　{ranking?.game.slice(4)}</small><h2>{t('Sedmični turnir','Weekly cup')}</h2>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vrijeme od starta, uključujući pauze. Novi turnir ponedjeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
  {ranking&&!ranking.signed&&<p>{t('Prijavi se za učešće.','Sign in to compete.')}</p>}
@@ -93,7 +95,7 @@ function App(){
  {s&&<><aside>{cup?s.game:s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1000</span></aside>
  <article><small>{practice?t('VJEŽBA','TRAINING'):t('DOSIJE • POSLJEDNJI VOZ','CASE • THE LAST TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
- <section className={hard?'expert':''}>{board?<Board data={s.p.data} answer={answer} set={A} en={en}/>:<pre>{s.p.data}</pre>}</section></>:<><h1>{t('Sef je otvoren.','Vault opened.')}</h1><p>{t('Pronašao si kartu za posljednji voz.','You found a ticket for the last train.')} +{s.score}</p></>}
+ <section className={hard?'expert':''}>{board?<Board data={s.p.data} answer={answer} set={A} en={en}/>:<pre>{s.p.data}</pre>}</section></>:<><h1 className="celebrate">{t('Sef je otvoren.','Vault opened.')}</h1><p>{t('Pronašao si kartu za posljednji voz.','You found a ticket for the last train.')} +{s.score}</p></>}
  <div>{Array.from({length:5},(_,i)=><mark key={i} className={i===s.step?'current':''}><small>0{i+1}</small>{s.past[i]||'·'}</mark>)}</div>
  {s.p?<>{hard&&<Notes key={s.game+s.started} id={s.game+s.started} en={en}/>}<form onSubmit={e=>{e.preventDefault();if(!busy&&answer)play(answer)}}>{board?<button type="button" onClick={()=>A('')}>{t('Vrati tablu','Reset board')}</button>:<input aria-label={t('Odgovor','Answer')} inputMode="numeric" autoComplete="off" maxLength={6} placeholder={t('Tvoj odgovor','Your answer')} value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))}/>}<button disabled={busy||!answer}>{t('Provjeri','Submit')} →</button></form>
  {s.p.hint?<p>✳ {s.p.hint}</p>:<button disabled={busy} onClick={()=>play('hint')}>+ {t('Otkrij trag','Reveal hint')} (−50)</button>}</>:<>
@@ -103,6 +105,6 @@ function App(){
  </article>
  {practice&&<button disabled={busy} onClick={()=>play('reset')}>↻ {t('Nova vježba','New practice')}</button>}
  {!practice&&!cup&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&!cup&&<Library en={en} go={go}/>}<p role="status">{error}</p></>}</div></main>
+ {(!s||s.finished)&&!cup&&<Library en={en} go={go}/>}<p role="status">{error}</p></>}<Report page={page} en={en}/></div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

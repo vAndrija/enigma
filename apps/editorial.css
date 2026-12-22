@@ -1,0 +1,100 @@
+.desk[data-page=admin] .middle{max-width:1120px}
+.desk .newsroom [hidden]{display:none!important}
+.desk .newsroom .adminTabs,.desk .newsroom .editionActions,.archive .evidenceFilters{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start}
+.adminTabs button,.editionActions button,.evidenceFilters button{font-size:14px;padding:11px 16px;border-radius:10px;background:#e5e6ef;color:#202138}
+.adminTabs button:last-child{margin-left:auto}
+.desk .adminTabs button[aria-pressed=true]:not(.rail button):not(fieldset button),.desk .archive .evidenceFilters button[aria-pressed=true]:not(.rail button):not(fieldset button),.editionActions button{background:#494078;color:white;border-radius:10px}
+.newsroom .metrics,.newsroom .columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.newsroom .metrics>div,.newsroom .metricBox{padding:20px;border-radius:14px;margin:0;background:#ecebf6;border:1px solid #dedfec}
+.newsroom .metrics span{font-size:14px;color:#565675}
+.newsroom .metrics b{display:block;font-size:30px;letter-spacing:-1px;margin-top:7px;color:#242243}
+.newsroom .columns{grid-template-columns:1fr 1fr}
+.newsroom .metricBox{background:white}
+.newsroom .metricBox h2{font-size:19px;margin:0 0 20px}
+.newsroom .metricBox progress{width:100%;height:11px;accent-color:#705bb6}
+.newsroom .metricBox button{display:block;text-align:left;color:#494078}
+.newsroom .metricBox aside{font:600 14px Arial;letter-spacing:0;margin:12px 0 4px}
+.newsroom .metricBox p,.newsroom>p{font-size:14px;color:#52566a}
+.newsroom .seasonEditor summary{font-weight:500;line-height:1.5}
+.newsroom output:not(:empty){display:block;padding:12px;background:#e9e6fc;border-radius:9px}
+.desk .newsroom .calendar{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.desk .newsroom .calendar button{min-height:93px;border:1px solid #dfe0eb;background:#efeff6;color:#21213b}
+.desk .newsroom .calendar button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#413962;color:white}
+.newsroom .calendar button:hover{box-shadow:0 0 0 1px #8276c1}
+.newsroom .calendar button small{color:inherit}
+.archive .cover{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;background:linear-gradient(120deg,#302349,#774457 75%,#b47850);padding:clamp(20px,4vw,38px)}
+.archive .cover:after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 94% 33%,transparent 0 20px,#ffdfa226 21px 22px,transparent 23px 26px)}
+.archive[data-season="2027-01"] .cover{background:linear-gradient(120deg,#132238,#34476c 74%,#a46038)}
+.archive[data-season="2027-02"] .cover{background:linear-gradient(120deg,#132238,#185471 74%,#528c9a)}
+.archive .cover h1{font:bold clamp(34px,5vw,56px)/1.04 Arial;letter-spacing:-1.5px}
+.archive .cover p{max-width:500px}
+.archive .cover progress{height:10px}
+.archive .brief{background:#1c2034;border:1px solid #ffffff1a;padding:15px 18px;border-radius:12px}
+.archive summary{cursor:pointer}
+.archive nav{margin:18px auto;background:#22253a;color:#f0ecff;gap:16px;font-size:15px}
+.archive nav button{color:#dbcfff}
+.desk .archive .calendar button:not(.found){background:#202338;border:1px solid #373953;color:#ebeaff}
+.archive .calendar button{font-size:15px;border-radius:10px}
+.desk .archive .calendar button.found{background:#193f3e;color:#9af2d7;border:1px solid #27625b}
+.archive .calendar [aria-current=true]{outline:2px solid #c2afff;outline-offset:0}
+.archive article{scroll-margin-top:140px}
+.archive .evidenceFilters{margin:16px 0}
+.archive details textarea{color:#1b2132}
+.archive blockquote{border-left-color:#9584eb;background:#e8e6f5;border-radius:0 10px 10px 0}
+@media(max-width:760px){
+ .newsroom .metrics{grid-template-columns:1fr 1fr;gap:7px}
+ .newsroom .metrics>div,.newsroom .metricBox{padding:13px}
+ .newsroom .metrics b{font-size:24px}
+ .newsroom .columns{grid-template-columns:1fr}
+ .desk .newsroom .calendar{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .adminTabs button,.editionActions button,.archive .evidenceFilters button{font-size:13px;padding:10px}
+ .adminTabs button:last-child{margin-left:0}
+ .archive .calendar button{font-size:13px;padding-inline:2px}
+}
+.guideKey{display:block;font:600 13px Arial;color:#ccc2ff;padding:7px 2px;margin:0 0 9px auto}
+.guideKey:hover{color:white}
+.guideSheet{color:#f7f7ff;background:#20223b;width:min(410px,92vw);border-radius:20px;border:1px solid #ffffff26;padding:28px;box-shadow:0 22px 60px #08091670}
+.guideSheet::backdrop{background:#080918b8;backdrop-filter:blur(5px)}
+.guideSheet small{color:#decfff}.guideSheet progress{width:100%;height:8px;margin:15px 0;accent-color:#b9a8ff}
+.guideSheet p{font-size:21px;line-height:1.45;margin:8px 0 24px}
+.guideSheet footer{display:flex;align-items:center;justify-content:space-between;margin:0}
+.guideSheet button{font:bold 15px Arial}
+.guideSheet footer button:last-child{background:#baaaff;color:#17172c;border-radius:9px;padding:12px 16px;margin-left:auto}
+.guideSheet .dismissHelp{position:absolute;right:16px;top:6px;font-size:24px}
+.desk .night{background:radial-gradient(circle at 90% 0,#30516b,transparent 35%),#101f35;border:1px solid #ffffff24}
+.desk .rail{background:radial-gradient(circle,#1c3751,#14273e);border-radius:20px;box-shadow:inset 0 0 0 1px #ffffff15}
+.desk .rail .used span{background:#ffda91;color:#142532}
+.desk .flash{border:1px solid #baacf444;background:linear-gradient(135deg,#272844,#151a30);color:white;padding:24px}
+.desk .flash .openFlash small{color:#ffcf8c}
+.desk .flash .tiles button{color:#302744;box-shadow:0 3px #b39973}
+.desk .flash .openFlash em{font:bold 36px Arial;letter-spacing:-1px}
+.desk .flash .tune{background:#b8a6ff;color:#1d1b34}
+.desk .middle .studio:not(.newsroom):not(:has(.dossier))>small{font:bold 12px monospace;letter-spacing:1.4px}
+.desk .newsroom:not(:has(.adminTabs)) details[open]{background:#eeeef9;border-radius:10px;padding:16px}
+@media(prefers-reduced-motion:no-preference){
+ .celebrate,.ticket,.solved,.guideSheet[open]{animation:appear .32s ease-out}
+ @keyframes appear{from{opacity:.3;transform:translateY(12px) scale(.98)}}
+}
+.reportBug{max-width:620px;margin:32px auto 0;color:#c3c5da;font-size:14px}
+.reportBug summary{width:fit-content;margin:auto;cursor:pointer}
+.reportBug form{display:grid;grid-template-columns:1fr;gap:10px}
+.reportBug textarea,.reportBug select{background:#1c2035;color:#fff;font:inherit;border:1px solid #424764;border-radius:10px;width:100%;padding:12px}
+.reportBug form button{background:#493d83}
+.reportBug output{display:block;margin-top:12px}
+.desk .archive nav,.desk .archive>details>summary,.desk .playerRail summary,.desk .reportBug summary{color:#dcdcf7}
+.desk .archive .calendar button:disabled:not(.found){color:#cccfe0;opacity:.6}
+.desk .reportBug summary:hover,.desk .playerRail summary:hover{color:white}
+.desk .archive>details>summary{padding:10px 0}
+.desk .archive>details{margin:12px 0}
+.desk .archive .cover{margin-top:9px}
+.desk .archive .calendar button{min-height:42px}
+.desk .archive>footer{color:#bec3db}
+.desk .archive .calendar button.found{background:#225346;color:#b1ffe0}
+.desk .archive>nav{margin:18px auto;padding:3px 7px}
+.desk .archive .cover h1{font-family:Arial,sans-serif}
+.desk .archive .calendar button[aria-current=true]{outline-color:#bdadff}
+.desk .archive article .tune,.desk .archive article form button{background:#4f4586}
+.desk .archive .cover progress{width:100%}
+.desk .archive .calendar button:focus-visible{outline:2px solid white}
+.desk .adminTabs button:disabled{opacity:.55}
+.desk .newsroom .adminTabs button{white-space:nowrap}

@@ -10,16 +10,28 @@ function random(seed:number){
  let s=seed|0
  return (n:number)=>{s=(s+0x6d2b79f5)|0;let z=Math.imul(s^s>>>15,s|1);z^=z+Math.imul(z^z>>>7,z|61);return ((z^z>>>14)>>>0)%n}
 }
-export function puzzle(seed:number,i:number,en=false){
+export function puzzle(seed:number,i:number,en=false,extended=false){
  const t=(a:string,b:string)=>en?b:a
- const n=random(seed+7919*i),kind=(i-1)%7
+ const n=random(seed+7919*i),kind=(i-1)%(extended?10:7)
+ if(kind===7){
+ const a=2+n(11),b=3+n(12),c=4+n(13)
+ return {kind,name:t('Tri pošiljke','Three parcels'),task:t('Vaga prikazuje mase parova. Koliko grama teži B?','The scale shows pairs. How many grams does B weigh?'),data:'A + B = '+(a+b)+' g\nB + C = '+(b+c)+' g\nA + C = '+(a+c)+' g',answer:String(b),hint:t('Saberi prva dva mjerenja pa oduzmi treće.','Add the first two measurements and subtract the third.')}
+ }
+ if(kind===8){
+ const period=4+n(8),second=period+1,offset=n(10)
+ return {kind,name:t('Smjena straže','Changing guard'),task:t('Dvije patrole upravo su se srele. Koliko će minuta od sada proći do njihovog sljedećeg susreta na ovom mjestu, ako obje prvo miruju naznačeno vrijeme?','Two patrols meet now. Both wait for the listed pause, then begin their rounds. How many minutes from now until both return together?'),data:'A · '+period+' min\nB · '+second+' min\n'+t('Pauza','Pause')+' · '+offset+' min',answer:String(period*second+offset),hint:t('Nađi najmanji zajednički sadržalac i dodaj pauzu.','Find the least common multiple and add the pause.')}
+ }
+ if(kind===9){
+ const x=1+n(8),y=1+n(8),z=1+n(8)
+ return {kind,name:t('Oštećena karta','Damaged ticket'),task:t('ABC je trocifreni broj. A, B i C su pojedinačne cifre koje se mogu ponavljati. Rekonstruiši broj.','ABC is a three-digit number. Digits may repeat. Reconstruct the number.'),data:'A + B + C = '+(x+y+z)+'\nA − C = '+(x-z)+'\nB + C = '+(y+z),answer:''+x+y+z,hint:t('Iz zbira sve tri cifre oduzmi zbir B i C.','Subtract B + C from the total.')}
+ }
  if(kind===0){
  const v=90+n(90),a=v%7,b=v%11,c=v%5
  return {kind,name:t('Radio Most','Bridge radio'),data:'7 → '+a+'     11 → '+b+'     5 → '+c,
  task:t('Naštimaj prijemnik između 90 i 179 kHz. Broj desno je ostatak pri dijeljenju frekvencije brojem lijevo.','Tune between 90 and 179 kHz. Each right number is the remainder when the frequency is divided by the left number.'),answer:String(v),hint:t('Počni od višekratnika broja 11, dodaj ','Start with multiples of 11, add ')+b+t(' pa provjeri ostale uslove.',' and check the other conditions.')}
  }
  if(kind===1){
- const order=[1,2,3,4].sort()
+ const order=[1,2,3,4]
  for(let k=3;k;k--){let j=n(k+1);[order[k],order[j]]=[order[j],order[k]]}
  const [a,b,c,d]=order
  // If a,b,c,d respectively are guilty, 1,3,2,2 statements are true.

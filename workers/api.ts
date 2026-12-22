@@ -1,3 +1,4 @@
+import {autoEdition} from './editions.ts'
 import {prepare} from './planner.ts'
 import {news} from './news.ts'
 import {live} from './live.ts'
@@ -96,4 +97,5 @@ export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
  if(_.cron!=='0 3 * * *'){await prepare(env);return}
  await env.DB.batch(['sessions','logins','salons'].map(table=>env.DB.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(Date.now())))
  await seedFor(env.DB,day(new Date(Date.now()+86400000)))
+ await autoEdition(env)
 }}
