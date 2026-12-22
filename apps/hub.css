@@ -55,3 +55,47 @@ main.desk{max-width:1370px;padding:0 3vw 48px;display:grid;grid-template-columns
 .lab .m3,.lab .m5{grid-template-columns:repeat(2,1fr)}.m3 button,.m5 button{aspect-ratio:auto;padding:12px 0;font:18px monospace}
 .lab progress{width:100%;accent-color:#c84a23}
 .duellink{display:block;background:#f9ecd5;color:#854224;width:100%;padding:16px;border:1px solid #dabd96;border-radius:16px;margin-top:16px}
+.brand{padding:0;white-space:nowrap}
+.shortcuts [aria-current]{background:#dce8df;color:#13433b;border-radius:8px}
+@media(prefers-reduced-motion:no-preference){
+.middle,.workspace .paper{animation:deskIn .2s ease-out}
+.desk button{transition:color .15s,background-color .15s,box-shadow .15s}
+@keyframes deskIn{from{opacity:.65;transform:translateY(4px)}}
+}
+@media(min-width:1101px){
+[data-page=studio] .middle{grid-column:2/4}
+[data-page=studio] .rightpane{display:none}
+}
+[data-page=studio] .studio{background:radial-gradient(at 85% 0,#27645b,transparent 60%),#102e32;color:#e2f5ed;padding:clamp(12px,3vw,30px);border:none;box-shadow:0 16px 38px #14283222}
+[data-page=studio] .studio>small{float:right;color:#ade3ca;margin:14px 0}
+[data-page=studio] h1{font:normal clamp(30px,4vw,45px) Georgia;letter-spacing:-1px;margin:12px 0}
+.studio .filebar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.filebar button{border-radius:12px;background:#ffffff0b;color:#e3efe8;font-size:13px;padding:12px 3px;overflow-wrap:anywhere}
+.filebar svg{display:block;margin:0 auto 8px}
+.studio .filebar button[aria-pressed=true],.filebar button:hover{box-shadow:inset 0 0 0 1px #9fdaca;background:#ffffff20}
+.studio .dossier{background:#f6f5ef;color:#172a29;padding:clamp(12px,2vw,24px);border-radius:14px;margin-bottom:0}
+.dossier>p{font: bold 19px/1.35 Georgia;margin:0 0 18px}
+.studio .workspace{display:grid;grid-template-columns:minmax(150px,26%) 1fr;align-items:stretch;gap:0;border-radius:12px;overflow:hidden;border:1px solid #d4dacd}
+.workspace .folders{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#e4e9e1;margin:0;padding:12px}
+.workspace .folders small{padding:8px 3px;color:#54716a}
+.workspace .folders button{text-align:left;background:transparent;padding:12px 6px;border-radius:7px}
+.workspace .folders button[aria-pressed=true] small{color:#ffcd95}
+.workspace .paper{background:#fffdf6;border:none;padding:20px;margin:0;min-height:238px}
+.workspace h3{margin:0 0 6px}
+.workspace .paper small{color:#687e76}
+.workspace .paper button,.notebook summary{color:#a43c22;cursor:pointer}
+.dossier .pinboard{background:radial-gradient(#719188 1px,transparent 1px) 0 0/10px 10px,#274344;border-radius:10px}
+.notebook{padding:14px 0;border-bottom:1px solid #d4dacd}
+.notebook textarea{width:100%;min-height:110px;margin-top:10px;padding:12px}
+@media(max-width:620px){.studio .filebar{grid-template-columns:repeat(3,1fr)}.studio .workspace{display:block}.workspace .folders{display:grid;padding:6px}.folders>small,.workspace button small{display:none}.workspace .paper{padding:14px}.workspace .folders button{text-align:center}}
+.newsroom details{padding:18px 0;border-bottom:1px solid #bcc7bd;overflow-wrap:anywhere}
+.newsroom summary{font-weight:bold;cursor:pointer}
+.newsroom li{line-height:1.5;margin-bottom:10px}
+.newsroom input,.newsroom textarea{background:#f0f2eb;width:100%;padding:14px;border-radius:10px}
+.newsroom pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.newsroom fieldset{border:1px solid #ced8d1;border-radius:12px;min-width:0;padding:18px;margin:14px 0}
+.newsroom label{display:block;font-size:14px;font-weight:600}
+.newsroom label :is(input,textarea,select){font:16px/1.45 Arial,sans-serif;margin:6px 0 12px;resize:vertical;cursor:text}
+.desk .adminlink{margin-left:auto;background:#ffda91;color:#342611;padding:9px 14px;border-radius:20px;font-size:14px}
+.desk .adminlink+.user{margin-left:2px}
+@media(max-width:440px){.desk>header{gap:5px;flex-wrap:wrap}.desk .adminlink,.desk .user{font-size:13px;padding:8px 9px;margin-right:0}.desk .brand strong{font-size:15px;letter-spacing:1px}}

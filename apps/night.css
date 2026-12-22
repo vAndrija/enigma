@@ -16,3 +16,7 @@
 .night nav button{padding:9px 3px}
 .ticket{background:#ffdfa5;padding:18px;color:#112934;border-radius:9px;margin-top:16px}
 .ticket small{color:#112934}
+.rail{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.rail button:not(:disabled){cursor:crosshair}
+.night .ticket button{color:#112934;text-decoration:underline}
+.rail span{transition:background .12s,outline-color .12s}

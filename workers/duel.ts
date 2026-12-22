@@ -1,3 +1,4 @@
+import {notify} from './live.ts'
 import {Hono} from 'hono'
 import {identity} from './auth.ts'
 import {advance,start,view,score,type Run} from '../packages/engine.ts'
@@ -35,6 +36,7 @@ duel.post('/',async c=>{
  if(write){
  const result=await db.prepare('UPDATE salons SET doc=?,rev=rev+1 WHERE id=? AND rev=?').bind(JSON.stringify(match),'d:'+key,revision).run()
  if(!result.meta.changes)return c.text('',409)
+ await notify(c.env,'d:'+key)
  }
  const seats=match.seats.map(s=>({name:s.name,me:s.id===u.id,step:s.run?.step||0,points:s.run?.finished?score(s.run):null,elapsed:s.run?.finished?s.run.finished-s.run.started:null}))
  return c.json({room:key,seats,host:me===match.seats[0],hard:match.hard,run:me?.run?view(me.run,match.seed,en,match.hard):null})

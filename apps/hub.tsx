@@ -36,7 +36,7 @@ export function Hub({en,refresh,go}:{en:boolean,refresh:string,go:(id:string)=>v
  {a&&<details><summary>{t('Avatar i vidljivost','Avatar & visibility')}</summary><div className="avatars">{icons.map((x,i)=><button key={x} aria-pressed={i===a.avatar} onClick={()=>save({avatar:i,listed:!!a.listed})}>{x}</button>)}</div>
  <label><input type="checkbox" checked={!!a.listed} onChange={e=>save({avatar:a.avatar,listed:e.target.checked})}/>{t('Prikaži nadimak i XP na javnoj listi','List nickname and XP publicly')}</label></details>}
  <div className="shortcuts"><small>{t('ISTRAŽI','EXPLORE')}</small>
- {['train','studio','duo','month','night','sprint','escape','party','relay','lab'].map((v,i)=><button key={v} onClick={()=>go(v)}><span>{String(i+1).padStart(2,'0')}</span>{t('Posljednji voz|Istražni sto|Misija za dvoje|Šesti vagon|Noćna linija|Lažna karta|Čekaonica|Saboter|Protokol 17|Poligon','The last train|Case desk|Duo mission|The sixth car|Night line|Fake ticket|Waiting room|Saboteur|Protocol 17|Lab').split('|')[i]}</button>)}</div>
+ {['train','studio','duo','month','night','sprint','escape','party','relay','lab','cup','news','duel'].map((v,i)=><button key={v} aria-current={refresh.startsWith(v)?"page":undefined} onClick={()=>go(v)}><span>{String(i+1).padStart(2,'0')}</span>{t('Posljednji voz|Istražni sto|Misija za dvoje|Šesti vagon|Noćna linija|Lažna karta|Čekaonica|Saboter|Protokol 17|Poligon|Sedmični turnir|Kratke istrage|Dvoboj','The last train|Case desk|Duo mission|The sixth car|Night line|Fake ticket|Waiting room|Saboteur|Protocol 17|Lab|Weekly cup|Short cases|Duel').split('|')[i]}</button>)}</div>
  <output>{error}</output></div>
  <div className="railpanel rightpane">
  <small>✦　{t('RANG-LISTA','LEADERBOARD')}</small>

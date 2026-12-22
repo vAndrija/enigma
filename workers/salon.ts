@@ -1,3 +1,4 @@
+import {notify} from './live.ts'
 import {Hono} from 'hono'
 import {identity} from './auth.ts'
 type Seat={id:string,name:string,vote?:number}
@@ -40,6 +41,7 @@ salon.post('/',async c=>{
  if(JSON.stringify(g)!==row.doc){
  const changed=await db.prepare('UPDATE salons SET doc=?,rev=rev+1 WHERE id=? AND rev=?').bind(JSON.stringify(g),room,row.rev).run()
  if(!changed.meta.changes)return c.text('',409)
+ await notify(c.env,room)
  }
  return c.json({...state(g,u.id),room})
 })

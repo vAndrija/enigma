@@ -68,7 +68,7 @@ auth.get('/callback/google',async c=>{
  if(info.email_verified!==true)return fail('email')
  stage='storage'
  const uuid=crypto.randomUUID()
- const user=await db.prepare("INSERT INTO profiles VALUES (?,?,?) ON CONFLICT(subject) DO UPDATE SET subject=excluded.subject RETURNING id").bind('u:'+uuid,info.sub,'Agent-'+uuid.slice(0,6)).first<{id:string}>()
+ const user=await db.prepare("INSERT INTO profiles(id,subject,nickname,name_key) VALUES (?,?,?,?) ON CONFLICT(subject) DO UPDATE SET subject=excluded.subject RETURNING id").bind('u:'+uuid,info.sub,'Agent-'+uuid.slice(0,13),'agent-'+uuid.slice(0,13)).first<{id:string}>()
  if(!user)throw Error()
  const token=crypto.randomUUID()+crypto.randomUUID()
  const jobs=[db.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await digest(token),user.id,Date.now()+lifetime*1000)]
@@ -91,15 +91,16 @@ auth.get('/callback/google',async c=>{
 auth.get('/me',async c=>{
  const u=await identity(c)
  if(!u)return c.json(null)
- const stats=await c.env.DB.prepare("SELECT count(*) completed,coalesce(sum(score),0) points FROM runs WHERE player=? AND finished IS NOT NULL AND score IS NOT NULL AND game NOT LIKE '%practice'").bind(u.id).first()
+ const stats=await c.env.DB.prepare("SELECT EXISTS(SELECT 1 FROM admins WHERE player=?) admin,count(*) completed,coalesce(sum(score),0) points FROM runs WHERE player=? AND finished IS NOT NULL AND score IS NOT NULL AND game NOT LIKE '%practice'").bind(u.id,u.id).first()
  return c.json({name:u.nickname,...stats})
 })
 auth.post('/name',async c=>{
  const u=await identity(c)
  if(!u)return c.text('',401)
- const name=(await c.req.text()).trim()
+ const name=(await c.req.text()).normalize('NFKC').trim().replace(/ +/g,' ')
  if(!/^[\p{L}\p{N}_ -]{3,24}$/u.test(name))return c.text('',400)
- await c.env.DB.prepare('UPDATE profiles SET nickname=? WHERE id=?').bind(name,u.id).run()
+ const saved=await c.env.DB.prepare('UPDATE OR IGNORE profiles SET nickname=?,name_key=? WHERE id=? RETURNING id').bind(name,name.toUpperCase().toLowerCase(),u.id).first()
+ if(!saved)return c.text('taken',409)
  return c.json(true)
 })
 auth.post('/logout',async c=>{

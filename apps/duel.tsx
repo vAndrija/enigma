@@ -1,3 +1,4 @@
+import {useLive} from './live'
 import React,{useState,useEffect} from 'react'
 import {Board} from './board'
 export function Duel({en,hard,back}:{en:boolean,hard:boolean,back:()=>void}){
@@ -12,9 +13,9 @@ export function Duel({en,hard,back}:{en:boolean,hard:boolean,back:()=>void}){
  if(!res.ok)throw Error(String(res.status))
  const next=await res.json() as any
  if(next.run?.mistakes>run?.mistakes&&action==='answer')F(t('Pogrešno · −10','Incorrect · −10'))
- if(answer!=='hint')V('')
+ if(action==='answer'&&answer!=='hint')V('')
  M(next);T(Date.now());localStorage.latestDuel=next.room
- history.replaceState(null,'','#duel-'+next.room)
+ if(action!=='read')history.replaceState(null,'','#duel-'+next.room)
  }catch(e){
  const code=(e as Error).message
  F(code==='401'?t('Prijavi se za duel.','Sign in to play.'):code==='409'?t('Drugi igrač je upravo odigrao. Osvježi duel i ponovi.','Refresh the duel and retry.'):t('Duel je pun, istekao ili nije dostupan.','Duel is full, expired or unavailable.'))
@@ -26,8 +27,9 @@ export function Duel({en,hard,back}:{en:boolean,hard:boolean,back:()=>void}){
  const [a,b]=m?.seats||[]
  const diff=ready?(a.points-b.points||b.elapsed-a.elapsed):0
  const last=localStorage.latestDuel
+ const live=useLive(!ready&&m?.seats.some((s:any)=>s.me)?'d:'+m.room:undefined,busy,()=>send('read'))
  return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button>
- <small>1 VS 1　/　24 H</small><h1>{t('Dvoboj','Duel')}</h1>
+ <small>1 VS 1　/　24 H</small><h1>{t('Dvoboj','Duel')}</h1>{live&&<small role="status">🟢 {t('Uživo','Live')}</small>}
  {!run&&<p>{t('Izaberi nivo na početnoj stranici. Pošalji link prijatelju. Igrate istih pet zadataka, svako u svom terminu. Više bodova pobjeđuje, a kod izjednačenja odlučuje vrijeme. Oba igrača se prijavljuju i vide nadimke.','Select difficulty on the home page. Share a link. Solve the same five tasks at your own pace. Points decide, then elapsed time. Both players sign in and see nicknames.')}</p>}
  <h3>{(m?.hard??hard)?t('Ekspert','Expert'):t('Osnovni','Classic')}</h3>
  {!m&&!id&&<><button className="tune" disabled={busy} onClick={()=>send('create')}>{t('Kreiraj duel','Create duel')}</button>

@@ -1,3 +1,4 @@
+import {useLive} from './live'
 import React,{useState,useEffect} from 'react'
 type Props={en:boolean,back:()=>void}
 async function request(path:string,b:object){
@@ -14,17 +15,18 @@ export function Party({en,back}:Props){
  B(true);M('')
  try{
  const data=await request('salon',{action,vote,room:g?.room||incoming})
- G(data);R(false)
- history.replaceState(null,'','#room-'+data.room)
+ G(data);if(action!=='read')R(false)
+ if(action!=='read')history.replaceState(null,'','#room-'+data.room)
  }catch(e){
  const code=(e as Error).message
  M(code==='401'?t('Prijavi se na vrhu stranice. Nakon prijave ponovo otvori poziv.','Sign in above, then reopen the invite.'):code==='404'?t('Soba je istekla.','Room expired.'):t('Soba se promijenila ili je puna. Osvježi i pokušaj ponovo.','Room changed or is full. Refresh and retry.'))
  }finally{B(false)}
  }
+ const live=useLive(g&&!g.finished?g.room:undefined,busy,()=>act('read'))
  return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button><small>04 – 08　/　PARTY</small>
- <h1>{t('Saboter','Saboteur')}</h1>
+ <h1>{t('Saboter','Saboteur')}</h1>{live&&<small role="status">🟢 {t('Uživo','Live')}</small>}
  <p>{t('Svi osim sabotera znaju istu lokaciju. Postavljajte pitanja naglas ili na pozivu. Nakon rasprave glasajte jednom. Stroga većina mora pronaći sabotera.','Everyone but the saboteur knows the location. Ask questions in person or on a call. Vote once after discussing. A strict majority must identify the saboteur.')}</p>
- <p>{t('Potrebna je prijava. Članovi vide nadimke. Soba traje dva sata. Osvježi stanje nakon poteza drugih igrača.','Sign-in required. Players see nicknames. Rooms last two hours. Refresh after others act.')}</p>
+ <p>{t('Potrebna je prijava. Članovi vide nadimke. Soba traje dva sata.','Sign-in required. Players see nicknames. Rooms last two hours.')}</p>
  {!g?<button className="tune" disabled={busy} onClick={()=>act(incoming?'join':'new')}>{incoming?t('Pridruži se','Join room'):t('Otvori sobu','Create room')}</button>:<>
  <button className="tune" disabled={busy} onClick={()=>act('read')}>↻ {t('Osvježi stanje','Refresh room')} · {g.seats.length}/8</button>
  {!g.started?<><button onClick={()=>navigator.clipboard.writeText(location.href).then(()=>M(t('Poziv kopiran','Invite copied'))).catch(()=>M(location.href))}>↗ {t('Kopiraj poziv','Copy invite')}</button>

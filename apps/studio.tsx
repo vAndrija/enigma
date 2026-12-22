@@ -2,10 +2,11 @@ import React,{useState,useEffect} from 'react'
 import {evidence} from './evidence'
 type Lang={en:boolean}
 function Desk({en,index}:{en:boolean,index:number}){
- const [tab,T]=useState(0),[pins,P]=useState<number[]>([]),[guess,G]=useState(['','','']),[dials,D]=useState([0,0,0,0])
+ const [tab,T]=useState(0),[pins,P]=useState<number[]>(()=>[0,1,2,3].filter(i=>localStorage[evidence[index][0]+'Pins']?.includes(String(i)))),[guess,G]=useState(['','','']),[dials,D]=useState([0,0,0,0])
  const [result,R]=useState(''),[loading,B]=useState(true)
  const t=(v:string)=>v.split('|')[+en]||v.split('|')[0]
  const row=evidence[index],vault=index===2
+ useEffect(()=>{localStorage[row[0]+'Pins']=pins.join(',')},[pins])
  const docs=[row[3],row[4],row[5],row[6]]
  async function check(value?:string){
  B(true)
@@ -20,11 +21,11 @@ function Desk({en,index}:{en:boolean,index:number}){
  useEffect(()=>{check()},[])
  return <div className="dossier">
  <p>{t(row[2])}</p>
- <div className="folders">{docs.map((d,i)=><button key={i} aria-pressed={i===tab} onClick={()=>T(i)}>{t(d[0])}</button>)}</div>
- <div className="paper"><small>ENIGMA　/　{row[0].toUpperCase()}　/　0{tab+1}</small><p>{t(docs[tab][1])}</p>
- <button onClick={()=>P(pins.includes(tab)?pins.filter(i=>i!==tab):[...pins,tab])}>{pins.includes(tab)?t('− Ukloni sa table|− Unpin'):t('+ Dodaj na tablu|+ Pin evidence')}</button></div>
+ <div className="workspace"><div className="folders"><small>{t('DOKAZI|EVIDENCE')} / 04</small>{docs.map((d,i)=><button key={i} aria-pressed={i===tab} onClick={()=>T(i)}><small>0{i+1}</small> {t(d[0])} {pins.includes(i)?'◆':''}</button>)}</div>
+ <div className="paper" key={tab}><h3>{t(docs[tab][0])}</h3><small>ENIGMA　/　{row[0].toUpperCase()}　/　0{tab+1}</small><p>{t(docs[tab][1])}</p>
+ <button onClick={()=>P(pins.includes(tab)?pins.filter(i=>i!==tab):[...pins,tab])}>{pins.includes(tab)?t('− Ukloni sa table|− Unpin'):t('+ Dodaj na tablu|+ Pin evidence')}</button></div></div>
  {pins.length>0&&<div className="pinboard">{pins.map(i=><button key={i} onClick={()=>T(i)}>{t(docs[i][0])}</button>)}</div>}
- <details><summary>{t('Istražne bilješke|Case notes')}</summary><textarea aria-label="Notes" defaultValue={localStorage[row[0]+'Notes']||''} onChange={e=>localStorage[row[0]+'Notes']=e.target.value}/></details>
+ <details className="notebook"><summary>{t('Istražne bilješke|Case notes')}</summary><textarea placeholder={t('Upiši vrijeme, imena ili teoriju…|Record times, names or a theory…')} aria-label="Notes" defaultValue={localStorage[row[0]+'Notes']||''} onChange={e=>localStorage[row[0]+'Notes']=e.target.value}/></details>
  {result==='solved'?<div className="solved"><small>✓　{t('SLUČAJ ZATVOREN|CASE CLOSED')}</small><p>{t(row[10])}</p></div>:<>
  {vault?<div className="dials">{dials.map((x,i)=><button key={i} onClick={()=>D(dials.map((n,k)=>i===k?(n+1)%10:n))}>⌃<br/>{x}<br/>↻</button>)}</div>:<div className="choices">{[row[7],row[8],row[9]].map((list,i)=><label key={i}>{t(list[0])}<select value={guess[i]} onChange={e=>G(guess.map((x,k)=>i===k?e.target.value:x))}><option value="">—</option>{list.slice(1).map((x,j)=><option key={j} value={j+1}>{t(x)}</option>)}</select></label>)}</div>}
  <button className="tune" disabled={loading||(!vault&&guess.includes(''))} onClick={()=>check(vault?dials.join(''):guess.join(''))}>{vault?t('Otvori sef|Open vault'):t('Predaj izvještaj|File report')} →</button>
@@ -64,7 +65,7 @@ export function Studio({en,duo,back}:Lang&{duo:boolean,back:()=>void}){
  <small>{duo?'ENIGMA DUO':'ENIGMA OS'}</small>
  <h1>{duo?(en?'Time bridge':'Most kroz vrijeme'):(en?'Case desk':'Istražni sto')}</h1>
  {duo?<Duo en={en}/>:<>
- <select aria-label={en?'Case':'Dosije'} value={index} onChange={e=>I(+e.target.value)}>{evidence.map((f,i)=><option key={i} value={i}>0{i+1}　{f[1].split('|')[+en]||f[1]}</option>)}</select>
+ <div className="filebar">{evidence.map((f,i)=><button key={i} aria-pressed={i===index} onClick={()=>I(i)}><svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path fill="#cd8648" d="M1 28V2H14L18 6H35V28Z"/><path fill="#fff5df" d="M4 8H33V24H4Z"/><path fill="#ffcc83" d="M1 28L4 11H38L35 28Z"/></svg><span>{f[1].split('|')[+en]||f[1]}</span></button>)}</div>
  <Desk en={en} key={index} index={index}/></>}
  </article>
 }

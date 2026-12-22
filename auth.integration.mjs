@@ -6,6 +6,7 @@ db.exec(readFileSync('migrations/0001.sql','utf8'))
 const DB={prepare(sql){return {bind(...args){let stmt=db.prepare(sql);return {first:()=>stmt.get(...args),run:()=>stmt.run(...args),all:()=>({results:stmt.all(...args)})}}}}}
 import {auth} from './workers/auth.ts'
 db.exec(readFileSync('migrations/0002.sql','utf8'))
+db.exec(readFileSync('migrations/0005.sql','utf8'))
 DB.batch=xs=>xs.map(x=>x.run())
 const env={DB,GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test'}
 const origin='https://enigma-dev.enigma-lab-47262174.workers.dev'
@@ -33,6 +34,8 @@ cookie=cb.headers.getSetCookie().find(c=>c.startsWith('__Host-enigma=')).split('
 assert.equal((await (await call('/me')).json()).points,900)
 assert.equal((await call('/name','Andrija')).status,200)
 assert.equal((await (await call('/me')).json()).name,'Andrija')
+db.prepare("INSERT INTO profiles VALUES ('u:b','b','Čeda','čeda')").run()
+assert.equal((await call('/name',' ČEDA ')).status,409)
 await call('/logout','')
 assert.equal(await (await call('/me')).json(),null)
 console.log('Mock OAuth, migration, username and logout OK')

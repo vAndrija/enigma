@@ -4,7 +4,7 @@ export function Flash({en}:{en:boolean}){
  const t=(a:string,b:string)=>en?b:a
  const hash=location.hash.match(/^#sprint-(20\d{2}-\d\d-\d\d)-(\d{1,4})$/)
  const [date]=useState(()=>hash?.[1]||new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Belgrade'}).format(new Date()))
- const [open,O]=useState(!!hash),[end,D]=useState(0),[time,T]=useState(60),[round,R]=useState(0),[errors,E]=useState(0),[msg,M]=useState('')
+ const [open,O]=useState(true),[end,D]=useState(0),[time,T]=useState(60),[round,R]=useState(0),[errors,E]=useState(0),[msg,M]=useState('')
  const key='sprint:'+date,running=end>0&&time>0,score=Math.max(0,round-errors)
  useEffect(()=>{
  if(!running)return
@@ -15,7 +15,6 @@ export function Flash({en}:{en:boolean}){
  const id=setInterval(tick,150)
  return ()=>clearInterval(id)
  },[end,score,running])
- useEffect(()=>{if(hash)document.getElementById('sprint')?.scrollIntoView()},[])
  const size=round<4?3:round<10?4:5
  let z=Math.imul(+date.replaceAll('-','')+round,2654435761)>>>0
  const target=(z^(z>>>13))>>>0,odd=target%(size*size)
