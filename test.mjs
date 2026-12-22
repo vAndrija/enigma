@@ -53,3 +53,13 @@ test('1000 expert games',()=>{
  assert.equal(score(r),1000)
  }
 })
+import {rail,valid} from './packages/rail.ts'
+test('365 unique-solution night puzzles',()=>{
+ for(let i=0;i<365;i++){
+ const {solution,stops,count}=rail(new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10))
+ assert.equal(count,1)
+ assert.equal(solution.length,25)
+ assert(valid(solution,stops))
+ assert(!valid([0,24],stops))
+ }
+})

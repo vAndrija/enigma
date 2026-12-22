@@ -1,0 +1,18 @@
+.night{display:block;position:relative;background:#112934;color:#f4f4ea;border-radius:20px;margin:18px 0;padding:24px;scroll-margin:8px;overflow:hidden}
+.night .sky{position:absolute;right:0;top:0;width:40%;max-width:195px;pointer-events:none}
+.night small,.night button,.night summary,.night output{color:#ffd48c}
+.night h2{font:normal clamp(24px,6vw,35px) Georgia;margin:10px 0 4px;position:relative}
+.night details{border-top:1px dashed #637779;padding-top:14px;margin:12px 0 0;font-size:14px}
+.night p{font-size:14px;color:#ccdad8;margin:14px 0}
+.rail{display:grid;grid-template-columns:repeat(5,1fr);position:relative;max-width:380px;margin:auto}
+.rail svg{position:absolute;width:100%;pointer-events:none}
+.rail button{position:relative;aspect-ratio:1;display:grid;place-items:center;padding:0;opacity:1}
+.rail span{background:#547483;width:14px;height:14px;border-radius:50%;display:grid;place-items:center}
+.rail .stop span{width:34px;height:34px;background:#112934;border:2px solid #ffd48c}
+.rail .used span{background:#ffd48c;color:#112934}
+.rail .head span,.rail button:hover span{outline:2px solid white;outline-offset:3px}
+.rail .help span{box-shadow:0 0 0 7px #db6443}
+.night nav{background:none;width:100%;margin:12px 0;justify-content:space-between}
+.night nav button{padding:9px 3px}
+.ticket{background:#ffdfa5;padding:18px;color:#112934;border-radius:9px;margin-top:16px}
+.ticket small{color:#112934}

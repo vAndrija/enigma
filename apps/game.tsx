@@ -1,3 +1,4 @@
+import {Night} from './night.tsx'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
@@ -68,6 +69,6 @@ function App(){
  </article>
  {practice&&<button disabled={busy} onClick={()=>play('reset')}>↻ {t('Nova vježba','New practice')}</button>}
  {!practice&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- <p role="status">{error}</p></main>
+ {(!s||s.finished)&&<Night en={en}/>}<p role="status">{error}</p></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
