@@ -120,3 +120,12 @@
 .desk .middle .switchPanel fieldset button[aria-pressed=true]{outline:3px solid #b49aff;outline-offset:1px}
 .desk .middle .switchPanel fieldset button span{display:block;font:600 12px/1.3 system-ui;color:inherit}
 .desk .middle div.switchPanel{display:block;white-space:normal}.desk .middle .switchPanel>div{display:block;width:auto;white-space:normal}.desk .middle .switchPanel fieldset button{display:block;white-space:nowrap}
+.desk .middle div.evidenceCards{display:block;width:100%;max-width:520px;margin:auto;box-sizing:border-box;border-radius:16px;letter-spacing:0;background:#222540;color:#e9eaff;padding:16px;text-align:center}
+.desk .middle .evidenceCards p{white-space:pre-line;color:#fff2c9;font:600 17px/1.55 system-ui;margin:0 0 14px;overflow-wrap:anywhere}
+.desk .middle .evidenceCards small{font:14px system-ui;letter-spacing:0;color:#c9cafa}
+.desk .middle .evidenceCards>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:8px;margin-top:12px}
+.desk .middle .evidenceCards button{display:flex;gap:8px;align-items:center;justify-content:flex-start;background:#393d61;color:white;border:1px solid #61658a;border-radius:10px;margin:0;padding:10px;width:100%;font:600 16px/1.35 system-ui;min-height:46px}
+.desk .middle .evidenceCards button span{color:#bfc2e0;font:13px monospace}
+.desk .middle .evidenceCards button strong{margin-left:auto;color:#ffe19c}
+.desk .middle .evidenceCards button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#464079;border-color:#d1bcff;color:white}
+.desk .middle .evidenceCards>button{background:none;border:none;font-size:13px;color:#dcd7ff;justify-content:center}

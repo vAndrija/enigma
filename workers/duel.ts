@@ -5,7 +5,7 @@ import {Hono} from 'hono'
 import {identity} from './auth.ts'
 import {advance,start,view,score,type Run} from '../packages/engine.ts'
 type Seat={id:string,name:string,run?:Run}
-type Match={level?:Level,seed:number,hard:boolean,seats:Seat[]}
+type Match={creative?:boolean,level?:Level,seed:number,hard:boolean,seats:Seat[]}
 export const duel=new Hono<{Bindings:{DB:D1Database}}>()
 duel.post('/',async c=>{
  if(c.req.header('x-game')!=='1'||c.req.header('origin')!==new URL(c.req.url).origin)return c.text('',403)
@@ -17,7 +17,7 @@ duel.post('/',async c=>{
  if(action==='create'){
  key=crypto.randomUUID()
  const selected=levelOf(level,!!hard)
- match={level:selected,seed:crypto.getRandomValues(new Uint32Array(1))[0],hard:selected==='hard'||selected==='nightmare',seats:[seat]}
+ match={creative:true,level:selected,seed:crypto.getRandomValues(new Uint32Array(1))[0],hard:selected==='hard'||selected==='nightmare',seats:[seat]}
  await db.prepare('INSERT INTO salons VALUES (?,?,0,?)').bind('d:'+key,JSON.stringify(match),Date.now()+86400000).run()
  }else{
  if(!/^[a-f0-9-]{36}$/.test(key))return c.text('',400)
@@ -31,7 +31,7 @@ duel.post('/',async c=>{
  let write=false
  if(action==='begin'&&!me?.run){
  if(!me){me=seat;match.seats.push(me)}
- me.run=start();write=true
+ me.run={...start(),creative:match.creative};write=true
  }
  if(action==='answer'){
  if(tier==='nightmare'&&value==='hint')return c.text('',400)

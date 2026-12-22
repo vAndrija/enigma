@@ -1,9 +1,10 @@
+import {mysteries,type Puzzle} from './mysteries.ts'
 import {bonus} from './timing.ts'
 import {logic} from './logic.ts'
 import type {Level} from './levels.ts'
 import {expert} from './expert.ts'
 export const day=(date=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Belgrade'}).format(date)
-export type Run={step:number, hints:number[], mistakes:number, started:number, rev:number, finished?:number}
+export type Run={creative?:boolean,step:number, hints:number[], mistakes:number, started:number, rev:number, finished?:number}
 export const start=():Run=>({step:0,hints:[],mistakes:0,started:Date.now(),rev:0})
 export const score=(r:Run)=>Math.max(0,r.step*200-r.hints.length*50-r.mistakes*10)
 export function mission(seed:number,en=false){
@@ -35,12 +36,13 @@ export function mission(seed:number,en=false){
  const order=[1,3,0,2]
  return [...stages,{name:t('Sef','Vault'),data:order.map(i=>'0'+(i+1)).join(' → '),task:t('Uzmi posljednju cifru svakog rješenja po prikazanom redoslijedu.','Take the last digit of each solution in the order shown.'),hint:digits[1]+' • • '+digits[2],answer:order.map(i=>digits[i]).join('')}]
 }
-export function stages(seed:number,en:boolean,level:Level){
+export function stages(seed:number,en:boolean,level:Level,creative=false):Puzzle[]{
+ if(creative)return mysteries(seed,en,level)
  return level==='easy'?mission(seed,en):level==='hard'?expert(seed,en):logic(seed,en,level==='nightmare')
 }
 export function advance(r:Run,seed:number,value:string,hard=false,level:Level=hard?'hard':'easy'){
  if(level==='nightmare'&&value==='hint')throw Error('No hints')
- const p=stages(seed,false,level)[r.step]
+ const p=stages(seed,false,level,r.creative)[r.step]
  if(!p)return
  if(value==='hint'){if(!r.hints.includes(r.step))r.hints.push(r.step)}
  else if(/^\d{1,6}$/.test(value)){
@@ -51,7 +53,7 @@ export function advance(r:Run,seed:number,value:string,hard=false,level:Level=ha
  if(r.step===5)r.finished=Date.now()
 }
 export function view(r:Run,seed:number,en:boolean,hard=false,level:Level=hard?'hard':'easy'){
- const list=stages(seed,en,level),p=list[r.step]
+ const list=stages(seed,en,level,r.creative),p=list[r.step]
  const base=score(r),speed=r.finished?bonus(level,r.finished-r.started):0
- return {...r,base,speed,score:base+speed,serverNow:Date.now(),past:list.slice(0,r.step).map(p=>p.answer),p:p&&{name:p.name,data:p.data,task:p.task,hint:r.hints.includes(r.step)?p.hint:null}}
+ return {...r,base,speed,score:base+speed,serverNow:Date.now(),past:list.slice(0,r.step).map(p=>p.answer),p:p&&{name:p.name,options:p.options,take:p.take,data:p.data,task:p.task,hint:r.hints.includes(r.step)?p.hint:null}}
 }

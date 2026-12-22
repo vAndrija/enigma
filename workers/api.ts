@@ -82,7 +82,7 @@ app.post('/play',async c=>{
  let raw=await read()
  if(!body.begin&&(!raw||body.game!==game))return c.json({expired:true},409)
  if(!raw){
- const initial={...start(),rev:1,seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,cup||level==='medium'||level==='nightmare'?game:date)}
+ const initial={...start(),creative:!!body.practice||(cup?game>="cup-2026-12-28":date>="2026-12-23"),rev:1,seed:body.practice?crypto.getRandomValues(new Uint32Array(1))[0]:await seedFor(db,cup||level==='medium'||level==='nightmare'?game:date)}
  await db.prepare('INSERT OR IGNORE INTO runs(player,game,state,rev) VALUES (?,?,?,1)').bind(id,game,JSON.stringify(initial)).run()
  raw=await read()
  }
@@ -98,7 +98,7 @@ app.post('/play',async c=>{
  if(body.practice&&(body.value==='reset'||body.value==='repeat')){
  const stage=(r.stage??1)+(r.finished&&body.value==='reset'?1:0)
  if(stage>10)return c.json({locked:true},403)
- r={...start(),stage,best:r.finished?Math.min(r.best??Infinity,r.finished-r.started):r.best,rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
+ r={...start(),creative:true,stage,best:r.finished?Math.min(r.best??Infinity,r.finished-r.started):r.best,rev:r.rev+1,seed:crypto.getRandomValues(new Uint32Array(1))[0]}
  }else if(!r.finished&&/^(hint|[0-9]{1,6})$/.test(body.value))advance(r,r.seed,body.value,hard,level)
  else return c.text('invalid',400)
  await db.prepare('UPDATE runs SET state=?,rev=?,score=?,finished=? WHERE player=? AND game=? AND rev=?').bind(JSON.stringify(r),r.rev,score(r),r.finished??null,id,game,body.rev).run()

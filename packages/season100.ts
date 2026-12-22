@@ -132,10 +132,12 @@ export function challenge(mode:string,n:number,variant=0){
  return task('Kamera A '+(shift>0?'žuri ':'kasni ')+Math.abs(shift)+' min i pokazuje '+stamp+'. Kamera B kasni '+c+' min. Šta B pokazuje '+k+' min nakon istog događaja?'+clock,at(begin-shift-c+k),'Prvo vrati A na pravo vrijeme, dodaj proteklo vrijeme i oduzmi kašnjenje B.')
  }
  case 'duo':{
- const x=a+k+n,y=b+k
- return [task('A vidi zbir '+(x+y)+', B zna da je prvi broj za '+k+' veći od '+(a+n)+'. Drugi broj?',y,'Od zbira oduzmi prvi broj.'),
- task('A vidi proizvod '+x*y+', B zna da je prvi faktor '+x+'. Koliki je zbir faktora?',x+y,'Podijeli proizvod poznatim faktorom, pa ih saberi.'),
- task('A vidi zbir '+(2*x+c)+', B vidi razliku '+c+'. Koji je veći broj?',x+c,'Saberi zbir i razliku pa podijeli sa dva.')][v]
+ const marks=['☀','★','●','◆','▲','☂']
+ const tickets=Array.from({length:6},(_,j)=>String(ref+j))
+ const missing=rand(6)
+ const shown=marks.map((_,j)=>j).filter(j=>j!==missing)
+ for(let j=shown.length-1;j>0;j--){const h=rand(j+1);[shown[h],shown[j]]=[shown[j],shown[h]]}
+ return task('Na tvojoj polovini spiska su karte i pečati. Kolega vidi pečate putnika koji su ušli. Koja karta nije iskorištena?\n'+tickets.map((x,j)=>x+' '+marks[j]).join(' · ')+'\nUlaz: '+shown.map(j=>marks[j]).join(' '),tickets[missing],'Precrtaj pečate s ulaza. Ostaje '+marks[missing]+'.')
  }
  case 'month':{
  const gap=v+2
@@ -152,10 +154,13 @@ export function challenge(mode:string,n:number,variant=0){
  return task('Jedan broj kvari pravilan niz. Upiši njegovu ispravnu vrijednost.\n'+passes.join(' · '),passes[atIndex]-1,'Razlika susjednih brojeva mora biti '+(v+2)+'.')
  }
  case 'escape':{
- const digits=[a%9+1,b%9+1,c,k]
- const order=[[2,0,3,1],[1,3,0,2],[3,2,1,0]][v]
- const [p,q,r,s]=digits
- return task('A+B='+(p+q)+', B+C='+(q+r)+', A+C='+(p+r)+', C+D='+(r+s)+'. Upiši cifre redom '+order.map(j=>'ABCD'[j]).join('')+'.',order.map(j=>digits[j]).join(''),'Prva dva zbira minus treći daju 2B. Ostale cifre dobiješ oduzimanjem.')
+ const icons=['◆','♣','★','☀','▲','●']
+ const keys=Array.from({length:4},()=>icons.splice(rand(icons.length),1)[0])
+ const digits=[1,2,3,4,5,6,7,8,9]
+ const pins=keys.map(()=>digits.splice(rand(digits.length),1)[0])
+ const links=[0,1,2].map(j=>keys[j]+' → '+keys[j+1])
+ const rev=n%2===0
+ return task('Vrata '+ref+'. Složi simbole prateći strelice, pa unesi njihove cifre '+(rev?'od kraja ka početku.':'od početka ka kraju.')+'\n'+[links[1],links[2],links[0]].join('   ')+'\n'+[3,1,0,2].map(j=>keys[j]+' = '+pins[j]).join('  '),(rev?pins.reverse():pins).join(''),'Početni simbol je jedini bez ulazne strelice. To je '+keys[0]+'.')
  }
  case 'party':{
  const suspects=[a,a+b,a+b+c]

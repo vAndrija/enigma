@@ -95,12 +95,12 @@ try{
  if(level==='nightmare')assert.equal((await call('/play','two',{level,game:first.game,rev:first.rev,value:'hint'})).status,400)
  }
  assert.equal(ids.size,4)
- const {mission}=await import('./packages/engine.ts')
+ const {stages}=await import('./packages/engine.ts')
  const finish=async(practice)=>{
  const play=async(data)=>await (await call('/play','two',{level:'easy',practice,...data})).json()
  let cur=await play({begin:true})
  const seed=JSON.parse(await db.prepare('SELECT state FROM runs WHERE game=?').bind(cur.game).first('state')).seed
- for(const puzzle of mission(seed))cur=await play({game:cur.game,rev:cur.rev,value:puzzle.answer})
+ for(const puzzle of stages(seed,false,'easy',cur.creative))cur=await play({game:cur.game,rev:cur.rev,value:puzzle.answer})
  assert.equal(cur.score,1500)
  assert(cur.stats.record)
  return cur

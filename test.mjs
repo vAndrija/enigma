@@ -133,3 +133,27 @@ test('100 days, 13 modes and distinct solvable question formats',()=>{
  for(const q of qs){assert.match(q.answer,/^\d{1,8}$/);assert(q.why)}
  }
 })
+
+test('creative runs, cards, translations, final and switchboard',()=>{
+ for(const level of ['easy','medium','hard','nightmare']){
+ const hard=['hard','nightmare'].includes(level)
+ for(let seed=0;seed<300;seed++){
+ const r={...start(),creative:true}
+ const deck=byLevel(seed,false,level,true)
+ assert.deepEqual(deck.map(p=>p.answer),byLevel(seed,true,level,true).map(p=>p.answer))
+ assert.equal(deck.filter(p=>p.options).length,hard?3:4)
+ assert.equal(new Set(deck.map(p=>p.name)).size,5)
+ for(const p of deck){
+ const item=view(r,seed,false,hard,level).p
+ assert(!('answer' in item))
+ if(p.options){
+ assert.equal(p.take,p.answer.length)
+ assert.equal(p.options.length,new Set(p.options).size)
+ assert([...p.answer].every(i=>p.options[+i-1]))
+ }
+ advance(r,seed,p.answer,hard,level)
+ }
+ assert(r.finished)
+ }
+ }
+})

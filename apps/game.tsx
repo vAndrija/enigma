@@ -1,3 +1,4 @@
+import {Clues} from './clues'
 import {Season} from './season'
 import {Speed,clock} from './speed'
 import {levelOf,prefix,label,levels,type Level} from '../packages/levels'
@@ -128,7 +129,7 @@ function App(){
  {!s&&(!cup||ranking?.signed)&&<article className="intro">{!cup&&<Express/>}<div className="panelbody">
  <small><i/>{cup?'HARD':practice?t('TRENING','PRACTICE'):t('DNEVNA MISIJA','DAILY MISSION')}　·　{t('5 ZADATAKA','5 STAGES')}</small>
  <h1>{cup?t('Turnirska misija','Cup mission'):t('Posljednji voz','The last train')}</h1>
- <p>{tier==='nightmare'?t('Šest svjedoka, skriveni teret i dvostruki sef. Bez pomoći.','Six witnesses, hidden cargo and a double vault. No hints.'):tier==='medium'?t('Poveži iskaze, putanje i brojeve. Posljednji sef traži četiri zbira.','Connect routes, numbers and deductions. Four sums open the final vault.'):hard?t('Rekonstruiši red vožnje, pronađi skriveni teret i otvori sef prije polaska.','Rebuild the timetable, find the hidden cargo and open the vault before departure.'):t('Prati obrasce i poveži četiri rješenja da otvoriš posljednji sef.','Follow the patterns and combine four answers to unlock the final vault.')}</p>
+ <p>{practice?t('Složi tragove, prati zamjene i otvori izlazni peron.','Order clues, track swaps and reach the exit platform.'):t('Četiri traga i posljednji sef. Možeš li uhvatiti voz?','Four clues and a final vault. Can you catch the train?')}{tier==='nightmare'?t(' Bez pomoći.',' No hints.'):''}</p>
  {!cup&&<div className="chooser">
  <nav className="mode" aria-label={t('Težina','Difficulty')}>{levels.map(l=><button key={l} disabled={busy} aria-pressed={tier===l} onClick={()=>{if(tier!==l){leave();H(l)}}}>{label(l)}</button>)}</nav>
  <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
@@ -141,9 +142,10 @@ function App(){
  <progress className="missionMeter" aria-label={t('Napredak','Progress')} value={s.step} max={5}/>
  <article className="activeRun"  key={s.step}><small>{label(tier)}　/　{practice?t('NIVO ','LEVEL ')+(s.stage||1)+'/10':t('DOSIJE • POSLJEDNJI VOZ','CASE • THE LAST TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
- <section className={hard?'expert':''}>{board?<Board data={s.p.data} answer={answer} set={A} en={en}/>:<pre>{s.p.data}</pre>}</section></>:<><h1 className="celebrate">{t('Sef je otvoren.','Vault opened.')}</h1><p>{t('Pronašao si kartu za posljednji voz.','You found a ticket for the last train.')} +{s.score}</p></>}
+ <section className={hard?'expert':''}>{board?<Board data={s.p.data} answer={answer} set={A} en={en}/>:s.p.options?<Clues p={s.p} value={answer} set={A} en={en}/>:<pre>{s.p.data}</pre>}</section></>:<><h1 className="celebrate">{t('Sef je otvoren.','Vault opened.')}</h1><p>{t('Pronašao si kartu za posljednji voz.','You found a ticket for the last train.')} +{s.score}</p></>}
  <div>{Array.from({length:5},(_,i)=><mark key={i} className={i===s.step?'current':''}><small>0{i+1}</small>{s.past[i]||'·'}</mark>)}</div>
- {s.p?<>{hard&&<Notes key={s.game+s.started} id={s.game+s.started} en={en}/>}<form onSubmit={e=>{e.preventDefault();if(!busy&&answer)play(answer)}}>{board?<button type="button" onClick={()=>A('')}>{t('Vrati tablu','Reset board')}</button>:<input aria-label={t('Odgovor','Answer')} inputMode="numeric" autoComplete="off" maxLength={6} placeholder={t('Tvoj odgovor','Your answer')} value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))}/>}<button disabled={busy||!answer}>{t('Provjeri','Submit')} →</button></form>
+ {s.p?<>{hard&&<Notes key={s.game+s.started} id={s.game+s.started} en={en}/>}<form onSubmit={e=>{e.preventDefault();if(!busy&&answer)play(answer)}}>{board?<button type="button" onClick={()=>A('')}>{t('Vrati tablu','Reset board')}</button>:s.p.options?null:<input aria-label={t('Odgovor','Answer')} inputMode="numeric" autoComplete="off" maxLength={6} placeholder={t('Tvoj odgovor','Your answer')} value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))}/>}<button disabled={busy||!answer||!!s.p.take&&answer.length!==s.p.take}>{t('Provjeri','Submit')} →</button></form>
+ {practice&&!s.creative&&<button disabled={busy} onClick={()=>confirm(t('Zamijeni ovu vježbu novim zagonetkama?','Replace this practice with new puzzles?'))&&play('repeat')}>{t('Nove zagonetke','New riddles')}</button>}
  {tier==='nightmare'?<p>Nightmare · {t('Bez pomoći','No hints')}</p>:s.p.hint?<p>✳ {s.p.hint}</p>:<button disabled={busy} onClick={()=>play('hint')}>+ {t('Otkrij trag','Reveal hint')} (−50)</button>}</>:<>
  {s.board.length>0&&<h3>{cup?'Cup • Top 10':t('Danas • Top 10','Today • Top 10')}</h3>}
  {s.board.map((r:any,i:number)=><aside key={i}>{i+1}. {r.me?t('Ti','You'):r.name||t('Putnik','Traveller')}<span>{r.score}{' · '+clock(r.elapsed)}</span></aside>)}

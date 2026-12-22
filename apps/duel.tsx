@@ -1,3 +1,4 @@
+import {Clues} from './clues'
 import {Speed,clock} from './speed'
 import {GameTitle} from './directory'
 import {label,levels,type Level} from '../packages/levels'
@@ -48,11 +49,11 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  {m.host&&<button onClick={()=>navigator.clipboard.writeText(location.href).then(()=>F(t('Link kopiran','Link copied'))).catch(()=>F(location.href))}>↗ {t('Kopiraj poziv','Copy invite')}</button>}
  {!run&&<button disabled={busy} className="tune" onClick={()=>send('begin')}>{t('Započni igru','Start game')} →</button>}
  {run?.p&&<><aside>{clock(now+(run.offset||0)-run.started)} <span>{run.score} pts</span></aside><h2>{run.p.name}</h2><p>{run.p.task}</p>
- {m.hard&&run.step===2?<section><Board data={run.p.data} set={V} answer={value} en={en}/></section>:<pre>{run.p.data}</pre>}
+ {m.hard&&run.step===2?<section><Board data={run.p.data} set={V} answer={value} en={en}/></section>:run.p.options?<Clues p={run.p} value={value} set={V} en={en}/>:<pre>{run.p.data}</pre>}
  <p>{run.past.join('  ·  ')}</p>
  <form onSubmit={e=>{e.preventDefault();if(!busy&&value)send('answer',value)}}>
- {!(m.hard&&run.step===2)&&<input inputMode="numeric" aria-label="Answer" maxLength={6} value={value} onChange={e=>V(e.target.value.replace(/\D/g,''))}/>}
- <button disabled={busy||!value}>{t('Provjeri','Submit')}</button></form>
+ {!run.p.options&&!(m.hard&&run.step===2)&&<input inputMode="numeric" aria-label="Answer" maxLength={6} value={value} onChange={e=>V(e.target.value.replace(/\D/g,''))}/>}
+ <button disabled={busy||!value||!!run.p.take&&value.length!==run.p.take}>{t('Provjeri','Submit')}</button></form>
  {m.level==='nightmare'?null:run.p.hint?<p>{run.p.hint}</p>:<button disabled={busy} onClick={()=>send('answer','hint')}>{t('Trag','Hint')} −50</button>}</>}
  {ready?<div className="solved">{diff?t('Pobjednik · ','Winner · ')+(diff>0?a:b).name:t('Neriješeno','Draw')}</div>:run?.finished?<p>{t('Čeka se drugi rezultat.','Waiting for opponent.')}</p>:null}</>}
  {(id||m)&&<button disabled={busy} onClick={()=>send('read')}>↻ {t('Osvježi duel','Refresh duel')}</button>}
