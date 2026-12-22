@@ -32,21 +32,32 @@ auth.get('/google',async c=>{
  url.searchParams.set('prompt','select_account')
  await c.env.DB.prepare('INSERT INTO logins VALUES (?,?,?)').bind(state,guest&&/^[a-f0-9-]{36}$/.test(guest)?guest:null,Date.now()+600000).run()
  setCookie(c,flow,state+'.'+verifier,{...opts,maxAge:600})
+ console.info('enigma.oauth.start')
  return c.redirect(url.toString())
 })
 auth.get('/callback/google',async c=>{
  const [state,verifier]=(getCookie(c,flow)||'').split('.'),code=c.req.query('code')
- if(!verifier||!state||state!==c.req.query('state')||!code)return c.redirect('/?login=failed')
+ const fail=(reason:string)=>{
+ const ref=crypto.randomUUID().slice(0,8)
+ console.warn('enigma.oauth.failed',reason,ref)
+ return c.redirect('/?login=failed&reason='+reason+'&ref='+ref)
+ }
+ if(c.req.query('error'))return fail('denied')
+ if(!verifier||!state||state!==c.req.query('state')||!code)return fail('state')
+ let stage='storage'
  setCookie(c,flow,'',{...opts,maxAge:0})
  try{
  const db=c.env.DB
  const login=await db.prepare('DELETE FROM logins WHERE state=? AND expires>? RETURNING guest').bind(state,Date.now()).first<{guest:string|null}>()
- if(!login)return c.redirect('/?login=failed')
+ if(!login)return fail('expired')
+ stage='exchange'
  const tokens=await google(c.env).validateAuthorizationCode(code,verifier)
+ stage='google'
  const res=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tokens.accessToken()},redirect:'error'})
  if(!res.ok)throw Error()
  const info=await res.json() as {sub:string,email_verified:boolean}
  if(!info.sub||typeof info.sub!=='string'||info.email_verified!==true)throw Error()
+ stage='storage'
  const uuid=crypto.randomUUID()
  const user=await db.prepare("INSERT INTO profiles VALUES (?,?,?) ON CONFLICT(subject) DO UPDATE SET subject=excluded.subject RETURNING id").bind('u:'+uuid,info.sub,'Agent-'+uuid.slice(0,6)).first<{id:string}>()
  if(!user)throw Error()
@@ -58,8 +69,9 @@ auth.get('/callback/google',async c=>{
  await db.batch(jobs)
  setCookie(c,session,token,{...opts,maxAge:lifetime})
  setCookie(c,'agent','',{...opts,maxAge:0})
+ console.info('enigma.oauth.success')
  return c.redirect('/')
- }catch{return c.redirect('/?login=failed')}
+ }catch{return fail(stage)}
 })
 auth.get('/me',async c=>{
  const u=await identity(c)

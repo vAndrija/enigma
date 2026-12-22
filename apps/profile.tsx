@@ -2,7 +2,17 @@ import React,{useEffect,useState} from 'react'
 type User={name:string,completed:number,points:number}
 export function Profile({en}:{en:boolean}){
  const t=(sr:string,enText:string)=>en?enText:sr
- const [u,U]=useState<User|null>(),[open,O]=useState(location.search.includes('login=failed')),[err,E]=useState(''),[name,N]=useState('')
+ const [u,U]=useState<User|null>(),[open,O]=useState(location.search.includes('login=failed')||location.hash==='#login'),[err,E]=useState(''),[name,N]=useState('')
+ const query=new URLSearchParams(location.search)
+ const reason=query.get('reason'),ref=query.get('ref')
+ const messages:Record<string,string>={
+ state:t('Prijava se nije vratila u istu sesiju. Omogući kolačiće i pokušaj ponovo u istom tabu.','Enable cookies and try again in the same tab.'),
+ expired:t('Prijava je istekla. Pokreni je ponovo.','Login expired. Try again.'),
+ denied:t('Google nije odobrio prijavu ili je izbor otkazan.','Google declined the request or sign-in was cancelled.'),
+ exchange:t('Google nije prihvatio kod za prijavu.','Google did not accept the sign-in code.'),
+ google:t('Google nije potvrdio podatke profila.','Google could not verify your profile.'),
+ storage:t('Nije moguće sačuvati sesiju.','Unable to save the session.')
+ }
  const failure=t('Provjeri vezu i pokušaj ponovo.','Check your connection and retry.')
  async function refresh(){
  try{
@@ -28,7 +38,7 @@ export function Profile({en}:{en:boolean}){
  <form onSubmit={e=>{e.preventDefault();submit('name')}}><input aria-label={t('Nadimak','Nickname')} pattern="[\p{L}\p{N}_ \-]{3,24}" required minLength={3} maxLength={24} value={name} onChange={e=>N(e.target.value)}/><button>{t('Sačuvaj','Save')}</button></form>
  <button onClick={()=>submit('logout')}>{t('Odjavi se','Sign out')}</button></>:<>
  <small>ENIGMA / GOOGLE</small><h2>{t('Sačuvaj napredak','Save progress')}</h2>
- {location.search.includes('login=failed')&&<p role="alert">{t('Prijava nije završena.','Sign-in did not finish.')}</p>}
+ {location.search.includes('login=failed')&&<p role="alert">{messages[reason||'']||failure} {ref&&/^[a-f0-9]{8}$/.test(ref)?'#'+ref:''}</p>}
  <p>{t('Prijavom prenosiš misije i mjesečne tragove ovog gosta na Google profil u igri. Ako ista partija već postoji, zadržava se ona s profila.','Sign in to transfer guest missions and monthly clues. Existing account runs take priority.')}</p>
  <p>{t('Karte, bilješke i sprint ostaju na ovom uređaju.','Tickets, notes and sprint stay on this device.')}</p>
  <a href="/api/auth/google">{t('Nastavi sa Google nalogom','Continue with Google')} →</a>

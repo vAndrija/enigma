@@ -1,1 +1,27 @@
-{"name":"enigma-dev","main":"workers/api.ts","compatibility_date":"2026-10-01","workers_dev":true,"triggers":{"crons":["0 3 * * *"]},"d1_databases":[{"binding":"DB","database_name":"enigma-dev","database_id":"918ae993-d243-459e-8d19-f88dda4011a7"}]}
+{
+  "name": "enigma-dev",
+  "main": "workers/api.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "triggers": {
+    "crons": [
+      "0 3 * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "enigma-dev",
+      "database_id": "918ae993-d243-459e-8d19-f88dda4011a7"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+      "head_sampling_rate": 1
+    }
+  }
+}

@@ -14,3 +14,4 @@ mark{font-size:clamp(11px,3vw,15px)}
 .intro footer{margin:16px 0 0;line-height:1.5;letter-spacing:0;color:#536259}
 .user{margin-left:auto;margin-right:14px;font-size:14px}.account{position:absolute;top:75px;z-index:10;width:min(410px,93vw);background:#fffef8;border:1px solid #d9d9d0;box-shadow:0 16px 56px #12292340;border-radius:18px;padding:28px;color:#143632}
 .account h2{font:32px Georgia;overflow-wrap:anywhere}.account p{font-size:15px}.account .close{position:absolute;top:2px;right:18px;font-size:24px}.account a{display:block;padding:16px;background:#143632;color:white;text-decoration:none;text-align:center;border-radius:10px}.account output{display:block}
+.user{background:#143632;color:white;border-radius:20px;padding:9px 16px}.user:hover{color:#ffdc98}.account [role=alert]{color:#9b2a15;background:#fce3da;padding:12px;border-radius:10px}@media(max-width:380px){header strong{font-size:16px;letter-spacing:2px}.user{padding:9px;margin-right:2px}}
