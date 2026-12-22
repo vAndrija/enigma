@@ -1,0 +1,6 @@
+ALTER TABLE stories ADD COLUMN mode TEXT NOT NULL DEFAULT 'news';
+ALTER TABLE stories ADD COLUMN release TEXT;
+ALTER TABLE stories ADD COLUMN review TEXT;
+CREATE UNIQUE INDEX one_release ON stories(release) WHERE published=1 AND release IS NOT NULL;
+CREATE TABLE lineup(date TEXT PRIMARY KEY,mode TEXT NOT NULL,story TEXT REFERENCES stories(id),attempts INTEGER DEFAULT 0,lease INTEGER DEFAULT 0);
+CREATE TABLE ai_usage(date TEXT PRIMARY KEY,calls INTEGER NOT NULL);

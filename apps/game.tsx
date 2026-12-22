@@ -1,4 +1,4 @@
-import {News} from './news'
+import {News,Bonus} from './news'
 import {Duel} from './duel'
 import {Lab} from './lab'
 import {Party,Escape,Relay} from './party'
@@ -69,7 +69,7 @@ function App(){
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
  return <main className="desk" data-page={page}><header><button className="brand" onClick={()=>go('train')}><strong><b>✳</b> ENIGMA</strong></button><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
  <Hub en={en} refresh={page+String(s?.finished)} go={go}/>
- <div className="middle" key={page}>{page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
+ <div className="middle" key={page}>{!en&&!['news','admin'].includes(page)&&<Bonus mode={page}/>}{page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
  {cup?<><small>ENIGMA CUP　/　{ranking?.game.slice(4)}</small><h2>{t('Sedmični turnir','Weekly cup')}</h2>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vrijeme od starta, uključujući pauze. Novi turnir ponedjeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
  {ranking&&!ranking.signed&&<p>{t('Prijavi se za učešće.','Sign in to compete.')}</p>}

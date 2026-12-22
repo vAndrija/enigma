@@ -99,3 +99,14 @@ main.desk{max-width:1370px;padding:0 3vw 48px;display:grid;grid-template-columns
 .desk .adminlink{margin-left:auto;background:#ffda91;color:#342611;padding:9px 14px;border-radius:20px;font-size:14px}
 .desk .adminlink+.user{margin-left:2px}
 @media(max-width:440px){.desk>header{gap:5px;flex-wrap:wrap}.desk .adminlink,.desk .user{font-size:13px;padding:8px 9px;margin-right:0}.desk .brand strong{font-size:15px;letter-spacing:1px}}
+.studio .calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:stretch}
+.calendar button{display:grid;background:#eaf0e9;border-radius:10px;gap:7px;text-align:left;padding:10px 6px}
+.calendar button b{font:600 15px monospace;color:inherit}
+.calendar span,.calendar small{font-size:11px;letter-spacing:0;overflow-wrap:anywhere}
+.calendar small{align-self:end}
+.desk .calendar button[aria-pressed=true]{border-radius:10px}
+.newsroom .readcase,.newsroom .approved,.newsroom .rejected{padding:16px;border-radius:12px;overflow-wrap:anywhere;background:#f3f2eb}
+.newsroom .approved{background:#d8f4de}.newsroom .rejected{background:#ffe6ce}
+.newsroom strong{font:600 16px Arial;letter-spacing:0}
+.bonus>summary{padding:14px;background:#f9e6bc;border-radius:12px;cursor:pointer;margin-bottom:12px}
+@media(max-width:620px){.studio .calendar{grid-template-columns:repeat(3,minmax(0,1fr))}}

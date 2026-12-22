@@ -27,6 +27,32 @@ try{
  const feed=await (await call('/news','two')).json()
  assert(!('answer' in feed[0]))
  assert((await (await call('/news','two',{action:'solve',id:feed[0].id,choice:0})).json()).why)
+ const {prepare,assemble,review,judge}=await import('./workers/planner.ts')
+ const base={title:'Nestanak',scene:'Nestao je sat.',choices:['Ana','Boba','Ceca']}
+ for(let i=0;i<8000;i++)assemble(base,i)
+ const story=assemble(base,33)
+ const result={unique:true,coherent:true,difficulty:3,answer:story.answer,reason:'primjer'}
+ const env={DB:db,AI:{async run(model,{messages}){
+ if(model!==judge)return {response:base}
+ assert(!('answer' in JSON.parse(messages[1].content)))
+ return {choices:[{message:{content:JSON.stringify(result)}}]}
+ }}}
+ assert((await review(env,story)).ok)
+ result.difficulty=5
+ assert(!(await review(env,story)).ok)
+ await prepare(env)
+ const list=async()=>await (await call('/news','one',{action:'list'})).json()
+ const plan=(await list()).plan
+ assert.equal(plan.length,30)
+ const {date,story:id}=plan[0]
+ assert(id)
+ const schedule=()=>call('/news','one',{action:'publish',id,date})
+ assert.equal((await schedule()).status,409)
+ await db.prepare("UPDATE stories SET review=? WHERE id=?").bind('{"ok":true}',id).run()
+ assert.equal((await schedule()).status,200)
+ assert.equal((await call('/news','two',{action:'solve',id,choice:0})).status,404)
+ assert(!(await (await call('/news','two')).json()).some(r=>r.id===id))
+ console.log('30-day queue, 8000 puzzles, blind review, difficulty gate, embargo OK')
  const start={cup:true,begin:true,hard:true}
  assert.equal((await call('/play','guest',start)).status,403)
  const enter=async()=>await (await call('/play','one',start)).json()

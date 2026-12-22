@@ -1,3 +1,4 @@
+import {prepare} from './planner.ts'
 import {news} from './news.ts'
 import {live} from './live.ts'
 export {LiveRoom} from './live.ts'
@@ -13,7 +14,7 @@ import { Hono } from 'hono'
 import {getCookie,setCookie} from 'hono/cookie'
 import {advance,day,score,start,view,type Run} from '../packages/engine.ts'
 import html from '../dist/index.html'
-type Env={DB:D1Database}
+type Env={DB:D1Database,AI:Ai}
 const app=new Hono<{Bindings:Env}>()
 app.route('/api/auth',auth)
 app.route('/news',news)
@@ -92,6 +93,7 @@ app.post('/play',async c=>{
  return c.json({...view(state,seed,body.en,hard),board,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
+ if(_.cron!=='0 3 * * *'){await prepare(env);return}
  await env.DB.batch(['sessions','logins','salons'].map(table=>env.DB.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(Date.now())))
  await seedFor(env.DB,day(new Date(Date.now()+86400000)))
 }}
