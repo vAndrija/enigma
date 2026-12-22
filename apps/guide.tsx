@@ -1,6 +1,7 @@
 import {Effects,feedback} from './feedback'
 import React,{useRef,useState} from 'react'
 const lessons:Record<string,string[]>={
+ arcade:['Odaberi jednu od četiri zbirke i otvori igru.|Pick one of four collections and a game.','Na mreži dodirni polja, a na karticama obrati pažnju na redoslijed. Ponovi dodir da poništiš izbor.|Tap squares or cards. Watch the order. Tap again to deselect.','Provjeri odgovor za sljedeći nivo. Pomoć je besplatna.|Check your answer to advance. Hints are free.'],
  train:['Izaberi nivo i dnevnu misiju ili trening.|Choose a level, then daily play or practice.','Četiri zadatka daju podatke za sef. Zapiši ih redom.|Four tasks provide clues for the vault. Keep them in order.','Pomoć košta 50 bodova, a greška 10. Brzina donosi do 500 dodatnih bodova.|Hints cost 50 points and mistakes cost 10. Speed earns up to 500 extra points.'],
  studio:['Izaberi fasciklu i otvori dokumente.|Choose a folder and inspect the documents.','Zakači važne dokaze na tablu. Uporedi vrijeme i iskaze.|Pin useful evidence. Cross-check times and testimonies.','Popuni izvještaj ili namjesti cifre na sefu.|File your report or set the safe dials.'],
  month:['Otvori današnji datum ili raniji neriješen dan.|Open today or any earlier unsolved day.','Riješi zadatak da sačuvaš dio priče u dosijeu.|Solve the puzzle to save the story fragment.','Posljednjeg dana poveži sve dokaze i predaj izvještaj.|On the last day combine all the evidence and file the report.'],
@@ -16,6 +17,7 @@ const lessons:Record<string,string[]>={
  duel:['Prijavite se i izaberite nivo prije duela.|Sign in and choose a level before starting.','Kreiraj duel i pošalji link protivniku.|Create a duel and send the link to your opponent.','Isti zadaci, odvojeni satovi. Viši rezultat pobjeđuje, zatim kraće vrijeme.|Same puzzles, separate clocks. Highest score wins, then fastest time.']
 }
 const examples:Record<string,[string,string[],number,string]>={
+ arcade:['Legenda: ★ = A, ● = B. Šta piše ★ ● ★?|Legend: ★ = A, ● = B. Read ★ ● ★.',['BAA','ABA','ABB'],1,'Zvijezda na oba kraja označava A.|The stars at both ends mean A.'],
  train:['Nastavi niz 3, 6, 12, …|Complete 3, 6, 12, …',['15','18','24'],2,'Svaki broj je dvostruko veći.|Each number doubles.'],
  studio:['Kamera žuri 7 minuta i prikazuje 22:15. Stvarno vrijeme?|A camera runs 7 minutes fast and shows 22:15. Real time?',['22:08','22:15','22:22'],0,'Oduzmi sedam minuta sa snimka.|Subtract seven minutes from the footage.'],
  month:['Primalac je Iva, Teo ili Luka. Iva i Luka su isključeni. Ko ostaje?|The recipient is Iva, Teo or Luka. Iva and Luka are ruled out. Who remains?',['Iva','Teo','Luka'],1,'Uporedi zapise i isključi nemoguće opcije.|Compare the records and eliminate impossible options.'],

@@ -85,6 +85,7 @@ export function Library({en,go,full=false}:Omit<Props,'page'>&{full?:boolean}){
  return <div className="library">
  <div className="libTitle"><h2>{full?(en?'All games':'Sve igre'):(en?'Explore games':'Istraži igre')}</h2>
  <label><Icon id="search"/><input type="search" aria-label={en?'Search games':'Pretraži igre'} placeholder={en?'Search games':'Pretraži igre'} value={query} onChange={e=>Q(e.target.value)}/></label></div>
+ <button className="arcadeEntry" onClick={()=>go('arcade')}><span aria-hidden="true">◈</span><div><b>{en?'Signal room':'Šifarnica'}</b><small>{en?'24 puzzle types · 240 levels':'24 vrste zagonetki · 240 nivoa'}</small></div><Icon id="arrow"/></button>
  <div className="chips">{sets.map((set,i)=><button key={i} aria-pressed={i===group} onClick={()=>G(i)}>{i===4&&<Icon id="heart"/>}{set[+en]}</button>)}</div>
  <div className="gallery">{filtered.map(id=>{
  const liked=stars.includes(id)

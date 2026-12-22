@@ -157,3 +157,23 @@ test('creative runs, cards, translations, final and switchboard',()=>{
  }
  }
 })
+
+import {puzzle as arcadePuzzle,matches,titles} from './packages/arcade.ts'
+test('24 collections × 10 distinct puzzles, hints, selection and lock',()=>{
+ assert.equal(titles.length,24)
+ titles.forEach((_,id)=>{
+ const seen=new Set()
+ for(let level=1;level<=10;level++){
+ const p=arcadePuzzle(id,level)
+ seen.add(JSON.stringify([p.data,p.options]))
+ assert(p.keys.length&&p.hint&&p.keys.every(i=>i>=0&&i<p.options.length))
+ assert.deepEqual(p.keys,arcadePuzzle(id,level,true).keys)
+ if(!p.cols)assert.equal(p.options.length,new Set(p.options).size)
+ assert(matches(p,p.keys))
+ assert(!matches(p,p.keys.slice(1)))
+ if(p.keys.length>1)assert.equal(matches(p,[...p.keys].reverse()),p.unordered)
+ }
+ assert.equal(seen.size,10,titles[id])
+ assert.throws(()=>arcadePuzzle(id,11))
+ })
+})

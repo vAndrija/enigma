@@ -1,0 +1,36 @@
+.desk .middle .library .arcadeEntry{display:flex;align-items:center;gap:14px;width:100%;background:linear-gradient(115deg,#342860,#20223e);border:1px solid #5c548e;color:white;text-align:left;border-radius:16px;padding:13px 16px;margin:16px 0}
+.arcadeEntry span{color:#ffda91;font-size:34px}.arcadeEntry div{flex:1}.desk .arcadeEntry b{font:700 19px system-ui;color:white;letter-spacing:0}.desk .arcadeEntry small{display:block;font:14px system-ui;color:#d7cef7;margin-top:4px}
+.signals{--ink:#ceb9ff;color:#f6f2ff;text-align:left;max-width:760px;margin:auto}
+.signals.set1{--ink:#8ae9cd}.signals.set2{--ink:#ffcf8d}.signals.set3{--ink:#ffaacc}
+.desk .signals button{padding:10px;color:#dbdff4;background:#272c48;border-radius:10px;font:600 15px system-ui;position:relative;min-width:0;line-height:1.35}
+.desk .signals .backSignal,.desk .signals .helpers button{background:none;color:var(--ink);padding:8px 0}
+.signals .signalHero,.signals .signalGame{border:1px solid #41466b;border-radius:20px;background:radial-gradient(ellipse at top right,#44376b,transparent 70%),#191c31;padding:clamp(14px,3vw,28px);margin:12px 0}
+.desk .signals :is(h1,h2){color:#fff;margin:10px 0;letter-spacing:-.04em;font-size:clamp(26px,4vw,38px)}
+.desk .signals p{font:16px/1.5 system-ui;color:#dce2f8;margin:12px 0}
+.desk .signals small,.desk .signalHero b{color:var(--ink);font:600 13px monospace;letter-spacing:.04em}
+.desk .signalHero progress{accent-color:var(--ink);width:60%;height:9px;margin-right:15px}
+.desk .signals nav,.signals .stageLine,.signals .signalGrid,.signals .symbolField,.signals .cellField{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0;background:none;padding:0}
+.desk .signals nav{grid-template-columns:repeat(4,1fr)}
+.desk .signals .stageLine{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.desk .stageLine button{font-size:13px;padding:9px 0}
+.desk .signals button[aria-pressed=true]:not(.rail button):not(fieldset button){background:var(--ink);color:#1c2036;box-shadow:inset 0 0 0 1px #fff6}
+.desk .signals .signalGrid button{background:linear-gradient(145deg,#272a48,#1b1e33);border:1px solid #414563;text-align:left;padding:17px;display:grid;gap:10px}
+.desk .signals .signalGrid span{font:28px system-ui;color:var(--ink)}
+.desk .signals .signalGrid b{font:650 17px system-ui;color:white;letter-spacing:0;overflow-wrap:anywhere}
+.desk .signals .signalGrid button:hover{border-color:var(--ink)}
+.desk .signals .transmission{padding:16px 8px;border-radius:12px;background:#111425;color:#ffdfaa;font:600 clamp(16px,2.6vw,21px)/1.55 monospace;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.desk .signals .pickStatus,.desk .signals output{color:var(--ink);font:15px/1.5 system-ui;display:block;margin:12px 0;text-align:center}
+.desk .signals .cellField{max-width:365px;margin:auto;gap:5px}
+.desk .signals .cellField button{aspect-ratio:1;font:24px system-ui;padding:0;background:#373c59;border:1px solid #575f84}
+.desk .signals .symbolField button{font:600 17px system-ui;background:#343857;min-height:50px;overflow-wrap:anywhere}
+.desk .signals sup{position:absolute;top:-4px;right:-3px;background:#ffdb96;border:1px solid #322950;border-radius:20px;color:#161830;min-width:19px;font:600 13px system-ui}
+.desk .signals .verifySignal{width:100%;background:var(--ink);color:#181931;padding:14px}
+.signals .helpers{display:flex;justify-content:space-between}
+.desk .signals button:disabled:not([aria-pressed=true]){opacity:.45}
+@media(max-width:520px){.desk .signals nav{grid-template-columns:repeat(2,1fr)}.desk .signals .stageLine{grid-template-columns:repeat(5,1fr)}.desk .signals .signalGrid button{padding:12px}}
+@media(prefers-reduced-motion:no-preference){.signals .signalGame,.signals .signalGrid button{animation:panelEnter .24s ease-out}.signals .cellField button[aria-pressed=true],.signals sup{animation:pin .25s ease-out}}
+.desk .signals .signalHero h1{font:750 clamp(28px,5vw,40px)/1.18 system-ui;letter-spacing:-.04em}
+.signalHero svg{float:right;width:26%;max-width:145px;color:var(--ink);margin:0 0 6px 6px}
+.desk .signals nav{display:grid;width:100%;box-sizing:border-box}
+.desk .signals nav button{width:100%;box-sizing:border-box}
+.desk .signals .transmission{overflow-wrap:normal}
