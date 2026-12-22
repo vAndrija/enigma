@@ -1,3 +1,4 @@
+import {Profile} from './profile'
 import {Flash} from './flash'
 import {Board} from './board'
 import {Monthly} from './month'
@@ -40,7 +41,7 @@ function App(){
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
  if(monthly)return <main><Monthly en={en} back={()=>openMonth(false)}/></main>
- return <main><header><strong><b>✳</b> ENIGMA</strong><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ↗</button></header>
+ return <main><header><strong><b>✳</b> ENIGMA</strong><Profile en={en}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ↗</button></header>
  <nav className="mode">{[t('Ekspert','Expert'),t('Osnovni','Classic')].map((label,i)=><button key={i} disabled={busy} aria-pressed={hard===!i} onClick={()=>{if(hard!==!i){leave();H(!i)}}}>{label}</button>)}</nav>
  <nav>{[t('Dnevna misija','Daily case'),t('Trening','Practice')].map((v,i)=><button key={i} aria-pressed={practice===!!i} disabled={busy} onClick={()=>{if(practice!==!!i){leave();P(!!i)}}}>{v}</button>)}</nav>
  {!s&&<article className="intro">

@@ -1,3 +1,4 @@
+import {player,auth} from './auth.ts'
 import {month} from './month.ts'
 import { Hono } from 'hono'
 import {getCookie,setCookie} from 'hono/cookie'
@@ -5,6 +6,7 @@ import {advance,day,score,start,view,type Run} from '../packages/engine.ts'
 import html from '../dist/index.html'
 type Env={DB:D1Database}
 const app=new Hono<{Bindings:Env}>()
+app.route('/api/auth',auth)
 app.route('/case',month)
 app.get('/',c=>c.html(html))
 async function seedFor(db:D1Database,key:string){
@@ -16,7 +18,7 @@ async function seedFor(db:D1Database,key:string){
 }
 app.get('/status',async c=>{
  c.header('Cache-Control','no-store')
- const id=getCookie(c,'agent'),date=day()
+ const id=await player(c),date=day()
  const rows=id?await c.env.DB.prepare('SELECT game,rev,finished FROM runs WHERE player=? AND game IN (?,?,?,?)').bind(id,date,'expert-'+date,'practice','expert-practice').all<{game:string,rev:number,finished:number|null}>():null
  return c.json({date,games:Object.fromEntries((rows?.results??[]).map(r=>[r.game,r.finished?'done':r.rev?'resume':'new']))})
 })
@@ -24,8 +26,8 @@ app.post('/play',async c=>{
  if(c.req.header('x-game')!=='1')return c.text('invalid',403)
  c.header('Cache-Control','no-store')
  const db=c.env.DB, body=await c.req.json() as {begin?:boolean,hard?:boolean,game?:string,rev?:number,practice?:boolean,en:boolean,value?:string}
- let id=getCookie(c,'agent')
- if(!id||! /^[a-f0-9-]{36}$/.test(id)){
+ let id=await player(c)
+ if(!id||! /^(u:)?[a-f0-9-]{36}$/.test(id)){
  id=crypto.randomUUID()
  setCookie(c,'agent',id,{httpOnly:true,secure:c.req.url.startsWith('https'),sameSite:'Strict',path:'/',maxAge:31536000})
  }
@@ -58,5 +60,6 @@ app.post('/play',async c=>{
  return c.json({...view(state,seed,body.en,hard),board,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
+ await env.DB.batch(['sessions','logins'].map(table=>env.DB.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(Date.now())))
  await seedFor(env.DB,day(new Date(Date.now()+86400000)))
 }}

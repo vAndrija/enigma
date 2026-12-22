@@ -1,0 +1,82 @@
+import {Hono,type Context} from 'hono'
+import {getCookie,setCookie} from 'hono/cookie'
+import {Google,generateState,generateCodeVerifier} from 'arctic'
+type Env={DB:D1Database,GOOGLE_CLIENT_ID:string,GOOGLE_CLIENT_SECRET:string}
+const origin='https://enigma-dev.enigma-lab-47262174.workers.dev'
+const callback=origin+'/api/auth/callback/google'
+const opts={httpOnly:true,secure:true,path:'/',sameSite:'Lax' as const}
+const session='__Host-enigma',flow='__Host-login'
+const lifetime=30*86400
+const google=(e:Env)=>new Google(e.GOOGLE_CLIENT_ID,e.GOOGLE_CLIENT_SECRET,callback)
+const digest=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(n=>n.toString(16).padStart(2,'0')).join('')
+export async function identity(c:Context){
+ const token=getCookie(c,session)
+ if(!token)return null
+ const db:D1Database=c.env.DB
+ return db.prepare('SELECT p.id,p.nickname FROM profiles p JOIN sessions s ON s.profile=p.id WHERE s.digest=? AND s.expires>?').bind(await digest(token),Date.now()).first<{id:string,nickname:string}>()
+}
+export async function player(c:Context){
+ const guest=getCookie(c,'agent'); return (await identity(c))?.id||(guest&&/^[a-f0-9-]{36}$/.test(guest)?guest:undefined)
+}
+export const auth=new Hono<{Bindings:Env}>()
+auth.use('*',async(c,next)=>{
+ c.header('Cache-Control','no-store')
+ c.header('Referrer-Policy','no-referrer')
+ if(c.req.method==='POST'&&(c.req.header('origin')!==origin||c.req.header('x-game')!=='1'))return c.text('',403)
+ await next()
+})
+auth.get('/google',async c=>{
+ if(!c.env.GOOGLE_CLIENT_SECRET||new URL(c.req.url).origin!==origin)return c.text('Login unavailable',503)
+ const state=generateState(),verifier=generateCodeVerifier(),guest=getCookie(c,'agent')
+ const url=google(c.env).createAuthorizationURL(state,verifier,['openid','profile','email'])
+ url.searchParams.set('prompt','select_account')
+ await c.env.DB.prepare('INSERT INTO logins VALUES (?,?,?)').bind(state,guest&&/^[a-f0-9-]{36}$/.test(guest)?guest:null,Date.now()+600000).run()
+ setCookie(c,flow,state+'.'+verifier,{...opts,maxAge:600})
+ return c.redirect(url.toString())
+})
+auth.get('/callback/google',async c=>{
+ const [state,verifier]=(getCookie(c,flow)||'').split('.'),code=c.req.query('code')
+ if(!verifier||!state||state!==c.req.query('state')||!code)return c.redirect('/?login=failed')
+ setCookie(c,flow,'',{...opts,maxAge:0})
+ try{
+ const db=c.env.DB
+ const login=await db.prepare('DELETE FROM logins WHERE state=? AND expires>? RETURNING guest').bind(state,Date.now()).first<{guest:string|null}>()
+ if(!login)return c.redirect('/?login=failed')
+ const tokens=await google(c.env).validateAuthorizationCode(code,verifier)
+ const res=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+tokens.accessToken()},redirect:'error'})
+ if(!res.ok)throw Error()
+ const info=await res.json() as {sub:string,email_verified:boolean}
+ if(!info.sub||typeof info.sub!=='string'||info.email_verified!==true)throw Error()
+ const uuid=crypto.randomUUID()
+ const user=await db.prepare("INSERT INTO profiles VALUES (?,?,?) ON CONFLICT(subject) DO UPDATE SET subject=excluded.subject RETURNING id").bind('u:'+uuid,info.sub,'Agent-'+uuid.slice(0,6)).first<{id:string}>()
+ if(!user)throw Error()
+ const token=crypto.randomUUID()+crypto.randomUUID()
+ const jobs=[db.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await digest(token),user.id,Date.now()+lifetime*1000)]
+ if(login.guest){
+ jobs.push(db.prepare('UPDATE OR IGNORE runs SET player=? WHERE player=?').bind(user.id,login.guest))
+ }
+ await db.batch(jobs)
+ setCookie(c,session,token,{...opts,maxAge:lifetime})
+ setCookie(c,'agent','',{...opts,maxAge:0})
+ return c.redirect('/')
+ }catch{return c.redirect('/?login=failed')}
+})
+auth.get('/me',async c=>{
+ const u=await identity(c)
+ if(!u)return c.json(null)
+ const stats=await c.env.DB.prepare("SELECT count(*) completed,coalesce(sum(score),0) points FROM runs WHERE player=? AND finished IS NOT NULL AND score IS NOT NULL AND game NOT LIKE '%practice'").bind(u.id).first()
+ return c.json({name:u.nickname,...stats})
+})
+auth.post('/name',async c=>{
+ const u=await identity(c)
+ if(!u)return c.text('',401)
+ const name=(await c.req.text()).trim()
+ if(!/^[\p{L}\p{N}_ -]{3,24}$/u.test(name))return c.text('',400)
+ await c.env.DB.prepare('UPDATE profiles SET nickname=? WHERE id=?').bind(name,u.id).run()
+ return c.json(true)
+})
+auth.post('/logout',async c=>{
+ await c.env.DB.prepare('DELETE FROM sessions WHERE digest=?').bind(await digest(getCookie(c,session)||'')).run()
+ setCookie(c,session,'',{...opts,maxAge:0})
+ return c.json(true)
+})

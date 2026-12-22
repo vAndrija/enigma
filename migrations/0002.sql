@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS profiles (
+ id TEXT PRIMARY KEY, subject TEXT NOT NULL UNIQUE, nickname TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS logins (
+ state TEXT PRIMARY KEY, guest TEXT, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+ digest TEXT PRIMARY KEY, profile TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS session_expiry ON sessions(expires);
+CREATE INDEX IF NOT EXISTS login_expiry ON logins(expires);

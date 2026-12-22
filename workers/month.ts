@@ -1,3 +1,4 @@
+import {player,auth} from './auth.ts'
 import {Hono} from 'hono'
 import {getCookie,setCookie} from 'hono/cookie'
 import {day} from '../packages/engine.ts'
@@ -9,8 +10,8 @@ month.post('/',async c=>{
  const b=await c.req.json() as {m?:string,i?:number,en?:boolean,value?:string,hint?:boolean}
  const date=day(),m=b.m||date.slice(0,7),available=calendar(m,date),i=b.i??available
  if(!available||!Number.isInteger(i)||i<0||i>available)return c.text('',400)
- let id=getCookie(c,'agent')
- if(!id||! /^[a-f0-9-]{36}$/.test(id)){
+ let id=await player(c)
+ if(!id||! /^(u:)?[a-f0-9-]{36}$/.test(id)){
  id=crypto.randomUUID()
  setCookie(c,'agent',id,{httpOnly:true,secure:c.req.url.startsWith('https'),sameSite:'Strict',path:'/',maxAge:31536000})
  }

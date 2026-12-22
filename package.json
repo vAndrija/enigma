@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --experimental-strip-types --test test.mjs && node --experimental-strip-types case.integration.mjs",
+    "test": "node --experimental-strip-types --test test.mjs && node --experimental-strip-types case.integration.mjs && node --experimental-strip-types auth.integration.mjs",
     "build": "vite build && node build.mjs && tsc",
     "dev": "npm run build && wrangler dev"
   },
@@ -14,6 +14,7 @@
     "@cloudflare/workers-types": "^5.20261217.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "arctic": "^3.7.0",
     "hono": "^5.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
