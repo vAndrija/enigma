@@ -1,0 +1,95 @@
+body{background:#f3f2ea;color:#153333}
+main.desk{max-width:1480px;grid-template-columns:232px minmax(0,1fr) 266px;column-gap:clamp(16px,2vw,34px)}
+.desk>header{padding:17px 0;margin-bottom:24px;flex-wrap:nowrap}
+.brand strong{display:flex;align-items:center;gap:11px;font:800 22px Arial;letter-spacing:4px}
+.desk .user,.desk .adminlink{border-radius:9px;padding:10px 18px}
+.sidegames,.gameDrawer{background:#102f30;color:#f5f5e9;scrollbar-width:thin;scrollbar-color:#557770 transparent}
+.sidegames{grid-area:2/1;border-radius:19px;position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 8px 25px #193d3310}
+.directory{display:block;background:none;margin:0;padding:17px 12px;width:100%}
+.directory div+div{margin-top:14px;border-top:1px solid #ffffff20;padding-top:12px}
+.directory small,.picks small{display:block;text-transform:uppercase;font:600 11px Arial;letter-spacing:1.6px;color:#a0c8bd;margin:2px 12px 6px}
+.directory button{display:flex;align-items:center;gap:12px;width:100%;font:500 14px Arial;padding:9px 12px;text-align:left;border-radius:8px}
+.directory button svg{color:#a3c6bb;flex-shrink:0}
+.directory button:hover{background:#23484a;color:white}
+.directory button[aria-current]{background:#f9d095;color:#102f30;font-weight:bold}
+.directory [aria-current] svg{color:inherit}
+.directory i{border-radius:50%;width:6px;height:6px;background:#ae4228;margin-left:auto}
+.playerRail{grid-area:2/3;display:grid;gap:18px;min-width:0}
+.playerRail .railpanel{grid-area:auto;background:#fffef9;border-radius:16px;border-color:#dedfd4}
+.playerRail summary{cursor:pointer;font-weight:600;font-size:13px}
+.playerRail .tabs{background:#eeefe8;border-radius:8px;padding:3px}
+.tabs button{flex:auto}
+.playerRail .dashstats span{flex:1}
+.desk .intro{box-shadow:0 10px 28px #263e3510;border:1px solid #dedfd4;background:#fffef9}
+.desk .intro .panelbody{padding:clamp(19px,2.1vw,34px)}
+.desk .intro h1{letter-spacing:-.04em;margin:9px 0 6px;font-size:clamp(38px,4.3vw,64px)}
+.intro .panelbody>small{font-weight:bold;letter-spacing:1.85px}
+.desk .intro p{margin:0 0 15px;line-height:1.55}
+.intro .panelbody>button{background:#be4224;font-size:17px;padding:16px}
+.intro aside{padding:13px 0;margin:14px 0 18px}
+.chooser nav{border-radius:10px;background:#e5e6dc}
+.chooser nav button{border-radius:7px;padding:10px}
+.pickTitle{font:26px Georgia;letter-spacing:-.5px;margin:26px 0 13px}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.picks button{display:flex;gap:13px;align-items:center;background:#dde8df;padding:18px;text-align:left;border-radius:14px}
+.picks button:nth-child(2){background:#f1e1cc}
+.picks button:nth-child(3){background:#e5e2ee}
+.picks button:nth-child(4){background:#dce7ed}
+.picks button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.picks span{flex:1;font:21px Georgia}
+.picks small{color:#475c56;margin:0 0 6px;letter-spacing:1px;font-size:10px}
+.picks svg{width:27px;height:27px}
+.menukey{display:none}
+.gameDrawer{position:fixed;inset:0 auto 0 0;padding:0;margin:0;border:0;max-height:100dvh;height:100dvh;width:min(325px,88vw);border-radius:0 18px 18px 0}
+.gameDrawer::backdrop{background:#0a2226a6;backdrop-filter:blur(3px)}
+body:has(.gameDrawer[open]){overflow:hidden}
+.dismiss{display:block;margin-left:auto;padding:18px 24px 0;color:#ffd08e}
+@media(min-width:1101px){[data-page=studio] .playerRail{display:none}}
+@media(max-width:1100px){
+ main.desk{grid-template-columns:217px minmax(0,1fr)}
+ .middle{grid-area:2/2}
+ .playerRail{grid-area:3/2;grid-template-columns:1fr 1fr}
+ .desk .middle{width:100%}
+}
+@media(max-width:790px){
+ .sidegames{display:none}
+ main.desk{position:relative;gap:14px}
+ .desk>header{padding:13px 0;gap:8px}
+ .menukey{display:flex;align-items:center;gap:7px;position:absolute;top:13px;left:14px;border-radius:9px;background:#143632;color:white;font-size:14px;padding:10px}
+ .menukey:hover{color:#ffdb9a}
+ .desk .brand{margin-left:82px}
+ .desk .brand strong{font:800 16px Arial;letter-spacing:2px;gap:5px}
+ .brand svg{width:25px}
+ .desk .user,.desk .adminlink{font-size:13px;padding:10px;margin-right:0}
+ .playerRail{order:2}
+ .directory button{min-height:44px}
+ .chooser{display:grid;grid-template-columns:1fr 1fr}
+ .chooser nav button{font-size:13px;padding:10px 5px}
+ .desk .intro p{font-size:15px}
+}
+@media(max-width:530px){
+ .chooser{display:flex}
+ .playerRail{grid-template-columns:1fr}
+ .picks button{padding:14px;align-items:start;flex-direction:column;gap:10px;font-size:0}
+ .picks span{font-size:19px}
+ .desk>header{gap:4px}
+ .desk .adminlink+.user{margin-left:0}
+ .desk>header>button:last-child{font-size:12px}
+}
+@media(max-width:410px){
+ header:has(.adminlink) .brand strong{font-size:0;gap:0}
+ .desk .brand strong{letter-spacing:1px}
+}
+@media(max-width:355px){.desk .brand strong{font-size:0;gap:0}.desk .user,.desk .adminlink{padding:10px 6px}}
+@media(prefers-reduced-motion:no-preference){
+ .gameDrawer[open]{animation:slideIn .18s ease-out}
+ @keyframes slideIn{from{transform:translateX(-100%)}}
+}
+.picks .outArrow{width:15px;height:15px}
+@media(max-width:530px){.picks .outArrow{display:none}}
+@media(min-width:791px) and (max-height:820px){
+ .directory{padding:12px}
+ .directory div+div{margin-top:7px;padding-top:8px}
+ .directory button{padding:7px 11px}
+}
+@media(max-height:795px){.gameDrawer .directory div+div{margin-top:6px;padding-top:7px}.gameDrawer .directory button{min-height:40px}}

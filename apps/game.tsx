@@ -12,6 +12,8 @@ import {Night} from './night.tsx'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
+import './shell.css'
+import {Directory,Picks} from './directory'
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Bilješke'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Bilješke'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
 }
@@ -67,8 +69,8 @@ function App(){
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr';localStorage.mode=level?'expert':'classic';localStorage.lang=en?'en':'sr'},[practice,en,hard])
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished||now)-s.started)/1000)):0
- return <main className="desk" data-page={page}><header><button className="brand" onClick={()=>go('train')}><strong><b>✳</b> ENIGMA</strong></button><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
- <Hub en={en} refresh={page+String(s?.finished)} go={go}/>
+ return <main className="desk" data-page={page}><Directory en={en} page={page} go={go}/><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#d64f29" d="M18 0L36 18L18 36L0 18Z"/><path fill="#fff3d9" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
+ <Hub en={en} refresh={page+String(s?.finished)}/>
  <div className="middle" key={page}>{!en&&!['news','admin'].includes(page)&&<Bonus mode={page}/>}{page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={()=>go('train')}/>:page==='duel'?<Duel en={en} hard={hard} back={()=>go('train')}/>:page==='lab'?<Lab en={en} back={()=>go('train')}/>:page==='relay'?<Relay en={en} back={()=>go('train')}/>:page==='party'?<Party en={en} back={()=>go('train')}/>:page==='escape'?<Escape en={en} back={()=>go('train')}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={()=>go('train')}/>:<>
  {cup?<><small>ENIGMA CUP　/　{ranking?.game.slice(4)}</small><h2>{t('Sedmični turnir','Weekly cup')}</h2>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vrijeme od starta, uključujući pauze. Novi turnir ponedjeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
@@ -85,8 +87,6 @@ function App(){
  <button disabled={busy||(cup&&!ranking?.signed)} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} →</button>
  <footer>{mode==='done'?t('Misija završena','Mission complete'):mode==='resume'?t('Vrijeme teče od prvog pokretanja.','Time runs from your first start.'):t('Vrijeme počinje tek kad pokreneš igru.','The timer starts when you press play.')}</footer>
  </div></article>}
- {!s&&!cup&&<div className="pair"><button onClick={()=>go('cup')}>♜ {t('Sedmični turnir','Weekly cup')} →</button><button onClick={()=>go('news')}>▤ {t('Kratke istrage','Short cases')} →</button></div>}
- {!s&&<button className="duellink"  onClick={()=>go('duel')}>1 × 1　{t('Izazovi prijatelja','Challenge a friend')} →</button>}
  {s&&<><aside>{cup?s.game:s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1000</span></aside>
  <article><small>{practice?t('VJEŽBA','TRAINING'):t('DOSIJE • POSLJEDNJI VOZ','CASE • THE LAST TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
@@ -100,8 +100,6 @@ function App(){
  </article>
  {practice&&<button disabled={busy} onClick={()=>play('reset')}>↻ {t('Nova vježba','New practice')}</button>}
  {!practice&&!cup&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&<div className="pair"><button onClick={()=>go('studio')}><small>▤　ENIGMA OS</small>{t('Istražni sto','Case desk')} ↗</button><button onClick={()=>go('duo')}><small>◷　ENIGMA DUO</small>{t('Misija za dvoje','Duo mission')} ↗</button></div>}
- {(!s||s.finished)&&<button className="caseLink" disabled={busy} onClick={()=>{go('month')}}><small>{t('MJESEČNA MISTERIJA','MONTHLY MYSTERY')}</small><em>{t('Šesti vagon','The sixth car')} ↗</em>{t('Otvori dosije','Open file')} →</button>}
- {(!s||s.finished)&&<><div className="pair extra"><button onClick={()=>go('escape')}><small>ESCAPE　/　24 H</small>{t('Čekaonica','Waiting room')} ↗</button><button onClick={()=>go('party')}><small>PARTY　/　4 – 8</small>{t('Saboter','Saboteur')} ↗</button></div><button className="relaylink" onClick={()=>go('relay')}>◎　{t('Protokol 17 · Zajednička misija','Protocol 17 · Community mission')} ↗</button><button className="relaylink" onClick={()=>go('lab')}>✳　{t('Poligon · 6 mini-igara','Lab · 6 mini games')} ↗</button><div className="pair"><button onClick={()=>go('night')}>☾ {t('Noćna linija','Night line')} →</button><button onClick={()=>go('sprint')}>◷ {t('Lažna karta','Fake ticket')} →</button></div></>}<p role="status">{error}</p></>}</div></main>
+ {(!s||s.finished)&&!cup&&<Picks en={en} go={go}/>}<p role="status">{error}</p></>}</div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

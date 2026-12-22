@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react'
 import './hub.css'
 const icons=['◈','♞','✦','◉','♜','✳']
-export function Hub({en,refresh,go}:{en:boolean,refresh:string,go:(id:string)=>void}){
+export function Hub({en,refresh}:{en:boolean,refresh:string}){
  const t=(a:string,b:string)=>en?b:a
  const [me,M]=useState<any>(),[scope,S]=useState('week'),[rank,R]=useState<any[]>([]),[version,U]=useState(0),[error,F]=useState('')
  useEffect(()=>{
@@ -23,7 +23,7 @@ export function Hub({en,refresh,go}:{en:boolean,refresh:string,go:(id:string)=>v
  const a=me?.agent
  const badges=t('Prvi trag|Savršena misija|Tri dana|7 dokaza|10 bez pomoći|Cijeli mjesec|Detektiv|U paru','First clue|Perfect run|Three days|7 clues|10 unaided|Full month|Detective|Partner').split('|')
  return <>
- <div className="railpanel leftpane">
+ <div className="playerRail"><div className="railpanel leftpane">
  <div className="identity"><span>{icons[a?.avatar||0]}</span><div><small>{t('NIVO','LEVEL')} {me?.level||1}</small><h3>{a?.nickname||t('Gost','Guest')}</h3></div></div>
  <progress max={1000} value={(me?.xp||0)%1000}/><aside>{me?.xp||0} XP<span>+{1000-(me?.xp||0)%1000} XP ↗</span></aside>
  <div className="dashstats"><span>{me?.streak||0}<small>{t('DANA U NIZU','DAY STREAK')}</small></span><span>{me?.completed||0}<small>{t('MISIJA','MISSIONS')}</small></span></div>
@@ -35,8 +35,6 @@ export function Hub({en,refresh,go}:{en:boolean,refresh:string,go:(id:string)=>v
  </details>
  {a&&<details><summary>{t('Avatar i vidljivost','Avatar & visibility')}</summary><div className="avatars">{icons.map((x,i)=><button key={x} aria-pressed={i===a.avatar} onClick={()=>save({avatar:i,listed:!!a.listed})}>{x}</button>)}</div>
  <label><input type="checkbox" checked={!!a.listed} onChange={e=>save({avatar:a.avatar,listed:e.target.checked})}/>{t('Prikaži nadimak i XP na javnoj listi','List nickname and XP publicly')}</label></details>}
- <div className="shortcuts"><small>{t('ISTRAŽI','EXPLORE')}</small>
- {['train','studio','duo','month','night','sprint','escape','party','relay','lab','cup','news','duel'].map((v,i)=><button key={v} aria-current={refresh.startsWith(v)?"page":undefined} onClick={()=>go(v)}><span>{String(i+1).padStart(2,'0')}</span>{t('Posljednji voz|Istražni sto|Misija za dvoje|Šesti vagon|Noćna linija|Lažna karta|Čekaonica|Saboter|Protokol 17|Poligon|Sedmični turnir|Kratke istrage|Dvoboj','The last train|Case desk|Duo mission|The sixth car|Night line|Fake ticket|Waiting room|Saboteur|Protocol 17|Lab|Weekly cup|Short cases|Duel').split('|')[i]}</button>)}</div>
  <output>{error}</output></div>
  <div className="railpanel rightpane">
  <small>✦　{t('RANG-LISTA','LEADERBOARD')}</small>
@@ -47,20 +45,36 @@ export function Hub({en,refresh,go}:{en:boolean,refresh:string,go:(id:string)=>v
  <form onSubmit={e=>{e.preventDefault();save({tag:new FormData(e.currentTarget).get('tag')})}}><input name="tag" required maxLength={8} placeholder={t('Oznaka','Tag')}/><button>+</button></form>
  {me.friends.map((f:any)=><aside key={f.tag}>{f.nickname}<button onClick={()=>save({tag:f.tag,remove:true})}>×</button></aside>)}<p>{t('Pratiš javne rezultate. Lista prijatelja pokriva 7 dana.','You follow public scores. Friends shows 7 days.')}</p></>:<p>{t('Prijavi se za praćenje prijatelja.','Sign in to follow friends.')}</p>}</details>
  <details><summary>{t('Kako do XP-a?','How to earn XP')}</summary><p>{t('Dnevne misije donose osvojene bodove. Svaki mjesečni trag, rasplet i završeni dosije donose po 100 XP. Trening je van konkurencije.','Daily runs earn their score. Monthly clues, finales and solved files earn 100 XP each. Practice is unranked.')}</p></details>
- </div></>
+ </div></div></>
 }
 export function Express(){
- return <svg className="express" viewBox="0 0 680 172" aria-hidden="true">
- <rect width="680" height="172" fill="#efb884"/><circle cx="492" cy="70" r="58" fill="#fff3cf"/>
- <path fill="#cc7957" d="M0 40L76 70L152 38L213 81L327 12L470 98L612 51L680 68V172H0"/>
- <path fill="#3d6461" d="M0 44L148 98L299 64L380 107L513 84L680 30V172H0"/>
- <path fill="#183f40" d="M0 68L92 74L205 123L369 143L680 72V172H0"/>
- <path d="M0 142H680M0 152H680" stroke="#ebbb85" strokeWidth="2"/>
- {Array.from({length:13},(_,i)=><path key={i} d={'M'+i*58+' 172v-21h9v21'} fill="#0b2529"/>)}
- <g fill="#f7e4bd"><path d="M-5 90H392Q429 90 485 131L475 136H-5Z"/><path fill="#bb462d" d="M0 122H470L485 131H0Z"/>
- <path fill="#173b40" d="M398 95Q425 97 450 116H405Z"/>
- {Array.from({length:18},(_,i)=><rect key={i} x={i*22-3} y="99" rx="3" width="15" height="17" fill="#173b40"/>)}</g>
- <path d="M570 140V64M551 69H588M535 141V90M522 94H550" stroke="#102f30" strokeWidth="4"/>
- <path d="M397 35l7 4 6-6M420 24l7 3 6-6" fill="none" stroke="#163f40" strokeWidth="2"/>
+ return <svg className="express" viewBox="0 0 720 235" aria-hidden="true">
+ <defs>
+ <linearGradient id="dusk" x2="0" y2="1"><stop stopColor="#112f40"/><stop offset=".44" stopColor="#537780"/><stop offset=".78" stopColor="#efa46c"/></linearGradient>
+ <linearGradient id="beam"><stop stopColor="#fff3ba" stopOpacity=".9"/><stop offset="1" stopColor="#ffec9f" stopOpacity="0"/></linearGradient>
+ <path id="pine" d="M0 0L-7 21L-3 20L-12 36L-6 34L-16 53L-8 50L-20 70H20L8 50L16 53L6 34L12 36L3 20L7 21Z"/>
+ </defs>
+ <rect width="720" height="235" fill="url(#dusk)"/>
+ {Array.from({length:65},(_,i)=><circle key={i} cx={(i*131)%720} cy={(i*i*13)%82} r={i%7===0?1.35:.65} fill="#ffedc7"/>)}
+ <circle cx="532" cy="94" r="83" fill="#fff3c4" opacity=".08"/><circle cx="532" cy="94" r="66" fill="#fff1ba"/>
+ <path fill="#efc89e" opacity=".65" d="M350 89L446 85L492 89ZM504 66L608 62L672 66ZM84 51L151 47L264 51Z"/>
+ <path fill="#526775" d="M0 151L122 67L175 90L229 46L273 72L288 69L384 142L457 85L485 98L567 52L668 121L720 68V210H0Z"/>
+ <path fill="#e5c2a2" d="M178 88L229 46L273 72L247 65L254 80L226 58L212 76L215 65ZM501 89L567 52L624 91L580 72L587 83L565 63L548 81L550 71Z"/>
+ <path fill="#294e59" d="M0 66L94 108L138 96L196 123L284 90L390 155L491 116L563 127L720 57V235H0Z"/>
+ <g fill="#173c43">{Array.from({length:98},(_,i)=><use href="#pine" key={i} transform={'translate('+i*7.5+' '+(147-52*Math.cos(i/15)**2+i*19%22)+') scale('+(.28+i%6*.08)+')'}/>)}</g>
+ <path fill="#13383d" d="M0 122Q250 172 399 158T720 107V235H0Z"/>
+ <path fill="#0b252d" d="M0 177H720V235H0Z"/>
+ {Array.from({length:9},(_,i)=><path key={i} transform={'translate('+i*85+' 0)'} fill="#365961" d="M0 235V224A34 34 0 0 1 68 224V235Z"/>)}
+ <path stroke="#b27a5e" strokeWidth="2" d="M0 178H720M0 184H720"/>
+ <path fill="url(#beam)" d="M474 165L647 133V185H474Z"/>
+ <g fill="#f7e0ae" stroke="#102c34" strokeWidth="2">
+ {[0,1,2].map(i=><g key={i} transform={'translate('+(-20+132*i)+' 0)'}><rect y="134" width="131" height="40" rx="6"/><path fill="#cd532f" stroke="none" d="M1 157H130V170H1Z"/><rect y="139" width="130" height="16" fill="#16313b"/>
+ {Array.from({length:8},(_,j)=><rect key={j} x={6+j*15} y="141" width="11" height="12" rx="2" fill={j%4===i?'#41616a':'#ffc86c'} stroke="none"/>)}</g>)}
+ <path d="M376 173V134H418Q439 134 476 162L481 172Z"/>
+ <path fill="#122e37" d="M414 139H432L452 153H414ZM383 139H405V153H383Z"/>
+ <path fill="#cd532f" stroke="none" d="M377 157H458L477 168H377Z"/>
+ <circle cx="473" cy="165" r="4" fill="#fffac9"/>
+ </g>
+ <g fill="#081f26">{[[-3,16,3.4],[50,59,2.7],[90,121,1.8],[605,151,1.25],[650,83,2.5],[693,41,3],[718,3,4]].map(([x,y,k])=><use key={x} href="#pine" transform={'translate('+x+' '+y+') scale('+k+')'}/>)}</g>
  </svg>
 }
