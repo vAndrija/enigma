@@ -7,10 +7,6 @@
 .demo>div{display:flex;gap:6px}.demo button{background:#333856;border-radius:9px;flex:1;color:white;font:16px monospace}
 .demo output{display:block;color:#ffda94;font-size:14px;line-height:1.45;margin-top:10px}
 .guideSheet .demo+footer{margin-top:14px}
-.burst{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
-.burst i{position:absolute;top:-14px;height:13px;width:6px;border-radius:2px;animation:fall 1.4s ease-in forwards}
-@keyframes fall{to{transform:translate(35px,110vh) rotate(670deg)}}
-@media(prefers-reduced-motion:reduce){.burst{display:none}}
 .desk .middle .intro .chooser,.desk .middle>.chooser{display:flex;gap:9px;flex-direction:column;align-items:start}
 .desk .middle .chooser .mode{display:grid;grid-template-columns:repeat(4,auto);width:fit-content}
 .desk .chooser .mode button:last-child[aria-pressed=true]:not(.rail button):not(fieldset button){background:#80344d}

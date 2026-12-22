@@ -1,9 +1,11 @@
+import {createPortal} from 'react-dom'
+import './motion.css'
 import React,{useEffect,useState} from 'react'
 let context:AudioContext|undefined
 let enabled=localStorage.enigmaAudio==='on'
 const patterns={tap:[530],good:[520,784],bad:[220,165],win:[392,494,587,784,988]}
 export function feedback(kind:keyof typeof patterns){
- if(kind==='win')window.dispatchEvent(new Event('enigma-win'))
+ if(kind!=='tap')window.dispatchEvent(new CustomEvent('enigma-feedback',{detail:kind}))
  if(!enabled||!window.AudioContext)return
  try{
  const c=context??=new AudioContext()
@@ -20,19 +22,38 @@ export function feedback(kind:keyof typeof patterns){
  }catch{}
 }
 export function Effects({en}:{en:boolean}){
- const [audible,A]=useState(enabled),[burst,B]=useState(0)
+ const [audible,A]=useState(enabled),[effect,B]=useState<{kind:string,id:number}|null>(null)
  useEffect(()=>{
  let timeout=0
- function win(){B(Date.now());clearTimeout(timeout);timeout=window.setTimeout(()=>B(0),1800)}
+ function respond(event:Event){
+ const kind=(event as CustomEvent).detail
+ clearTimeout(timeout)
+ B({kind,id:performance.now()})
+ timeout=window.setTimeout(()=>B(null),kind==='win'?1800:480)
+ }
  function tap(e:MouseEvent){
  if((e.target as Element)?.closest('button:not(.audioKey):not([disabled])'))feedback('tap')
  }
- window.addEventListener('enigma-win',win)
+ window.addEventListener('enigma-feedback',respond)
  document.addEventListener('click',tap,true)
- return ()=>{clearTimeout(timeout);window.removeEventListener('enigma-win',win);document.removeEventListener('click',tap,true)}
+ return ()=>{clearTimeout(timeout);window.removeEventListener('enigma-feedback',respond);document.removeEventListener('click',tap,true)}
  },[])
  return <><button type="button" className="audioKey" aria-pressed={audible} onClick={()=>{
  enabled=!audible;A(enabled);localStorage.enigmaAudio=enabled?'on':'off';feedback('good')
  }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d={audible?'M15 8Q19 12 15 16M18 5Q25 12 18 19':'M16 9L22 15M16 15L22 9'}/></svg>{en?'Sound':'Zvuk'} · {audible?'ON':'OFF'}</button>
- {burst>0&&<div className="burst" key={burst} aria-hidden="true">{Array.from({length:32},(_,i)=><i key={i} style={{left:(i*37%100)+'%',animationDelay:i%6*.05+'s',background:['#ffd683','#88e5cc','#cdb6ff','#ff906c'][i%4]}}/>)}</div>}</>
+ {effect&&createPortal(<div aria-hidden="true" className={'resultFX '+effect.kind} key={effect.id}>
+ {effect.kind==='win'?<>
+ <div className="victorySeal">
+ <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+ <circle cx="50" cy="50" r="45" strokeDasharray="1 6.07" strokeWidth="5"/>
+ <path d="M50 9 91 50 50 91 9 50Z" fill="#22213f" strokeWidth="2"/>
+ <path className="sealTick" pathLength="1" d="M33 50 45 62 68 38" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
+ </svg></div>
+ {Array.from({length:36},(_,i)=>{
+ const a=(i*137.51)*Math.PI/180,r=18+(i*7%24)
+ return <i key={i} style={{'--dx':Math.cos(a)*r+'vmin','--dy':Math.sin(a)*r+'vmin','--spin':(i%2?-1:1)*(100+i*11)+'deg',animationDelay:80+i%5*28+'ms',background:['#ffe099','#84f2d3','#cbb4ff','#ff907f'][i%4]} as React.CSSProperties}/>
+ })}
+ </>:<div className="answerMark">{effect.kind==='good'?'✓':'×'}</div>}
+ </div>,document.body)}
+ </>
 }

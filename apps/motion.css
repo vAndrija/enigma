@@ -1,0 +1,62 @@
+/* Result graphics sit outside transformed game panels and never intercept a move. */
+.resultFX{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden;--accent:#99f3cf}
+.resultFX.bad{--accent:#ff9c8a}
+.answerMark{position:absolute;right:max(16px,calc(50% - 345px));top:24%;background:#181c33;color:var(--accent);border:2px solid;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font:700 26px system-ui;box-shadow:0 4px 22px #13142d40}
+.victorySeal{position:absolute;top:26%;left:50%;width:clamp(74px,15vmin,120px);aspect-ratio:1;translate:-50% -50%;color:#ffe2a1;background:#191831ed;border-radius:50%;box-shadow:0 10px 42px #11132966,0 0 24px #ffcb6c55}
+.victorySeal svg{width:100%}
+.resultFX i,.meteor{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .express .locomotive{animation:arrive 2.25s cubic-bezier(.22,.65,.23,1) both}
+ .express .trainBeam{animation:beamUp 1.8s ease-out both}
+ .express .headlight{animation:beamUp 1.2s ease-in-out 2 alternate}
+ .express .meteor{animation:meteorPass 1s .4s both}
+ .express .mist{animation:cloudShift 4.8s ease-out both}
+ .desk .middle{animation:panelEnter .32s cubic-bezier(.2,.8,.28,1)}
+ .desk .middle .activeRun,.desk .middle .gameTitle .gameArt{animation:caseOpen .38s cubic-bezier(.2,.78,.25,1)}
+ .desk .middle .tile{animation:deal .34s ease-out backwards}
+ .desk .middle .tile:nth-child(3n+2){animation-delay:45ms}
+ .desk .middle .tile:nth-child(3n){animation-delay:90ms}
+ .desk .middle .workspace .paper,.desk .middle .demo,.desk .guideSheet[open],.desk .middle .archive article{animation:paperIn .28s ease-out}
+ .desk .middle details[open]>:not(summary){animation:panelEnter .2s ease-out}
+ .desk .middle .ticket,.desk .middle .solved,.desk .middle .speedResult,.desk .middle .celebrate{animation:stamp .42s ease-out}
+ .desk .middle button:not(.rail button,.matrix button,.tiles button){transition:scale .13s ease-out,background-color .18s,color .18s,border-color .18s,box-shadow .18s}
+ .desk :is(.toplinks,.middle) button:active:not(:disabled,.rail button,.tiles button){scale:.966}
+ .desk .middle .evidenceCards button[aria-pressed=true] strong,.desk .middle .star[aria-pressed=true] svg,.desk .middle .calendar button[aria-pressed=true]{animation:pin .32s ease-out}
+ .desk .middle .switchPanel button.lit{animation:ignite .36s ease-out}
+ .desk .middle .rail .freshTrack{stroke-dasharray:1;animation:trace .105s linear}
+ .desk .middle .rail .head span{animation:pin .24s ease-out}
+ .desk .middle .missionMeter::-webkit-progress-value{transition:width .38s ease-out}
+ .desk .middle .activeRun mark.current{animation:pin .3s ease-out}
+ .resultFX.good .answerMark{animation:confirmMove .45s ease-out both}
+ .resultFX.bad .answerMark{animation:rejectMove .45s ease-out both}
+ .victorySeal{animation:sealIn 1.45s ease-out both}
+ .sealTick{stroke-dasharray:1;animation:trace .35s .19s ease-out backwards}
+ .resultFX i{position:absolute;top:26%;left:50%;height:12px;width:6px;border-radius:2px;animation:scatter 1.38s ease-out both}
+ .resultFX i:nth-child(3n){height:9px;width:9px;border-radius:50%}
+ .resultFX i:nth-child(4n){width:14px;height:14px;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .desk .gameOpen .gameArt{transition:transform .45s ease}
+ .desk .gameOpen:hover .gameArt{transform:scale(1.045)}
+ .desk .middle .evidenceCards button:hover{border-color:#cabfff;box-shadow:0 3px 12px #10112e55}
+}
+@media(prefers-reduced-motion:reduce){
+ .desk *,.resultFX *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .victorySeal{width:46px;left:auto;right:12px;translate:0 0}
+}
+@keyframes arrive{from{transform:translateX(-420px)}to{transform:translateX(0)}}
+@keyframes cloudShift{from{transform:translateX(48px)}}
+@keyframes meteorPass{0%{transform:translate(85px,-26px);opacity:0}32%{opacity:.9}100%{transform:translate(-95px,30px);opacity:0}}
+@keyframes beamUp{from{opacity:.08}to{opacity:.86}}
+@keyframes panelEnter{from{opacity:.35;translate:0 8px}}
+@keyframes caseOpen{from{opacity:.4;translate:12px 0}}
+@keyframes paperIn{from{opacity:.3;translate:0 9px;rotate:-1deg}}
+@keyframes deal{from{opacity:.25;translate:0 13px;scale:.985}}
+@keyframes stamp{0%{opacity:.2;scale:1.048}55%{scale:.986}100%{scale:1}}
+@keyframes pin{0%{scale:.72}55%{scale:1.14}100%{scale:1}}
+@keyframes ignite{from{box-shadow:0 0 0 0 #ffce79aa}to{box-shadow:0 0 0 9px #ffce7900}}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes confirmMove{0%{opacity:0;translate:0 10px}25%,65%{opacity:1}100%{opacity:0;translate:0 -12px}}
+@keyframes rejectMove{0%,100%{opacity:0}15%,55%{translate:-4px;opacity:1}35%,75%{translate:4px;opacity:1}}
+@keyframes sealIn{0%{opacity:0;scale:.4;rotate:-26deg}22%{opacity:1;scale:1.09;rotate:3deg}34%,70%{scale:1;rotate:0deg;opacity:1}100%{opacity:0;scale:.88}}
+@keyframes scatter{0%{opacity:0;transform:translate(0,0) scale(.4)}10%{opacity:1}48%{transform:translate(calc(var(--dx)*.87),calc(var(--dy)*.87)) rotate(var(--spin));opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 19vmin)) rotate(calc(var(--spin)*1.8));opacity:0}}

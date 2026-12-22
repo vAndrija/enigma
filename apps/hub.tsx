@@ -59,7 +59,8 @@ export function Express(){
  <rect width="720" height="235" fill="url(#dusk)"/>
  {Array.from({length:65},(_,i)=><circle key={i} cx={(i*139)%720} cy={(i*37+i*i*5)%82} r={i%7===0?1.35:.65} fill="#ffedc7"/>)}
  <circle cx="532" cy="94" r="83" fill="#fff3c4" opacity=".08"/><circle cx="532" cy="94" r="66" fill="#fff1ba"/>
- <path fill="#efc89e" opacity=".65" d="M350 89L446 85L492 89ZM504 66L608 62L672 66ZM84 51L151 47L264 51Z"/>
+ <path className="meteor" stroke="url(#beam)" strokeWidth="2" strokeLinecap="round" d="M268 58l82-34"/>
+ <path className="mist" fill="#efc89e" opacity=".65" d="M350 89L446 85L492 89ZM504 66L608 62L672 66ZM84 51L151 47L264 51Z"/>
  <path fill="#59527e" d="M0 151L122 67L175 90L229 46L273 72L288 69L384 142L457 85L485 98L567 52L668 121L720 68V210H0Z"/>
  <path fill="#e5c2a2" d="M178 88L229 46L273 72L247 65L254 80L226 58L212 76L215 65ZM501 89L567 52L624 91L580 72L587 83L565 63L548 81L550 71Z"/>
  <path fill="#303963" d="M0 66L94 108L138 96L196 123L284 90L390 155L491 116L563 127L720 57V235H0Z"/>
@@ -71,15 +72,15 @@ export function Express(){
  <path stroke="#12172b" strokeWidth="3" d="M559 177V101M550 106H568M601 177V84M592 89H610"/>
  <path fill="none" stroke="#12172b" d="M359 88Q458 126 559 106Q580 104 601 89Q691 82 740 34"/>
  <rect x="550" y="103" width="17" height="32" rx="8" fill="#0b1629"/><circle cx="558.5" cy="112" r="5" fill="#ff7251"/><circle cx="558.5" cy="126" r="4" fill="#354060"/>
- <path fill="url(#beam)" d="M474 165L647 133V185H474Z"/>
+ <g className="locomotive"><path className="trainBeam" fill="url(#beam)" d="M474 165L647 133V185H474Z"/>
  <g fill="#f7e0ae" stroke="#102c34" strokeWidth="2">
  {[0,1,2].map(i=><g key={i} transform={'translate('+(-20+132*i)+' 0)'}><rect y="134" width="131" height="40" rx="6"/><path fill="#cd532f" stroke="none" d="M1 157H130V170H1Z"/><rect y="139" width="130" height="16" fill="#16313b"/>
  {Array.from({length:8},(_,j)=><rect key={j} x={6+j*15} y="141" width="11" height="12" rx="2" fill={j%4===i?'#41616a':'#ffc86c'} stroke="none"/>)}</g>)}
  <path d="M376 173V134H418Q439 134 476 162L481 172Z"/>
  <path fill="#122e37" d="M414 139H432L452 153H414ZM383 139H405V153H383Z"/>
  <path fill="#cd532f" stroke="none" d="M377 157H458L477 168H377Z"/>
- <circle cx="473" cy="165" r="4" fill="#fffac9"/>
+ <circle className="headlight" cx="473" cy="165" r="11" fill="#fff19d" opacity=".22" stroke="none"/><circle cx="473" cy="165" r="4" fill="#fffac9"/>
  </g>
- <g fill="#080f21">{[[-3,16,3.4],[50,59,2.7],[90,121,1.8],[605,151,1.25],[650,83,2.5],[693,41,3],[718,3,4]].map(([x,y,k])=><use key={x} href="#pine" transform={'translate('+x+' '+y+') scale('+k+')'}/>)}</g>
+ </g><g fill="#080f21">{[[-3,16,3.4],[50,59,2.7],[90,121,1.8],[605,151,1.25],[650,83,2.5],[693,41,3],[718,3,4]].map(([x,y,k])=><use key={x} href="#pine" transform={'translate('+x+' '+y+') scale('+k+')'}/>)}</g>
  </svg>
 }
