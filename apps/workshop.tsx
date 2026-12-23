@@ -29,7 +29,7 @@ export function Workshop({kind,level,en,finish,next,back}:{kind:number,level:num
  const at=route.findIndex(b=>b.every((v,i)=>v===board[i]))
  if(at<0){
  const steps=[...past.map(p=>p.board).reverse(),initial].findIndex(b=>route.some(r=>r.every((v,i)=>v===b[i])))
- M(t('Za povratak na poznato rješenje poništi poteza: ','To return to the suggested route, undo this many moves: ')+steps);return
+ M(t('Za povratak na poznato rešenje poništi poteza: ','To return to the suggested route, undo this many moves: ')+steps);return
  }
  H(solution[at]);M(t('Prati zlatnu oznaku.','Follow the gold marker.'))
  }
@@ -39,7 +39,7 @@ export function Workshop({kind,level,en,finish,next,back}:{kind:number,level:num
  const tip=kind===5?hint>=0&&(from<0?Math.floor(hint/board.length)===i:hint%board.length===i):kind!==3&&hint===i
  const fixed=kind===3||kind===2&&(i%n===n-1||i>=board.length-n)||kind===1&&gap===i
  const pos='ABCDEF'[i%n]+(1+Math.floor(i/n))
- const label=kind===0?[1,2,4,8].map((bit,j)=>bit&v?t(['gore','desno','dolje','lijevo'][j],['up','right','down','left'][j]):'').join(' '):kind===4?v?t('sunce','sun'):t('mjesec','moon'):kind===5?v?t('kuglica','marble'):t('prazno','empty'):String(v+1)
+ const label=kind===0?[1,2,4,8].map((bit,j)=>bit&v?t(['gore','desno','dole','levo'][j],['up','right','down','left'][j]):'').join(' '):kind===4?v?t('sunce','sun'):t('mesec','moon'):kind===5?v?t('kuglica','marble'):t('prazno','empty'):String(v+1)
  return <button key={'cell'+i} className={[water.has(i)?'flow':'',selected?'selected':'',tip?'tip':'',kind===1&&gap===i?'gap':'',kind===4&&v?'sun':''].join(' ')} disabled={fixed||won} aria-label={pos+' '+label} onClick={()=>act(i)}>
  {kind===0?<svg viewBox="0 0 60 60" aria-hidden="true">
  {[1,2,4,8].map((bit,d)=>v&bit?<path key={bit} d="M30 30V0" stroke="currentColor" strokeWidth="9" transform={'rotate('+d*90+' 30 30)'}/>:null)}
@@ -53,8 +53,8 @@ export function Workshop({kind,level,en,finish,next,back}:{kind:number,level:num
  <div className={'mechanism kind'+kind} style={{gridTemplateColumns:'repeat('+(n+Number(kind===3))+',minmax(0,1fr))'}}>
  {kind===3?<><span/>{Array.from({length:n},(_,i)=>arrow(i))}{Array.from({length:n},(_,i)=><React.Fragment key={'row'+i}>{arrow(n+i)}{cells.slice(i*n,(i+1)*n)}</React.Fragment>)}</>:cells}
  </div>
- <output role="status">{won?t('✓ Riješeno!','✓ Solved!'):notice}</output>
- {won?<>{level===10&&<p>🔒 {t('Nivo 11','Level 11')} · ENIGMA+</p>}<button className="verifySignal" onClick={level===10?back:next}>{level===10?t('Izaberi igru','Choose game'):t('Sljedeći nivo','Next level')} →</button></>:
+ <output role="status">{won?t('✓ Rešeno!','✓ Solved!'):notice}</output>
+ {won?<>{level===10&&<p>🔒 {t('Nivo 11','Level 11')} · ENIGMA+</p>}<button className="verifySignal" onClick={level===10?back:next}>{level===10?t('Izaberi igru','Choose game'):t('Sledeći nivo','Next level')} →</button></>:
  <div className="helpers"><button disabled={!past.length} onClick={()=>{clear();P(past.slice(0,-1))}}>↶ {t('Nazad','Undo')}</button><button onClick={()=>{clear();P([])}}>{t('Ispočetka','Reset')}</button><button onClick={advice}>{t('Trag','Hint')}</button></div>}
  </div>
 }

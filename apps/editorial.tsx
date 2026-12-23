@@ -8,18 +8,18 @@ export function Overview({items:it,open}:{items:any,open:(id:string)=>void}){
  const scheduled=plan.filter((p:any)=>rows.some((r:any)=>r.release===p.date))
  return <>
  <div className="metrics">{[['Profili',stats.players],['Igrači · 24 h',activity.recent],['Igrači · 7 dana',activity.active],['Završeci · 7 dana',activity.finishes],['Važeće sobe',stats.rooms],['AI pozivi · UTC',it.calls+' / 60']].map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
- <p>Broje se različiti profili i gosti sa završenim zadatkom u posljednja 24 sata i 7 dana. Broj AI poziva predstavlja interni dnevni limit.</p>
+ <p>Broje se različiti profili i gosti sa završenim zadatkom u poslednja 24 sata i 7 dana. Broj AI poziva predstavlja interni dnevni limit.</p>
  <div className="columns">
  <div className="metricBox"><h2>Aktivnost · 7 dana</h2>
  {it.modesPlayed.map((row:any)=><div key={row.label}><aside>{row.label}<span>{row.total}</span></aside><progress max={it.modesPlayed[0].total} value={row.total}/></div>)}
  {!it.modesPlayed.length&&<p>Nema završenih zadataka.</p>}
- <p>Prosječno vrijeme partije s tajmerom, uključujući pauze · {activity.seconds==null?'—':activity.seconds+' s'}</p>
+ <p>Prosečno vreme partije s tajmerom, uključujući pauze · {activity.seconds==null?'—':activity.seconds+' s'}</p>
  </div>
  <div className="metricBox"><h2>Plan objava</h2>
  {[['Pripremljeno',drafts.length],['Za doradu',flagged.length],['Zakazano',scheduled.length]].map(([k,v])=><aside key={k}>{k}<span>{v} / 30</span></aside>)}
  <progress value={scheduled.length} max={30}/>
  <p>Prvi slobodan termin · {plan.find((p:any)=>!scheduled.includes(p))?.date||'nema'}</p>
- <h3>Potrebna provjera</h3>
+ <h3>Potrebna provera</h3>
  {flagged.slice(0,6).map((r:any)=><button key={r.id} onClick={()=>open(r.id)}>{JSON.parse(r.doc).title} ↗</button>)}
  {!flagged.length&&<p>Nema spornih nacrta u planu.</p>}
  </div></div>
@@ -36,9 +36,9 @@ export function SeasonEditor({items,itCall,update}:{items:any,itCall:(b:object)=
  W(true);F('')
  try{
  const result=await itCall({action,date:month,theme,revision:existing?.revision,script:story})
- if(action==='edition-write'){D(result);F('Nacrt je u editoru. Pregledaj oba jezika i sačuvaj za provjeru.')}
- else{update(result);D(null);F(action==='edition-save'?'Provjera završena.':locked?'Objava otkazana.':'Zakazano za prvi dan mjeseca.')}
- }catch(e){F(String(e).includes('409')?'Verzija se promijenila. Osvježi redakciju.':String(e).includes('429')?'Dnevni limit je potrošen.':'Provjera ili generisanje nije uspjelo. Provjeri polja i pokušaj ponovo.')}
+ if(action==='edition-write'){D(result);F('Nacrt je u editoru. Pregledaj oba jezika i sačuvaj za proveru.')}
+ else{update(result);D(null);F(action==='edition-save'?'Provera završena.':locked?'Objava otkazana.':'Zakazano za prvi dan meseca.')}
+ }catch(e){F(String(e).includes('409')?'Verzija se promenila. Osveži redakciju.':String(e).includes('429')?'Dnevni limit je potrošen.':'Provera ili generisanje nije uspelo. Proveri polja i pokušaj ponovo.')}
  finally{W(false)}
  }
  const fields=[story.title,story.intro,...story.beats,story.ending,...(story.evidence||[])]
@@ -49,19 +49,19 @@ export function SeasonEditor({items,itCall,update}:{items:any,itCall:(b:object)=
  D({title:fields[0],intro:fields[1],beats:fields.slice(2,18),ending:fields[18],evidence:story.evidence?fields.slice(19):undefined})
  }
  return <div className="seasonEditor">
- <h2>Mjesečne misterije</h2>
- <p>Šest budućih mjeseci. Ako nema zakazane verzije, koristi se osnovni scenario. Aktivni i arhivirani slučajevi su zaključani.</p>
- <label>Mjesec<select disabled={wait} value={month} onChange={e=>{if(draft&&!confirm('Odbaci nesačuvane promjene?'))return;M(e.target.value);D(null);F('')}}>{items.months.map((m:string)=><option key={m} value={m}>{m} · {items.editions.find((d:any)=>d.month===m)?.approved?'Zakazano':items.editions.some((d:any)=>d.month===m)?'Nacrt':'Osnovni scenario'}</option>)}</select></label>
+ <h2>Mesečne misterije</h2>
+ <p>Šest budućih meseci. Ako nema zakazane verzije, koristi se osnovni scenario. Aktivni i arhivirani slučajevi su zaključani.</p>
+ <label>Mesec<select disabled={wait} value={month} onChange={e=>{if(draft&&!confirm('Odbaci nesačuvane promene?'))return;M(e.target.value);D(null);F('')}}>{items.months.map((m:string)=><option key={m} value={m}>{m} · {items.editions.find((d:any)=>d.month===m)?.approved?'Zakazano':items.editions.some((d:any)=>d.month===m)?'Nacrt':'Osnovni scenario'}</option>)}</select></label>
  <h3>{story.title.split('|')[0]}</h3>
  {!locked&&<><label>Tema za AI<input maxLength={180} placeholder="Npr. tajna podzemne galerije" value={theme} onChange={e=>T(e.target.value)}/></label>
- <button disabled={wait||!theme.trim()} onClick={()=>{if(!draft||confirm('Zamijeni nesačuvani nacrt?'))act('edition-write')}}>✦ Generiši dvojezični scenario</button></>}
- <p>Uvod, 16 dijelova priče{story.evidence?', 12 dokaza':''} i rasplet. Ako provjera ne prođe, AI jednom dorađuje scenario i ponovo ga provjerava. Igra dodaje zapise za primaoca, mjesto, vrijeme i pretinac. Te podatke izostavi iz teksta.</p>
+ <button disabled={wait||!theme.trim()} onClick={()=>{if(!draft||confirm('Zameni nesačuvani nacrt?'))act('edition-write')}}>✦ Generiši dvojezični scenario</button></>}
+ <p>Uvod, 16 delova priče{story.evidence?', 12 dokaza':''} i rasplet. Ako provera ne prođe, AI jednom dorađuje scenario i ponovo ga proverava. Igra dodaje zapise za primaoca, mesto, vreme i pretinac. Te podatke izostavi iz teksta.</p>
  <output role="status">{wait?'Obrada u toku…':message}</output>
- {verdict&&!draft&&<div className={verdict.ok?'approved':'rejected'}>{verdict.ok?'Prolazi':'Za doradu'} · {verdict.difficulty}/5<p>{verdict.reason}</p>{verdict.failedRevision&&<p>Dorada nije prošla provjeru. {verdict.failedRevision}</p>}{verdict.repaired&&<details><summary>AI je doradio priču</summary><p>{verdict.previousReview.reason}</p>{!locked&&<button onClick={()=>D(verdict.previous)}>Otvori prvobitnu verziju u editoru</button>}</details>}</div>}
+ {verdict&&!draft&&<div className={verdict.ok?'approved':'rejected'}>{verdict.ok?'Prolazi':'Za doradu'} · {verdict.difficulty}/5<p>{verdict.reason}</p>{verdict.failedRevision&&<p>Dorada nije prošla proveru. {verdict.failedRevision}</p>}{verdict.repaired&&<details><summary>AI je doradio priču</summary><p>{verdict.previousReview.reason}</p>{!locked&&<button onClick={()=>D(verdict.previous)}>Otvori prvobitnu verziju u editoru</button>}</details>}</div>}
  <div className="editionActions">
- {!locked&&<button disabled={wait||fields.some(s=>s.split('|').some(v=>v.trim().length<2))} onClick={()=>act('edition-save')}>Sačuvaj i provjeri</button>}
+ {!locked&&<button disabled={wait||fields.some(s=>s.split('|').some(v=>v.trim().length<2))} onClick={()=>act('edition-save')}>Sačuvaj i proveri</button>}
  {existing&&!draft&&<button disabled={wait||!verdict?.ok} onClick={()=>act(locked?'edition-unlock':'edition-lock')}>{locked?'Otkaži objavu':'Zakaži objavu'}</button>}</div>
- {fields.map((line,i)=><details key={month+i}><summary>{i===0?'Naslov':i===1?'Uvod':i===18?'Rasplet':i>18?'Dokaz '+(i-18):'Dio '+(i-1)} · {line.split('|')[0]}</summary>
+ {fields.map((line,i)=><details key={month+i}><summary>{i===0?'Naslov':i===1?'Uvod':i===18?'Rasplet':i>18?'Dokaz '+(i-18):'Deo '+(i-1)} · {line.split('|')[0]}</summary>
  {line.split('|').map((part,j)=><label key={j}>{j?'English':'Srpski'}<textarea rows={3} readOnly={locked||wait} maxLength={i===0?78:690} value={part} onChange={e=>edit(i,j,e.target.value)}/></label>)}</details>)}
  </div>
 }

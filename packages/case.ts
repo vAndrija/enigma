@@ -15,11 +15,11 @@ export function puzzle(seed:number,i:number,en=false,extended=false){
  const n=random(seed+7919*i),kind=(i-1)%(extended?10:7)
  if(kind===7){
  const a=2+n(11),b=3+n(12),c=4+n(13)
- return {kind,name:t('Tri pošiljke','Three parcels'),task:t('Vaga prikazuje mase parova. Koliko grama teži B?','The scale shows pairs. How many grams does B weigh?'),data:'A + B = '+(a+b)+' g\nB + C = '+(b+c)+' g\nA + C = '+(a+c)+' g',answer:String(b),hint:t('Saberi prva dva mjerenja pa oduzmi treće.','Add the first two measurements and subtract the third.')}
+ return {kind,name:t('Tri pošiljke','Three parcels'),task:t('Vaga prikazuje mase parova. Koliko grama teži B?','The scale shows pairs. How many grams does B weigh?'),data:'A + B = '+(a+b)+' g\nB + C = '+(b+c)+' g\nA + C = '+(a+c)+' g',answer:String(b),hint:t('Saberi prva dva merenja pa oduzmi treće.','Add the first two measurements and subtract the third.')}
  }
  if(kind===8){
  const period=4+n(8),second=period+1,offset=n(10)
- return {kind,name:t('Smjena straže','Changing guard'),task:t('Dvije patrole upravo su se srele. Koliko će minuta od sada proći do njihovog sljedećeg susreta na ovom mjestu, ako obje prvo miruju naznačeno vrijeme?','Two patrols meet now. Both wait for the listed pause, then begin their rounds. How many minutes from now until both return together?'),data:'A · '+period+' min\nB · '+second+' min\n'+t('Pauza','Pause')+' · '+offset+' min',answer:String(period*second+offset),hint:t('Nađi najmanji zajednički sadržalac i dodaj pauzu.','Find the least common multiple and add the pause.')}
+ return {kind,name:t('Smena straže','Changing guard'),task:t('Dve patrole upravo su se srele. Koliko će minuta od sada proći do njihovog sledećeg susreta na ovom mestu, ako obe prvo miruju naznačeno vreme?','Two patrols meet now. Both wait for the listed pause, then begin their rounds. How many minutes from now until both return together?'),data:'A · '+period+' min\nB · '+second+' min\n'+t('Pauza','Pause')+' · '+offset+' min',answer:String(period*second+offset),hint:t('Nađi najmanji zajednički sadržalac i dodaj pauzu.','Find the least common multiple and add the pause.')}
  }
  if(kind===9){
  const x=1+n(8),y=1+n(8),z=1+n(8)
@@ -28,7 +28,7 @@ export function puzzle(seed:number,i:number,en=false,extended=false){
  if(kind===0){
  const v=90+n(90),a=v%7,b=v%11,c=v%5
  return {kind,name:t('Radio Most','Bridge radio'),data:'7 → '+a+'     11 → '+b+'     5 → '+c,
- task:t('Naštimaj prijemnik između 90 i 179 kHz. Broj desno je ostatak pri dijeljenju frekvencije brojem lijevo.','Tune between 90 and 179 kHz. Each right number is the remainder when the frequency is divided by the left number.'),answer:String(v),hint:t('Počni od višekratnika broja 11, dodaj ','Start with multiples of 11, add ')+b+t(' pa provjeri ostale uslove.',' and check the other conditions.')}
+ task:t('Podesi prijemnik između 90 i 179 kHz. Broj desno je ostatak pri deljenju frekvencije brojem levo.','Tune between 90 and 179 kHz. Each right number is the remainder when the frequency is divided by the left number.'),answer:String(v),hint:t('Počni od višekratnika broja 11, dodaj ','Start with multiples of 11, add ')+b+t(' pa proveri ostale uslove.',' and check the other conditions.')}
  }
  if(kind===1){
  const order=[1,2,3,4]
@@ -40,7 +40,7 @@ export function puzzle(seed:number,i:number,en=false,extended=false){
  }
  if(kind===2){
  const seq=Array.from({length:7},()=>1+n(9)).join('')
- return {kind,name:t('Signalna soba','Signal room'),task:t('Pusti niz svjetala, pa ponovi redoslijed dodirivanjem tastera. Ponavljanja su dozvoljena.','Play the lights, then repeat the sequence by tapping the keys. Repeats are allowed.'),data:seq,answer:seq,hint:t('Prva tri signala su ','The first three flashes are ')+seq.slice(0,3)}
+ return {kind,name:t('Signalna soba','Signal room'),task:t('Pusti niz svetala, pa ponovi redosled dodirivanjem tastera. Ponavljanja su dozvoljena.','Play the lights, then repeat the sequence by tapping the keys. Repeats are allowed.'),data:seq,answer:seq,hint:t('Prva tri signala su ','The first three flashes are ')+seq.slice(0,3)}
  }
  const p=expert(seed^Math.imul(i,191),en)[[0,1,2,3][kind-3]]
  return {...p,kind}
@@ -50,28 +50,28 @@ const story=[
 'Kondukter je prodao kartu za vagon koji nedostaje.|The conductor sold a ticket for the missing car.',
 'Na poleđini karte ostao je otisak okruglog pečata.|A round seal left an imprint on the back of the ticket.',
 'Pečat pripada tonskom arhivu stare stanice.|The stamp belongs to the old station sound archive.',
-'Arhiv je zatvoren prije posljednje vožnje.|The archive closed before the final journey.',
-'Lift za prtljag radi i poslije zatvaranja.|The baggage lift still runs after closing.',
-'Iz lifta vodi prolaz do slijepog kolosijeka.|A passage leads from the lift to a siding.',
-'Na kolosijeku nema tragova kočenja.|There are no braking marks on the siding.',
+'Arhiv je zatvoren pre poslednje vožnje.|The archive closed before the final journey.',
+'Lift za prtljag radi i posle zatvaranja.|The baggage lift still runs after closing.',
+'Iz lifta vodi prolaz do slepog koloseka.|A passage leads from the lift to a siding.',
+'Na koloseku nema tragova kočenja.|There are no braking marks on the siding.',
 'Šesti vagon nikada nije ni izašao iz stanice.|The sixth car never left the station.',
 'Unutra je skriven studio za snimanje.|A recording studio is hidden inside.',
-'Jedna traka nosi oznaku posljednjeg polaska.|One tape bears the time of the final departure.',
-'Na traci se prije zvižduka čuje glas djevojčice.|A girl speaks on the tape before the whistle.',
-'Djevojčica izgovara ime stanice koje nema na karti.|The girl names a station missing from the map.',
-'Na starom nacrtu ta stanica leži ispod rijeke.|An old plan puts that station under the river.',
+'Jedna traka nosi oznaku poslednjeg polaska.|One tape bears the time of the final departure.',
+'Na traci se pre zvižduka čuje glas devojčice.|A girl speaks on the tape before the whistle.',
+'Devojčica izgovara ime stanice koje nema na karti.|The girl names a station missing from the map.',
+'Na starom nacrtu ta stanica leži ispod reke.|An old plan puts that station under the river.',
 'Inženjer je precrtao tunel crvenom olovkom.|An engineer crossed out the tunnel in red pencil.',
 'U zapisniku piše da je tunel poplavljen.|The log says the tunnel flooded.',
 'Ronioci su našli suvu prostoriju iza drugog zida.|Divers found a dry room behind a second wall.',
 'Na stolu su četiri fotografije i prazan kalem.|Four photographs and an empty reel lie on a desk.',
 'Na sve četiri fotografije ista je žena s mikrofonom.|All four photos show the same woman with a microphone.',
 'Žena je godinama snimala najave za putnike.|She spent years recording passenger announcements.',
-'Djevojčica sa trake je njena kćerka.|The girl on the tape is her daughter.',
-'Kćerka je vratila traku noć prije rušenja stanice.|Her daughter returned the tape the night before demolition.',
-'Originalna najava je isječena na četiri dijela.|The original announcement was cut into four pieces.',
-'Na svakom dijelu ostao je broj obrtaja.|Each piece retains a rotation count.',
+'Devojčica sa trake je njena ćerka.|The girl on the tape is her daughter.',
+'Ćerka je vratila traku noć pre rušenja stanice.|Her daughter returned the tape the night before demolition.',
+'Originalna najava je isečena na četiri dela.|The original announcement was cut into four pieces.',
+'Na svakom delu ostao je broj obrtaja.|Each piece retains a rotation count.',
 'Stariji magnetofon kreće najsporije.|The old tape machine starts at its slowest speed.',
-'Na kutiji piše da se riječi čitaju od manjeg broja ka većem.|The box says to read words from the lowest number to the highest.',
+'Na kutiji piše da se reči čitaju od manjeg broja ka većem.|The box says to read words from the lowest number to the highest.',
 'Glas ne najavljuje voz. Ostavlja uputstvo.|The voice is not announcing a train. It leaves instructions.'
 ]
 export function dossier(m:string,seed:number,en=false){
@@ -94,5 +94,5 @@ export function dossier(m:string,seed:number,en=false){
  }
  return ['16','33','45','78'][i%4]+' RPM  +'+marks[i]+'  ·  '+story[i].split('|')[+en]
  })
- return {title,groups,pieces,answer,ending:t('Na stanici ','At ')+words[1]+t(' u ',' at ')+words[2]+', '+words[0]+t(' otvara pretinac ',' opens locker ')+words[3]+t('. U njemu je majčin posljednji snimak. Šesti vagon bio je studio u kojem su snimljeni glasovi stanica prije njihovog rušenja. Sada mogu ponovo da se čuju.','. Inside is her mother’s final recording. The sixth car was a studio preserving station voices before demolition. Now they can be heard again.')}
+ return {title,groups,pieces,answer,ending:t('Na stanici ','At ')+words[1]+t(' u ',' at ')+words[2]+', '+words[0]+t(' otvara pretinac ',' opens locker ')+words[3]+t('. U njemu je majčin poslednji snimak. Šesti vagon bio je studio u kojem su snimljeni glasovi stanica pre njihovog rušenja. Sada mogu ponovo da se čuju.','. Inside is her mother’s final recording. The sixth car was a studio preserving station voices before demolition. Now they can be heard again.')}
 }

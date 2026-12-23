@@ -33,7 +33,7 @@ export function Bonus({mode}:{mode:string}){
  return cases.length?<details className="bonus"><summary>✦ Bonus istraga · {cases[0].title}</summary><News admin={false} en={false} initial={cases}/></details>:null
 }
 function Verdict({row}:{row:any}){
- if(!row.review)return <p>Čeka nezavisnu provjeru.</p>
+ if(!row.review)return <p>Čeka nezavisnu proveru.</p>
  const v=JSON.parse(row.review)
  return <div className={v.ok?'approved':'rejected'}><strong>{v.ok?'✓ Prolazi':'Za doradu'} · {v.difficulty}/5</strong>
  <p>{v.issues.join(' · ')} {v.difficulty===1?'Vrlo lako.':''}</p>
@@ -50,9 +50,9 @@ export function News({admin,en,initial}:{admin:boolean,en:boolean,initial?:any[]
  try{
  const r=await call(action==='feed'?undefined:{action,id,choice,theme,mode,date:when,doc:action==='save'?draft:undefined})
  if(action==='generate')D(r)
- else if(action==='solve'){feedback(r.why?'win':'bad');A(x=>({...x,[id!]:r.why?'✓ '+r.why:'Provjeri alibije i pokušaj ponovo.'}))}
- else {I(r);if(action==='publish')M(when?'Zakazano za '+when:'Objavljeno');if(action==='review')M('Provjera završena.');if(action==='save'){setTab(1);D(blank);focusOn(r.savedId);document.querySelector('.calendar')?.scrollIntoView({block:'end'});M('Nacrt sačuvan. Pregledaj ga prije objave.')}}
- }catch(e){M(String(e).includes('409')?'Termin je zauzet ili provjera nije prošla.':String(e).includes('429')?'Dnevni limit je dostignut.':action==='review'?'Provjera nedostupna. Nacrt je sačuvan.':String(e).includes('403')?'Prijavi se na vrhu stranice nalogom koji ima admin prava.':action==='generate'?'AI nije vratio ispravan nacrt. Pokušaj ponovo.':action==='save'?'Popuni sva polja i unesi tri različita odgovora.':'Greška pri učitavanju.')}
+ else if(action==='solve'){feedback(r.why?'win':'bad');A(x=>({...x,[id!]:r.why?'✓ '+r.why:'Proveri alibije i pokušaj ponovo.'}))}
+ else {I(r);if(action==='publish')M(when?'Zakazano za '+when:'Objavljeno');if(action==='review')M('Provera završena.');if(action==='save'){setTab(1);D(blank);focusOn(r.savedId);document.querySelector('.calendar')?.scrollIntoView({block:'end'});M('Nacrt sačuvan. Pregledaj ga pre objave.')}}
+ }catch(e){M(String(e).includes('409')?'Termin je zauzet ili provera nije prošla.':String(e).includes('429')?'Dnevni limit je dostignut.':action==='review'?'Provera nedostupna. Nacrt je sačuvan.':String(e).includes('403')?'Prijavi se na vrhu stranice nalogom koji ima admin prava.':action==='generate'?'AI nije vratio ispravan nacrt. Pokušaj ponovo.':action==='save'?'Popuni sva polja i unesi tri različita odgovora.':'Greška pri učitavanju.')}
  finally{B(false)}
  }
  useEffect(()=>{if(!initial)run(admin?'list':'feed')},[])
@@ -60,10 +60,10 @@ export function News({admin,en,initial}:{admin:boolean,en:boolean,initial?:any[]
  {admin?<h1>Redakcija</h1>:<GameTitle id="news">{en?'Short cases · Serbian':'Kratke istrage'}</GameTitle>}
  <output role="status">{busy?'…':msg}</output>
  {admin&&items&&<>
- <div className="adminTabs">{['Pregled','Kalendar','Editor','Mjesečne priče','Prijave ('+items.reports.filter((r:any)=>!r.resolved).length+')'].map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>{M('');setTab(i)}}>{name}</button>)}<button disabled={busy} onClick={()=>run('list')}>↻ Osvježi</button></div>
+ <div className="adminTabs">{['Pregled','Kalendar','Editor','Mesečne priče','Prijave ('+items.reports.filter((r:any)=>!r.resolved).length+')'].map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>{M('');setTab(i)}}>{name}</button>)}<button disabled={busy} onClick={()=>run('list')}>↻ Osveži</button></div>
  {tab===4&&<><h2>Prijave igrača</h2>
  {!items.reports.length&&<p>Nema prijava.</p>}
- {items.reports.map((r:any)=><details key={r.id}><summary>{r.resolved?'✓':'○'} {r.day} · {modes[r.mode]} · {['Greška u igri','Nelogičan trag','Preteško','Prelako','Prikaz'][r.issue]}</summary><p>{r.note}</p><button disabled={busy} onClick={()=>run(r.resolved?'reopen':'resolve',r.id)}>{r.resolved?'Ponovo otvori':'Označi riješenom'}</button></details>)}</>}
+ {items.reports.map((r:any)=><details key={r.id}><summary>{r.resolved?'✓':'○'} {r.day} · {modes[r.mode]} · {['Greška u igri','Nelogičan trag','Preteško','Prelako','Prikaz'][r.issue]}</summary><p>{r.note}</p><button disabled={busy} onClick={()=>run(r.resolved?'reopen':'resolve',r.id)}>{r.resolved?'Ponovo otvori':'Označi rešenom'}</button></details>)}</>}
  {tab===0&&<Overview items={items} open={id=>{focusOn(id);select('');setTab(1)}}/>}
  <div hidden={tab!==3}><SeasonEditor items={items} itCall={call} update={I}/></div>
  {tab===1&&<>
@@ -85,17 +85,17 @@ export function News({admin,en,initial}:{admin:boolean,en:boolean,initial?:any[]
  <Preview story={JSON.parse(focused.doc)}/><Verdict row={focused}/>
  <button disabled={busy} onClick={()=>{D(JSON.parse(focused.doc));selectMode(focused.mode);setTab(2)}}>Kopiraj u editor →</button>
  {focused.published?<button disabled={busy} onClick={()=>run('hide',focused.id)}>Povuci</button>:<>
- <button disabled={busy} onClick={()=>run('review',focused.id)}>Provjeri drugim modelom</button>
+ <button disabled={busy} onClick={()=>run('review',focused.id)}>Proveri drugim modelom</button>
  <button className="tune" disabled={busy||!JSON.parse(focused.review||'{}').ok} onClick={()=>run('publish',focused.id,undefined,date)}>{date?'Zakaži za '+date:'Objavi odmah'}</button></>}</div>}
  </>}
  {tab===2&&<>
  <h2>Nova verzija</h2>
  <label>Mod za bonus istragu<select value={mode} onChange={e=>selectMode(e.target.value)}>{Object.entries(modes).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
  <label>Tema priče<input maxLength={160} value={theme} onChange={e=>T(e.target.value)} placeholder="Krađa tokom predstave"/></label>
- <button disabled={busy} onClick={()=>{if(draft===blank||confirm('Zamijeni trenutni nacrt?'))run('generate')}}>✦ Generiši AI nacrt</button>
- <p>Provjeri da samo jedan odgovor odgovara dokazima. Izmjene se čuvaju kao novi nacrt.</p>
+ <button disabled={busy} onClick={()=>{if(draft===blank||confirm('Zameni trenutni nacrt?'))run('generate')}}>✦ Generiši AI nacrt</button>
+ <p>Proveri da samo jedan odgovor odgovara dokazima. Izmene se čuvaju kao novi nacrt.</p>
  <Editor draft={draft} change={D}/>
- <button className="tune" disabled={busy||!draft.title} onClick={()=>run('save')}>Sačuvaj i provjeri</button>
+ <button className="tune" disabled={busy||!draft.title} onClick={()=>run('save')}>Sačuvaj i proveri</button>
  </>}</>}
  {!admin&&items?.length===0&&<p>Redakcija priprema prvi slučaj.</p>}
  {!admin&&items?.map((d:any)=><details key={d.id}><summary>{d.title} · {modes[d.mode]}</summary><p>{d.scene}</p><ol>{d.clues.map((s:string,i:number)=><li key={i}>{s}</li>)}</ol>

@@ -37,18 +37,18 @@ function SeasonPanel({page,current}:{page:string,current:number}){
  {campaign?<><small>Samostalni zadaci · Na ovom uređaju · Nivo {stage+1}/10</small>
  <div className="steps">{path.map((_,i)=><button key={i} disabled={i>done} aria-pressed={stage===i} onClick={()=>{S(i);reset()}}>{i<done?'✓':i+1}</button>)}</div></>:<>
  <select aria-label="Arhiva 100 dana" value={day} onChange={e=>{N(+e.target.value);reset()}}>{Array.from({length:current},(_,i)=>current-i).map(d=><option key={d} value={d}>Dan {d} · {chapters[Math.floor((d-1)/10)]} {localStorage['vidik-'+page+'-'+d]?'✓':''}</option>)}</select>
- <p>{scenes[day-1]}</p><small>{count}/13 tragova · Tri igre dnevno otkrivaju dio poruke. Napredak ostaje na uređaju.</small><span className="fragment">{phrase}</span></>}
+ <p>{scenes[day-1]}</p><small>{count}/13 tragova · Tri igre dnevno otkrivaju deo poruke. Napredak ostaje na uređaju.</small><span className="fragment">{phrase}</span></>}
  <h3>{q.title}</h3><p>{q.question}</p>
  {solved?<><p role="status">✓ {q.answer} · {q.why}</p>
- {campaign&&(stage<9?<button onClick={()=>{S(stage+1);reset()}}>Sljedeći nivo →</button>:<p>🔒 Nivo 11 · ENIGMA+</p>)}
- {!campaign&&day<current&&<button onClick={()=>{N(day+1);reset()}}>Sljedeći dan →</button>}</>:
+ {campaign&&(stage<9?<button onClick={()=>{S(stage+1);reset()}}>Sledeći nivo →</button>:<p>🔒 Nivo 11 · ENIGMA+</p>)}
+ {!campaign&&day<current&&<button onClick={()=>{N(day+1);reset()}}>Sledeći dan →</button>}</>:
  <form onSubmit={e=>{
  e.preventDefault()
  if(answer!==q.answer){feedback('bad');M('Pokušaj ponovo.');return}
  if(campaign){localStorage[save]=stage+1;D(stage+1)}
  else localStorage[key]='1'
  feedback('win');reset();update(v=>v+1)
- }}><input aria-label="Odgovor za Vidik" value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))} inputMode="numeric" placeholder="Odgovor" maxLength={8} required/><button>Provjeri</button></form>}
+ }}><input aria-label="Odgovor za Vidik" value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))} inputMode="numeric" placeholder="Odgovor" maxLength={8} required/><button>Proveri</button></form>}
  <output>{message}</output>
  </details>
 }

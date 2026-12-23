@@ -59,14 +59,14 @@ export function MemoryGame({en,signal,change,level,high,back}:{en:boolean,signal
  P(ok?'won':'lost');feedback(ok?'win':'bad')
  }
  const demo=[1,7,8,14]
- const status=idle?(signal?t('Signal','Signal'):t('Krijesnice','Fireflies')):ready?t('Pripremi se…','Get ready…'):watch?(signal?t('Prati niz','Watch the sequence'):t('Zapamti listove','Remember the leaves')):play?(signal?t('Ponovi niz','Repeat the sequence'):t('Gdje su bile?','Where were they?')):won?t('Savršeno!','Perfect!'):t('Još jedan pokušaj?','Try again?')
- const subtitle=idle?(signal?t('Prati bljeskove pa ponovi isti redoslijed.','Watch the lights and repeat them in order.'):t('Zapamti gdje su sletjele pa dodirni te listove.','Remember where they landed, then tap those leaves.')):lost?(signal?t('Sljedeći znak je ','Next symbol was ')+glyph[answer]:t('Propuštene su otkrivene. × je pogrešan izbor.','Missed fireflies revealed. × marks a mistake.')):won?(stage===9?t('Svih 10 nivoa završeno!','All 10 levels complete!'):t('Otključan nivo ','Level unlocked · ')+(stage+2)):ready?t('Gledaj pažljivo','Look closely'):watch?(signal?t('Svaki bljesak je jedan korak.','One flash per step.'):t('Imaš tri sekunde.','You have three seconds.')):signal?chosen.map(i=>glyph[i]).join('  ')||t('Dodirni prvi znak','Tap the first symbol'):t('Ponovi dodir za poništavanje.','Tap again to deselect.')
+ const status=idle?(signal?t('Signal','Signal'):t('Svici','Fireflies')):ready?t('Pripremi se…','Get ready…'):watch?(signal?t('Prati niz','Watch the sequence'):t('Zapamti listove','Remember the leaves')):play?(signal?t('Ponovi niz','Repeat the sequence'):t('Gde su bili svici?','Where were they?')):won?t('Savršeno!','Perfect!'):t('Još jedan pokušaj?','Try again?')
+ const subtitle=idle?(signal?t('Prati bleskove pa ponovi isti redosled.','Watch the lights and repeat them in order.'):t('Zapamti na koje su listove sleteli svici. Kad se ugase, dodirni te listove.','Remember where they landed, then tap those leaves.')):lost?(signal?t('Sledeći znak je ','Next symbol was ')+glyph[answer]:t('Sada vidiš sve svice. × označava pogrešan izbor.','Missed fireflies revealed. × marks a mistake.')):won?(stage===9?t('Svih 10 nivoa završeno!','All 10 levels complete!'):t('Otključan nivo ','Level unlocked · ')+(stage+2)):ready?t('Gledaj pažljivo','Look closely'):watch?(signal?t('Svaki blesak je jedan korak.','One flash per step.'):t('Imaš tri sekunde.','You have three seconds.')):signal?chosen.map(i=>glyph[i]).join('  ')||t('Dodirni prvi znak','Tap the first symbol'):t('Ponovi dodir za poništavanje.','Tap again to deselect.')
  return <div className={'memoryWorld '+(signal?'sonar':'pond')} ref={root} data-phase={phase}>
  <Lake signal={signal}/>
  <div className="gameHUD">
  <div className="worldNav"><button onClick={back}>‹ {t('Sve igre','Games')}</button>
  <button disabled={active} onClick={()=>V(!picker)} aria-expanded={picker}>{t('Nivo','Level')} {stage+1}/10 {active?'':'⌄'}</button>
- {active?<button onClick={()=>{P('idle');T(0);F(-1);C([])}}>{t('Prekini','Stop')}</button>:<button onClick={()=>change(signal?0:2)}>{signal?t('Krijesnice','Fireflies'):'Signal'} ›</button>}</div>
+ {active?<button onClick={()=>{P('idle');T(0);F(-1);C([])}}>{t('Prekini','Stop')}</button>:<button onClick={()=>change(signal?0:2)}>{signal?t('Svici','Fireflies'):'Signal'} ›</button>}</div>
  {picker&&<div className="levelPick">{indices(10).map(i=><button key={i} disabled={i>best} onClick={()=>{L(i);P('idle');V(false)}}>{i+1}{i<best?' ✓':''}</button>)}</div>}
  <h1 aria-live="polite">{status}</h1>
  <div className="memoryNote">{subtitle}</div>
@@ -83,8 +83,8 @@ export function MemoryGame({en,signal,change,level,high,back}:{en:boolean,signal
  </button>
  })}</div>}
  <div className="memoryAction">
- {active?play&&!signal?<button disabled={chosen.length!==count} onClick={()=>finish(chosen.every(i=>pattern.includes(i)))}>{t('Provjeri','Check')}　{chosen.length}/{count}</button>:<small>{watch||ready?t('POSMATRAJ','WATCH'):chosen.length+' / '+count}</small>:
- <button onClick={()=>start(won&&stage<9?stage+1:stage)}>{idle?t('Započni igru','Start game'):won&&stage<9?t('Sljedeći nivo','Next level'):t('Igraj ponovo','Play again')}　→</button>}
+ {active?play&&!signal?<button disabled={chosen.length!==count} onClick={()=>finish(chosen.every(i=>pattern.includes(i)))}>{t('Proveri','Check')}　{chosen.length}/{count}</button>:<small>{watch||ready?t('POSMATRAJ','WATCH'):chosen.length+' / '+count}</small>:
+ <button onClick={()=>start(won&&stage<9?stage+1:stage)}>{idle?t('Započni igru','Start game'):won&&stage<9?t('Sledeći nivo','Next level'):t('Igraj ponovo','Play again')}　→</button>}
  </div>
  {won&&stage===9&&<small>🔒 11 · ENIGMA+</small>}
  </div></div>

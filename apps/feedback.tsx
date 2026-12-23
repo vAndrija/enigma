@@ -55,7 +55,7 @@ export function Effects({en}:{en:boolean}){
  },[])
  return <><button type="button" className="audioKey" aria-pressed={audible} onClick={()=>{
  enabled=!audible;A(enabled);localStorage.enigmaAudio=enabled?'on':'off';feedback('good')
- }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d={audible?'M15 8Q19 12 15 16M18 5Q25 12 18 19':'M16 9L22 15M16 15L22 9'}/></svg>{en?'Sound':'Zvuk'} · {audible?'ON':'OFF'}</button>
+ }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d={audible?'M15 8Q19 12 15 16M18 5Q25 12 18 19':'M16 9L22 15M16 15L22 9'}/></svg>{en?'Sound':'Zvuk'} · {en?(audible?'ON':'OFF'):(audible?'Uključen':'Isključen')}</button>
  {effect&&createPortal(<div aria-hidden="true" className={'resultFX '+effect.kind} key={effect.id}>
  {effect.kind==='win'?<>
  <div className="victorySeal">

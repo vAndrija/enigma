@@ -1,10 +1,10 @@
 export const games=[
- ['Vodovod|Waterworks','Okreći cijevi dok voda iz gornjeg lijevog ugla ne stigne do svih polja. Svaki kraj mora imati spoj.|Turn pipes until water from the top left reaches every cell. Connect every pipe end.'],
- ['Teretni lift|Freight lift','Pomjeri susjednu pločicu u prazninu. Složi brojeve po redovima od 1, s prazninom na kraju.|Slide a neighbouring tile into the gap. Sort numbers from 1 in reading order, leaving the gap last.'],
- ['Zupčanici|Gears','Pritisni gornji lijevi ugao bloka 2 × 2 da ga okreneš udesno. Složi brojeve od 1 po redovima.|Press the top left of a 2 × 2 block to rotate it clockwise. Sort the numbers from 1 in reading order.'],
- ['Pokretne trake|Conveyors','Strelicama pomjeraj cijeli red udesno ili kolonu dolje. Posljednja pločica prelazi na početak. Složi brojeve po redovima.|Shift a row right or a column down with the arrows. Tiles wrap around. Sort numbers in reading order.'],
- ['Pomračenje|Eclipse','Pretvori sve mjesece u sunca. Dodir mijenja izabrano polje i četiri dijagonalna susjeda.|Turn every moon into a sun. A tap flips that cell and its four diagonal neighbours.'],
- ['Posljednji skok|Last jump','Odaberi kuglicu i prazno polje dva mjesta dalje u istom redu ili koloni. Preskočena kuglica nestaje. Ostavi samo jednu.|Select a marble and an empty spot two cells away in the same row or column. The jumped marble disappears. Leave just one.']
+ ['Vodovod|Waterworks','Okreći cevi dok voda iz gornjeg levog ugla ne stigne do svih polja. Svaki kraj mora imati spoj.|Turn pipes until water from the top left reaches every cell. Connect every pipe end.'],
+ ['Teretni lift|Freight lift','Pomeri susednu pločicu u prazninu. Složi brojeve po redovima od 1, s prazninom na kraju.|Slide a neighbouring tile into the gap. Sort numbers from 1 in reading order, leaving the gap last.'],
+ ['Zupčanici|Gears','Pritisni gornji levi ugao bloka 2 × 2 da ga okreneš udesno. Složi brojeve od 1 po redovima.|Press the top left of a 2 × 2 block to rotate it clockwise. Sort the numbers from 1 in reading order.'],
+ ['Pokretne trake|Conveyors','Strelicama pomeraj ceo red udesno ili kolonu dole. Poslednja pločica prelazi na početak. Složi brojeve po redovima.|Shift a row right or a column down with the arrows. Tiles wrap around. Sort numbers in reading order.'],
+ ['Pomračenje|Eclipse','Pretvori sve mesece u sunca. Dodir menja izabrano polje i četiri dijagonalna suseda.|Turn every moon into a sun. A tap flips that cell and its four diagonal neighbours.'],
+ ['Poslednji skok|Last jump','Odaberi kuglicu i prazno polje dva mesta dalje u istom redu ili koloni. Preskočena kuglica nestaje. Ostavi samo jednu.|Select a marble and an empty spot two cells away in the same row or column. The jumped marble disappears. Leave just one.']
 ]
 export type Game={kind:number,n:number,initial:number[],solution:number[]}
 const indices=(n:number)=>Array.from({length:n},(_,i)=>i)

@@ -199,3 +199,17 @@ test('Workshop: six games, 60 distinct playable layouts and level cap',()=>{
  assert.throws(()=>workshop(kind,11))
  }
 })
+
+import {ekavica} from './packages/ekavica.ts'
+import {readdirSync,readFileSync} from 'node:fs'
+test('Serbian site copy stays Ekavian',()=>{
+ assert.equal(ekavica('Sljedeći mjesec • VRIJEME | Time'), 'Sledeći mesec • VREME | Time')
+ for(const dir of ['apps','packages','workers']){
+  for(const name of readdirSync(dir)){
+   if(name==='ekavica.ts')continue
+   const file=dir+'/'+name
+   const copy=readFileSync(file,'utf8').replaceAll('\\n',' ')
+   assert.ok(copy===ekavica(copy),file+' mora da koristi ekavicu')
+  }
+ }
+})

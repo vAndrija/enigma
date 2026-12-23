@@ -39,3 +39,7 @@ Case desk has five short missions. DUO uses complementary clues derived from a s
 For higher traffic, measure D1 rows read by rankings and replace full aggregations with materialized standings. The index page is served by Worker code and counts toward requests. No subscription, automatic scaling of plan, or payment integration is configured.
 
 Authenticated 1v1 duels use a separate key prefix in salons and expire after 24 hours. The two contestants start independently, play the same five puzzles and break ties by elapsed time. Start is explicit. Scores are casual and do not affect Elo or XP. Refresh to see the other result. The most recent duel link is stored in the browser.
+
+## Jezik sajta
+
+Sav tekst na srpskom pišemo latinicom i ekavicom. Ovo važi za interfejs, opise igara, uputstva, priče, tragove, poruke o greškama i administraciju. Engleski prevod ostaje zaseban. Za nove oblike dopuni rečnik u packages/ekavica.ts i pokreni npm test.

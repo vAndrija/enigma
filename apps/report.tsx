@@ -16,7 +16,7 @@ export function Report({page,en}:{page:string,en:boolean}){
  else if(res.status===401)M(t('Prijavi se na vrhu stranice.','Sign in above.'))
  else if(res.status===409)M(t('Već si prijavio problem u ovoj igri danas.','Already reported today.'))
  else throw Error()
- }catch{M(t('Slanje nije uspjelo.','Could not send report.'))}finally{B(false)}
+ }catch{M(t('Slanje nije uspelo.','Could not send report.'))}finally{B(false)}
  }}>
  <select name="issue" aria-label={t('Razlog','Reason')}>{['Greška u igri|Bug','Nelogičan trag|Inconsistent clue','Preteško|Too hard','Prelako|Too easy','Prikaz|Layout'].map((s,i)=><option key={s} value={i}>{s.split('|')[+en]}</option>)}</select>
  <textarea name="note" required maxLength={450} minLength={5} aria-label={t('Opis','Description')} placeholder={t('Koji zadatak? Šta se desilo?','Which task? What happened?')}/>

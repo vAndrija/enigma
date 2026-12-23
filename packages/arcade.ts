@@ -1,8 +1,8 @@
 export const groups=['Signali|Signals','Prostor|Space','Istraga|Investigation','Opažanje|Observation']
 export const titles=[
  'Noćna depeša|Night dispatch','Radio impulsi|Radio pulses','Koordinate|Coordinates','Klavir|Piano','Semafor|Semaphore','Probušeni list|Punched sheet',
- 'Svjetionik|Lighthouse','Skakač|Knight','Laserski hodnik|Laser hall','Sklopljena mapa|Folded map','Otoci|Islands','Skriveni izlaz|Hidden exit',
- 'Otisci|Fingerprints','Nijemi svjedok|Silent witness','Rezervacije|Reservations','Porodično stablo|Family tree','Domine|Dominoes','Čuvar tajne|Keeper',
+ 'Svetionik|Lighthouse','Skakač|Knight','Laserski hodnik|Laser hall','Sklopljena mapa|Folded map','Ostrva|Islands','Skriveni izlaz|Hidden exit',
+ 'Otisci|Fingerprints','Nemi svedok|Silent witness','Rezervacije|Reservations','Porodično stablo|Family tree','Domine|Dominoes','Čuvar tajne|Keeper',
  'Negativ|Negative','Dvostruka ekspozicija|Double exposure','Presavijeni film|Film strip','Neparni pečat|Odd stamp','Nestali prozor|Missing window','Pokidana traka|Broken tape'
 ]
 export function puzzle(id:number,level:number,en=false){
@@ -18,7 +18,7 @@ export function puzzle(id:number,level:number,en=false){
  const letters=mix([...'KLMNPRSTUVZ']).slice(0,size)
  const people=mix(['Vuk','Una','Teo','Iva','Leo','Ana','Mila','Pavle','Lana']).slice(0,size)
  const order=mix(seq)
- const fromLeft=t('Čitaj slijeva nadesno.','Read left to right.')
+ const fromLeft=t('Čitaj sleva nadesno.','Read left to right.')
  function make(task:string,data:string,items:string[],keys:number[],hint:string,cols=0,unordered=false){
  const indices=cols?range(items.length):mix(range(items.length))
  return {task,data,options:indices.map(i=>items[i]),keys:keys.map(k=>indices.indexOf(k)),hint,cols,unordered}
@@ -39,7 +39,7 @@ export function puzzle(id:number,level:number,en=false){
  case 1:return signal(mix(['• —','— •','• •','— —','• — •','— • —','• • —','— — •']).slice(0,size))
  case 2:{
  const keys=positions.slice(0,size)
- return make(t('Kolone su A, B, C… slijeva. Redovi su 1, 2, 3… odozgo. Dodirni koordinate redom.','Columns run A, B, C… from the left. Rows run 1, 2, 3… from the top. Tap in order.'),keys.map(coord).join(' → '),blank,keys,t('A1 je gore lijevo.','A1 is top left.'),side)
+ return make(t('Kolone su A, B, C… sleva. Redovi su 1, 2, 3… odozgo. Dodirni koordinate redom.','Columns run A, B, C… from the left. Rows run 1, 2, 3… from the top. Tap in order.'),keys.map(coord).join(' → '),blank,keys,t('A1 je gore levo.','A1 is top left.'),side)
  }
  case 3:{
  const notes=['DO','RE','MI','FA','SOL','LA'].slice(0,size)
@@ -58,7 +58,7 @@ export function puzzle(id:number,level:number,en=false){
  const walls=positions.slice(1,1+size).filter(i=>!near(i,origin))
  const keys:number[]=[]
  for(const step of [-1,1,-side,side])for(let j=origin+step;all.includes(j)&&near(j,j-step)&&!walls.includes(j);j+=step)keys.push(j)
- return make(t('Označi sva polja do kojih dopire svjetlost ☀. Svijetli pravo u četiri smjera. Zid ■ zaustavlja svjetlost. Izostavi izvor i zidove.','Mark every cell lit by ☀ in four straight directions. Walls ■ block light. Exclude walls and source.'),'',all.map(i=>i===origin?'☀':walls.includes(i)?'■':'·'),keys,gridHint(keys[0]),side,true)
+ return make(t('Označi sva polja do kojih dopire svetlost ☀. Svetli pravo u četiri smera. Zid ■ zaustavlja svetlost. Izostavi izvor i zidove.','Mark every cell lit by ☀ in four straight directions. Walls ■ block light. Exclude walls and source.'),'',all.map(i=>i===origin?'☀':walls.includes(i)?'■':'·'),keys,gridHint(keys[0]),side,true)
  }
  case 7:{
  const keys=all.filter(i=>Math.abs((x(i)-x(origin))*(y(i)-y(origin)))===2)
@@ -76,18 +76,18 @@ export function puzzle(id:number,level:number,en=false){
  if(!all.includes(j+dir)||!near(j,j+dir))break
  j+=dir
  }
- return make(t('Zrak ulazi slijeva → u red ','A ray enters from the left → into row ')+(y(start)+1)+t(' (broji odozgo). Kosa ogledala ga skreću. Dodirni posljednje polje prije izlaza.',' (from top). Mirrors turn the beam. Tap its last square before exit.'),'',cells,[j],t('Kad ideš →, ╱ skreće gore, a ╲ dolje.','Moving →, ╱ turns up and ╲ down.'),side)
+ return make(t('Zrak ulazi sleva → u red ','A ray enters from the left → into row ')+(y(start)+1)+t(' (broji odozgo). Kosa ogledala ga skreću. Dodirni poslednje polje pre izlaza.',' (from top). Mirrors turn the beam. Tap its last square before exit.'),'',cells,[j],t('Kad ideš →, ╱ skreće gore, a ╲ dole.','Moving →, ╱ turns up and ╲ down.'),side)
  }
  case 9:{
  const a=rand(2),b=level>4
  const keys=all.filter(i=>(x(i)===x(origin)||((b||a===0)&&x(i)===side-1-x(origin)))&&(y(i)===y(origin)||((b||a===1)&&y(i)===side-1-y(origin))))
- return make(t('List je presavijen ','Fold the sheet ')+(b?t('po obje središnje ose','along both centre lines'):a?t('po vodoravnoj sredini','along the horizontal centre'):t('po uspravnoj sredini','along the vertical centre'))+t('. Rupa ● prolazi kroz sve slojeve. Označi sve rupe na otvorenom listu, uključujući ●.','. The punch ● goes through every layer. Mark all holes when unfolded, including ●.'),'',all.map(i=>i===origin?'●':'·'),keys,t('Preslikaj tačku kao u ogledalu.','Reflect the point across each fold.'),side,true)
+ return make(t('List je presavijen ','Fold the sheet ')+(b?t('po obe središnje ose','along both centre lines'):a?t('po vodoravnoj sredini','along the horizontal centre'):t('po uspravnoj sredini','along the vertical centre'))+t('. Rupa ● prolazi kroz sve slojeve. Označi sve rupe na otvorenom listu, uključujući ●.','. The punch ● goes through every layer. Mark all holes when unfolded, including ●.'),'',all.map(i=>i===origin?'●':'·'),keys,t('Preslikaj tačku kao u ogledalu.','Reflect the point across each fold.'),side,true)
  }
  case 10:{
  const land=[origin,positions.find(i=>near(origin,i))!]
  for(let j=1;j<size;j++)land.push(mix(all.filter(i=>!land.includes(i)&&land.some(k=>near(i,k))))[0])
  const islands=positions.filter(i=>!land.includes(i)&&!land.some(j=>near(i,j))).slice(0,size)
- return make(t('Označi cijelo ostrvo na kojem je zvijezda ★. Kopno ■ se spaja preko stranica, nikad dijagonalno. Uključi zvijezdu.','Mark the entire island containing ★, including the star. Land ■ connects by sides only.'),'',all.map(i=>i===origin?'★':land.includes(i)||islands.includes(i)?'■':'·'),land,t('Tačke su voda.','Dots are water.'),side,true)
+ return make(t('Označi celo ostrvo na kojem je zvezda ★. Kopno ■ se spaja preko stranica, nikad dijagonalno. Uključi zvezdu.','Mark the entire island containing ★, including the star. Land ■ connects by sides only.'),'',all.map(i=>i===origin?'★':land.includes(i)||islands.includes(i)?'■':'·'),land,t('Tačke su voda.','Dots are water.'),side,true)
  }
  case 11:{
  const walk=[origin]
@@ -101,12 +101,12 @@ export function puzzle(id:number,level:number,en=false){
  case 12:{
  const prints=seq.map(j=>seq.map(k=>marks[(k+j)%size]))
  const target=order[0],slots=mix(seq).slice(0,2)
- return make(t('Samo dva mjesta na otisku su čitljiva. Koji uzorak odgovara?','Only two positions are legible. Which print matches?'),seq.map(k=>slots.includes(k)?prints[target][k]:'?').join(' '),prints.map(a=>a.join(' ')),[target],t('Poredi iste pozicije.','Compare corresponding positions.'))
+ return make(t('Samo dva mesta na otisku su čitljiva. Koji uzorak odgovara?','Only two positions are legible. Which print matches?'),seq.map(k=>slots.includes(k)?prints[target][k]:'?').join(' '),prints.map(a=>a.join(' ')),[target],t('Poredi iste pozicije.','Compare corresponding positions.'))
  }
  case 13:{
  const who=order[0],other=order[1]
  const lines=seq.filter(i=>i!==who).map(i=>people[i]+' → '+people[i===other?who:other])
- return make(t('Svaka strelica vodi od svjedoka do osobe koju optužuje. Samo jedna osoba nije dala iskaz. Ko?','Each arrow points from a witness to the person they accuse. Who never testified?'),mix(lines).join('\n'),people,[who],t('Gledaj samo lijevu kolonu.','Look only at the left column.'))
+ return make(t('Svaka strelica vodi od svedoka do osobe koju optužuje. Samo jedna osoba nije dala iskaz. Ko?','Each arrow points from a witness to the person they accuse. Who never testified?'),mix(lines).join('\n'),people,[who],t('Gledaj samo levu kolonu.','Look only at the left column.'))
  }
  case 14:{
  const occupants=seq.slice()
@@ -118,19 +118,19 @@ export function puzzle(id:number,level:number,en=false){
  })
  const target=order[0]
  const cards=seq.map(i=>people[i]+' · '+marks[i])
- return make(t('Svako ima svoj znak. Putnici mijenjaju mjesta redom odozgo. Ko sada ima traženi znak?','Each seat has a symbol. Apply the seat swaps from top to bottom. Who now has the target symbol?'),mix(cards).join('\n')+'\n\n'+swaps.join('\n')+'\n?   →   '+marks[target],people,[occupants[target]],t('Znak ostaje na mjestu.','Symbols stay with seats.'))
+ return make(t('Svako ima svoj znak. Putnici menjaju mesta redom odozgo. Ko sada ima traženi znak?','Each seat has a symbol. Apply the seat swaps from top to bottom. Who now has the target symbol?'),mix(cards).join('\n')+'\n\n'+swaps.join('\n')+'\n?   →   '+marks[target],people,[occupants[target]],t('Znak ostaje na mestu.','Symbols stay with seats.'))
  }
  case 15:{
  const lines=seq.slice(1).map(i=>people[i-1]+' → '+people[i])
  const j=rand(size-2)
- return make(t('Strelica vodi od roditelja do djeteta. Ko je roditelj roditelja osobe ','Arrows lead from parent to child. Who is the grandparent of ')+people[j+2]+'?',mix(lines).join('\n'),people,[j],t('Prati dvije strelice unazad.','Go backwards two arrows.'))
+ return make(t('Strelica vodi od roditelja do deteta. Ko je roditelj roditelja osobe ','Arrows lead from parent to child. Who is the grandparent of ')+people[j+2]+'?',mix(lines).join('\n'),people,[j],t('Prati dve strelice unazad.','Go backwards two arrows.'))
  }
  case 16:{
  const chain=marks.concat('✿')
  const broken=1+rand(size-2)
  const line=seq.map(i=>i===broken?'[ ? ]':chain[i]+'│'+chain[i+1])
  const options=seq.map(i=>chain[i]+'│'+chain[i+1])
- return make(t('Dodirni domino koji popunjava prazninu. Znakovi na dodiru moraju biti isti. Nema okretanja.','Choose the missing domino. Touching ends must match. No flipping.'),line.join('  '),options,[broken],t('Pogledaj oba susjeda.','Check both neighbours.'))
+ return make(t('Dodirni domino koji popunjava prazninu. Znakovi na dodiru moraju biti isti. Nema okretanja.','Choose the missing domino. Touching ends must match. No flipping.'),line.join('  '),options,[broken],t('Pogledaj oba suseda.','Check both neighbours.'))
  }
  case 17:{
  const forbidden=mix(seq).slice(1)
@@ -157,7 +157,7 @@ export function puzzle(id:number,level:number,en=false){
  if(j)[copy[j],copy[j-1]]=[copy[j-1],copy[j]]
  return copy.join(' ')
  })
- return make(t('Dio filma desno od reza │ prikazan je unazad. Koji je pravi redoslijed?','The film after the cut │ is backwards. Which is the original sequence?'),row.slice(0,cut).join(' ')+' │ '+row.slice(cut).join(' '),rows,[0],t('Lijevi dio ostaje isti.','The left section stays unchanged.'))
+ return make(t('Deo filma desno od reza │ prikazan je unazad. Koji je pravi redosled?','The film after the cut │ is backwards. Which is the original sequence?'),row.slice(0,cut).join(' ')+' │ '+row.slice(cut).join(' '),rows,[0],t('Levi deo ostaje isti.','The left section stays unchanged.'))
  }
  case 21:{
  const odd=order[0]
@@ -175,11 +175,11 @@ export function puzzle(id:number,level:number,en=false){
  const a=(row+j+1)%side,b=(col+j+1)%side
  keys.push(a*side+b)
  }
- return make(t('Ugasili su se cijeli red i cijela kolona, uz nekoliko pojedinačnih polja. Dodirni njihovo ukrštanje.','A whole row, column and a few isolated lights went dark. Tap the intersection.'),'',all.map(i=>keys.includes(i)?'○':'●'),[row*side+col],t('○ je ugašeno.','○ is dark.'),side)
+ return make(t('Ugasili su se ceo red i cela kolona, uz nekoliko pojedinačnih polja. Dodirni njihovo ukrštanje.','A whole row, column and a few isolated lights went dark. Tap the intersection.'),'',all.map(i=>keys.includes(i)?'○':'●'),[row*side+col],t('○ je ugašeno.','○ is dark.'),side)
  }
  default:{
  const slices=seq.map(j=>marks.slice(j).concat(marks.slice(0,j)).slice(0,3).join(' '))
- return make(t('U svakom kadru traka klizi jedno mjesto ulijevo. Složi kadrove redom od prikazanog.','The strip moves one place left per frame. Arrange the frames starting with the one shown.'),slices[0],slices,seq,t('Zadnja dva znaka prelaze na početak sljedećeg kadra.','The last two symbols start the next frame.'))
+ return make(t('U svakom kadru traka klizi jedno mesto ulevo. Složi kadrove redom od prikazanog.','The strip moves one place left per frame. Arrange the frames starting with the one shown.'),slices[0],slices,seq,t('Zadnja dva znaka prelaze na početak sledećeg kadra.','The last two symbols start the next frame.'))
  }
  }
 }

@@ -27,12 +27,12 @@ export function Flash({en}:{en:boolean}){
  try{await navigator.clipboard.writeText(link);M(t('Link kopiran','Link copied'))}catch{M(link)}
  }
  return <div id="sprint" className="flash">
- <button className="openFlash" disabled={running} onClick={()=>O(!open)}><small>60 SEC　 /　{t('IZAZOV','CHALLENGE')}</small><em>{t('Lažna karta','Fake ticket')} {open?'↑':'↓'}</em></button>
+ <button className="openFlash" disabled={running} onClick={()=>O(!open)}><small>60 s　 /　{t('IZAZOV','CHALLENGE')}</small><em>{t('Lažna karta','Fake ticket')} {open?'↑':'↓'}</em></button>
  {open&&<>
- <p>{t('Dodirni kartu čiji broj odudara. Svaki pogodak vrijedi bod, svaka greška oduzima bod.','Tap the odd ticket. Gain one point per hit and lose one per mistake.')}</p>
+ <p>{t('Dodirni kartu čiji broj odudara. Svaki pogodak vredi bod, svaka greška oduzima bod.','Tap the odd ticket. Gain one point per hit and lose one per mistake.')}</p>
  <aside>{date}<span>{t('Rekord','Best')} · {localStorage[key]||0}</span></aside>
  {hash&&<p>{t('Cilj prijatelja','Friend’s target')} · {Number(hash[2])}</p>}
- {running?<><progress aria-label="Timer" max={60} value={time}/><aside>{time} s<span>{score} pts　/　{errors} ✕</span></aside>
+ {running?<><progress aria-label={en?"Timer":"Tajmer"} max={60} value={time}/><aside>{time} s<span>{score} pts　/　{errors} ✕</span></aside>
  <div className="tiles" style={{gridTemplateColumns:'repeat('+size+',1fr)'}}>
  {Array.from({length:size*size},(_,j)=><button key={j} onClick={()=>{
  if(performance.now()>=end)return

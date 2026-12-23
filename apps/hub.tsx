@@ -19,10 +19,10 @@ export function Hub({en,refresh}:{en:boolean,refresh:string}){
  const r=await fetch('/hub',{method:'POST',headers:{'x-game':'1'},body:JSON.stringify(b)})
  if(!r.ok)throw Error()
  U(x=>x+1)
- }catch{F(t('Provjeri oznaku ili prijavu.','Check the tag or sign in.'))}
+ }catch{F(t('Proveri oznaku ili prijavu.','Check the tag or sign in.'))}
  }
  const a=me?.agent
- const badges=t('Prvi trag|Savršena misija|Tri dana|7 dokaza|10 bez pomoći|Cijeli mjesec|Detektiv|U paru','First clue|Perfect run|Three days|7 clues|10 unaided|Full month|Detective|Partner').split('|')
+ const badges=t('Prvi trag|Savršena misija|Tri dana|7 dokaza|10 bez pomoći|Ceo mesec|Detektiv|U paru','First clue|Perfect run|Three days|7 clues|10 unaided|Full month|Detective|Partner').split('|')
  return <>
  <Leagues en={en} signed={!!a}/>
  <div className="playerRail"><div className="railpanel leftpane">
@@ -32,7 +32,7 @@ export function Hub({en,refresh}:{en:boolean,refresh:string}){
  <details><summary>{t('Aktivnost i bedževi','Activity & badges')}</summary>
  <p>{t('Dnevne misije · 28 dana','Daily missions · 28 days')}</p><div className="heat">{me?.days.map((v:any)=><i key={v.date} title={v.date} className={v.played?'yes':''}/>)}</div>
  {badges.map((b,i)=><p key={i} style={{opacity:me?.badges[i]?1:.55}}>{me?.badges[i]?'✦':'○'}　{b}</p>)}
- <small>{t('POSLJEDNJE PARTIJE','RECENT RUNS')}</small>
+ <small>{t('POSLEDNJE PARTIJE','RECENT RUNS')}</small>
  {me?.history.map((r:any)=><aside key={r.game}>{r.game}<span>{r.score} XP</span></aside>)}
  </details>
  {a&&<details><summary>{t('Avatar i vidljivost','Avatar & visibility')}</summary><div className="avatars">{icons.map((x,i)=><button key={x} aria-pressed={i===a.avatar} onClick={()=>save({avatar:i,listed:!!a.listed})}>{x}</button>)}</div>
@@ -46,7 +46,7 @@ export function Hub({en,refresh}:{en:boolean,refresh:string}){
  {a?<><p>{t('Tvoja oznaka','Your tag')} <code>{a.tag}</code></p>
  <form onSubmit={e=>{e.preventDefault();save({tag:new FormData(e.currentTarget).get('tag')})}}><input name="tag" required maxLength={8} placeholder={t('Oznaka','Tag')}/><button>+</button></form>
  {me.friends.map((f:any)=><aside key={f.tag}>{f.nickname}<button onClick={()=>save({tag:f.tag,remove:true})}>×</button></aside>)}<p>{t('Pratiš javne rezultate. Lista prijatelja pokriva 7 dana.','You follow public scores. Friends shows 7 days.')}</p></>:<p>{t('Prijavi se za praćenje prijatelja.','Sign in to follow friends.')}</p>}</details>
- <details><summary>{t('Kako do XP-a?','How to earn XP')}</summary><p>{t('Dnevne misije donose osvojene bodove. Svaki mjesečni trag, rasplet i završeni dosije donose po 100 XP. Trening je van konkurencije.','Daily runs earn their score. Monthly clues, finales and solved files earn 100 XP each. Practice is unranked.')}</p></details>
+ <details><summary>{t('Kako do XP-a?','How to earn XP')}</summary><p>{t('Dnevne misije donose osvojene bodove. Svaki mesečni trag, rasplet i završeni dosije donose po 100 XP. Trening je van konkurencije.','Daily runs earn their score. Monthly clues, finales and solved files earn 100 XP each. Practice is unranked.')}</p></details>
  </div></div></>
 }
 export function Express(){

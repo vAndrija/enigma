@@ -43,7 +43,7 @@ export function Arcade({en,back}:{en:boolean,back:()=>void}){
  {!p?<Workshop en={en} kind={id-24} level={level} finish={()=>{localStorage['signal'+id]=Math.max(saved(id),level);R('won')}} next={()=>open(id,level+1)} back={()=>open(-1)}/>:<>
  <p>{p.task}</p>
  {p.data&&<div className="transmission">{p.data}</div>}
- <div className="pickStatus">{p.keys.length===1?t('Odaberi jedan odgovor','Choose one'):p.unordered?t('Redoslijed nije bitan','Any order'):t('Odaberi redom','Select in order')} · {sel.length}/{p.keys.length}</div>
+ <div className="pickStatus">{p.keys.length===1?t('Odaberi jedan odgovor','Choose one'):p.unordered?t('Redosled nije bitan','Any order'):t('Odaberi redom','Select in order')} · {sel.length}/{p.keys.length}</div>
  <div className={p.cols?'cellField':'symbolField'} style={p.cols?{gridTemplateColumns:'repeat('+p.cols+',minmax(0,1fr))'}:{}}>
  {p.options.map((x,i)=>{
  const index=sel.indexOf(i)
@@ -52,9 +52,9 @@ export function Arcade({en,back}:{en:boolean,back:()=>void}){
  R('')
  }}>{x}{index!==-1&&!p.unordered&&p.keys.length>1&&<sup>{index+1}</sup>}</button>
  })}</div>
- <output role="status">{won?t('✓ Riješeno!','✓ Solved!'):result?t('Pokušaj ponovo.','Try again.'):hint?p.hint:''}</output>
- {won?<>{level<10?<button className="verifySignal" onClick={()=>open(id,level+1)}>{t('Sljedeći nivo','Next level')} →</button>:<><p>🔒 {t('Nivo 11','Level 11')} · ENIGMA+</p><button className="verifySignal" onClick={()=>open(-1)}>{t('Izaberi drugu igru','Choose another game')}</button></>}</>:
- <><button className="verifySignal" disabled={sel.length!==p.keys.length} onClick={check}>{t('Provjeri','Check')} →</button>
+ <output role="status">{won?t('✓ Rešeno!','✓ Solved!'):result?t('Pokušaj ponovo.','Try again.'):hint?p.hint:''}</output>
+ {won?<>{level<10?<button className="verifySignal" onClick={()=>open(id,level+1)}>{t('Sledeći nivo','Next level')} →</button>:<><p>🔒 {t('Nivo 11','Level 11')} · ENIGMA+</p><button className="verifySignal" onClick={()=>open(-1)}>{t('Izaberi drugu igru','Choose another game')}</button></>}</>:
+ <><button className="verifySignal" disabled={sel.length!==p.keys.length} onClick={check}>{t('Proveri','Check')} →</button>
  <div className="helpers"><button onClick={()=>{S([]);R('')}}>↺ {t('Poništi','Reset')}</button><button onClick={()=>{R('');H(!hint)}}>{hint?t('Sakrij trag','Hide hint'):t('Daj trag','Show hint')}</button></div></>}
  </>}
  </div>}

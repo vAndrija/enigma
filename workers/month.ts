@@ -1,3 +1,4 @@
+import {ekavica} from '../packages/ekavica.ts'
 import {episode} from '../packages/seasons.ts'
 import {player,auth} from './auth.ts'
 import {Hono} from 'hono'
@@ -25,7 +26,7 @@ month.post('/',async c=>{
  }
  const legacy=m==='2026-12'
  const script=legacy?null:await db.prepare('SELECT doc FROM editions WHERE month=? AND approved=1').bind(m).first<string>('doc')
- const file=legacy?{...dossier(m,seed,!!b.en),intro:null,labels:null}:episode(m,seed,!!b.en,script?JSON.parse(script):undefined)
+ const file=legacy?{...dossier(m,seed,!!b.en),intro:null,labels:null}:episode(m,seed,!!b.en,script?JSON.parse(ekavica(script)):undefined)
  const {title,groups,pieces,answer,ending,intro,labels}=file
  const read=async()=>new Set((await db.prepare('SELECT game FROM runs WHERE player=? AND game LIKE ?').bind(id,key+':%').all<{game:string}>()).results.map(r=>Number(r.game.split(':')[1])))
  const done=await read()

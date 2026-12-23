@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 export const games:Record<string,string[]> = {
- train:['Posljednji voz','The last train','M6 17V6Q6 3 12 3T18 6V17H6ZM6 11H18M12 5V11M9 14H9.1M15 14H15.1M9 17L5 21M15 17L19 21'],
- month:['Mjesečna misterija','Monthly mystery','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
+ train:['Poslednji voz','The last train','M6 17V6Q6 3 12 3T18 6V17H6ZM6 11H18M12 5V11M9 14H9.1M15 14H15.1M9 17L5 21M15 17L19 21'],
+ month:['Mesečna misterija','Monthly mystery','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
  studio:['Istražni sto','Case desk','M3 19V5H10L12 8H21V19ZM3 11H21'],
  news:['Kratke istrage','Short cases','M16 10A6 6 0 1 1 4 10A6 6 0 1 1 16 10M14 14L21 21M8 10L10 12L13 8'],
  escape:['Čekaonica','Waiting room','M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
@@ -12,7 +12,7 @@ export const games:Record<string,string[]> = {
  party:['Saboter','Saboteur','M2 6Q12 10 22 6V11Q21 22 12 16Q3 22 2 11ZM6 11L9 12M15 12L18 11'],
  relay:['Protokol 17','Protocol 17','M12 11V21M8 16Q4 11 8 6M16 16Q20 11 16 6M5 19Q-2 11 5 3M19 3Q26 11 19 19'],
  duel:['Dvoboj','Duel','M3 3L7 4L20 20M14 19L19 14M3 3L4 7L9 12M14 9L20 3L21 7L16 12M4 20L10 14M5 14L10 19'],
- cup:['Sedmični turnir','Weekly cup','M7 4H17V10A5 5 0 0 1 7 10ZM7 6H3Q3 12 8 12M17 6H21Q21 12 16 12M12 15V20M7 21H17']
+ cup:['Nedeljni turnir','Weekly cup','M7 4H17V10A5 5 0 0 1 7 10ZM7 6H3Q3 12 8 12M17 6H21Q21 12 16 12M12 15V20M7 21H17']
 }
 const captions:Record<string,string[]>={
  train:['Pet povezanih zagonetki','Five connected puzzles'],
@@ -21,11 +21,11 @@ const captions:Record<string,string[]>={
  duel:['Izazovi prijatelja na dvoboj','Challenge a friend'],
  month:['Novi trag svakog dana','A new clue every day'],
  sprint:['Uoči razliku za 60 sekundi','Spot the odd ticket in 60s'],
- cup:['Jedan pokušaj sedmično','One attempt per week'],
+ cup:['Jedan pokušaj nedeljno','One attempt per week'],
  escape:['Pronađi izlaz iz čekaonice','Find a way out'],
- duo:['Dva igrača, dvije epohe','Two players, two eras'],
+ duo:['Dva igrača, dve epohe','Two players, two eras'],
  relay:['Zajednička misija svih igrača','A community mission'],
- lab:['Krijesnice, Signal i još četiri igre','Fireflies, Signal and four more'],
+ lab:['Svici, Signal i još četiri igre','Fireflies, Signal and four more'],
  news:['Otkrij ko laže','Find out who is lying'],
  party:['Pronađi uljeza u grupi','Find the impostor']
 }
@@ -93,7 +93,7 @@ export function Library({en,go,full=false}:Omit<Props,'page'>&{full?:boolean}){
  return <div className="tile" key={id}><button className="gameOpen" data-id={id} onClick={()=>go(id)}><Cover id={id}/><span>{games[id][+en]}<Icon id="arrow"/></span><em>{captions[id][+en]}</em></button>
  <button className="star" aria-label={(en?'Favorite ':'Omiljeno ')+games[id][+en]} aria-pressed={liked} onClick={()=>{const next=liked?stars.filter(x=>x!==id):[...stars,id];S(next);try{localStorage.enigmaStars=JSON.stringify(next)}catch{}}}><Icon id="heart" fill={liked}/></button></div>
  })}</div>
- {!filtered.length&&<p role="status">{group===4&&!stars.length?(en?'Select a heart to save a game on this device.':'Označi igru srcem da je sačuvaš na ovom uređaju.'):(en?'No matches. Try another search or category.':'Nema rezultata. Promijeni pretragu ili kategoriju.')}</p>}
+ {!filtered.length&&<p role="status">{group===4&&!stars.length?(en?'Select a heart to save a game on this device.':'Označi igru srcem da je sačuvaš na ovom uređaju.'):(en?'No matches. Try another search or category.':'Nema rezultata. Promeni pretragu ili kategoriju.')}</p>}
  </div>
 }
 export function GameTitle({id,children}:{id:string,children:React.ReactNode}){

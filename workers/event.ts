@@ -32,8 +32,8 @@ event.post('/',async c=>{
  const total=rows.length,mine=rows.filter(r=>r.me).length
  const next=puzzles[[0,1,3][mine]]
  const messages=[
- ['Ispod|starog|mosta|čeka|brod|sa|tri|plava|svjetla.','Under|the old|bridge|a boat|waits|with|three|blue|lights.'],
- ['Na|dnu|kofera|skrivena|je|karta|za|posljednji|voz.','At|the bottom|of the case|lies|a ticket|for|the|last|train.'],
+ ['Ispod|starog|mosta|čeka|brod|sa|tri|plava|svetla.','Under|the old|bridge|a boat|waits|with|three|blue|lights.'],
+ ['Na|dnu|kofera|skrivena|je|karta|za|poslednji|voz.','At|the bottom|of the case|lies|a ticket|for|the|last|train.'],
  ['Na|zidu|iza|sata|ostao|je|otisak|zlatnog|ključa.','On|the wall|behind|the clock|lies|the imprint|of a|golden|key.']]
  const pieces=messages[cycle%3][+!!b.en].split('|').slice(0,total)
  return c.json({pieces,total,mine,cycle,end:(cycle+1)*duration,wrong,task:next?{name:next.name,task:next.task,data:next.data}:null})

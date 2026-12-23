@@ -11,13 +11,13 @@ export function Speed({level,en,run,now}:{level:Level,en:boolean,run?:any,now:nu
  const stats=run?.stats
  if(run?.finished)return <section className="speedResult">
  <strong>{run.base} + {run.speed} {t('za brzinu','for speed')} = {run.score}</strong>
- <p>{t('Vrijeme','Time')} · {clock(ms)}</p>
+ <p>{t('Vreme','Time')} · {clock(ms)}</p>
  {stats&&<><p>{stats.record?t('★ Novi lični rekord','★ New personal best'):t('Lični rekord','Personal best')} · {clock(stats.best)}</p>
- {stats.n>0?<><p>{t('Prosjek ostalih','Others’ average')} ({stats.n}) · {clock(stats.average)}</p>
+ {stats.n>0?<><p>{t('Prosek ostalih','Others’ average')} ({stats.n}) · {clock(stats.average)}</p>
  <strong>{en?'Faster than '+stats.faster+'% of other players':'Brži si od '+stats.faster+'% ostalih igrača'}</strong></>:stats.n===0?<p>{t('Još nema drugih rezultata za ovaj izazov.','No other times for this challenge yet.')}</p>:null}</>}
  </section>
  const points=bonus(level,Math.max(0,ms))
  return <details className="speedInfo"><summary>{t('Vremenski bonus','Time bonus')} · {run?'+':t('do +','up to +')}{points}</summary>
- <p>{t('Računa se po završetku, uključujući pauze. Poslije posljednjeg praga nema bonusa.','Awarded at completion, including breaks. No bonus after the final cutoff.')}</p>
+ <p>{t('Računa se po završetku, uključujući pauze. Posle poslednjeg praga nema bonusa.','Awarded at completion, including breaks. No bonus after the final cutoff.')}</p>
  {bands(level).map(b=><div key={b.limit}><span>≤ {clock(b.limit)}</span><b>+{b.points}</b></div>)}</details>
 }

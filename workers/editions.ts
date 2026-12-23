@@ -47,6 +47,6 @@ export async function autoEdition(env:Env){
  if(!m)return
  const n=await env.DB.prepare('SELECT calls FROM ai_usage WHERE date=?').bind(new Date().toISOString().slice(0,10)).first<number>('calls')
  if((n||0)>38)return
- const themes=['prazno pozorište','plutajuća biblioteka','izgubljena partitura','stanica u oblacima','stara pošta','zaboravljena opservatorija','napušteni hotel','sjenka na fresci','nestali vajar','stari sajam','poruka u ledu','tajna staklenika']
+ const themes=['prazno pozorište','plutajuća biblioteka','izgubljena partitura','stanica u oblacima','stara pošta','zaboravljena opservatorija','napušteni hotel','senka na fresci','nestali vajar','stari sajam','poruka u ledu','tajna staklenika']
  await saveEdition(env,m,await writeEdition(env,themes[Number(m.slice(5))-1]),'')
 }
