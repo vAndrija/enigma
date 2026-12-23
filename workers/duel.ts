@@ -25,7 +25,7 @@ duel.post('/',async c=>{
  if(!row)return c.text('',404)
  match=JSON.parse(row.doc);revision=row.rev
  }
- const tier=levelOf(match.level,match.hard)
+ const tier=match.level??levelOf(undefined,match.hard)
  let me=match.seats.find(s=>s.id===u.id)
  if(!me&&match.seats.length>1)return c.text('',403)
  let write=false

@@ -59,7 +59,7 @@ app.get('/cup',async c=>{
 app.get('/status',async c=>{
  c.header('Cache-Control','no-store')
  const id=await player(c),date=day()
- const rows=id?await c.env.DB.prepare('SELECT game,rev,finished FROM runs WHERE player=? AND game IN (?,?,?,?,?,?,?,?)').bind(id,...levels.flatMap(l=>[prefix(l)+date,prefix(l)+'practice'])).all<{game:string,rev:number,finished:number|null}>():null
+ const rows=id?await c.env.DB.prepare('SELECT game,rev,finished FROM runs WHERE player=? AND game IN (?,?,?,?)').bind(id,...levels.flatMap(l=>[prefix(l)+date,prefix(l)+'practice'])).all<{game:string,rev:number,finished:number|null}>():null
  return c.json({date,games:Object.fromEntries((rows?.results??[]).map(r=>[r.game,r.finished?'done':r.rev?'resume':'new']))})
 })
 app.post('/play',async c=>{

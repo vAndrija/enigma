@@ -8,7 +8,7 @@
 .demo output{display:block;color:#ffda94;font-size:14px;line-height:1.45;margin-top:10px}
 .guideSheet .demo+footer{margin-top:14px}
 .desk .middle .intro .chooser,.desk .middle>.chooser{display:flex;gap:9px;flex-direction:column;align-items:start}
-.desk .middle .chooser .mode{display:grid;grid-template-columns:repeat(4,auto);width:fit-content}
+.desk .middle .chooser .mode{display:grid;grid-template-columns:repeat(2,auto);width:fit-content}
 .desk .chooser .mode button:last-child[aria-pressed=true]:not(.rail button):not(fieldset button){background:#80344d}
 .desk .intro .express{object-fit:cover}
 .desk .middle .gameTitle{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:#151a31;border-radius:16px;min-height:136px;margin:14px 0 19px;padding:20px 24px}
@@ -19,7 +19,7 @@
 .desk .middle .studio>button:first-child{padding:5px 0 12px;font-size:14px}
 .desk .middle .studio>p{line-height:1.6}
 .desk .middle .studio:is(.lab,:has(.duelLevels)) select{background:white;border-color:#d6d5ed}
-.desk .studio .duelLevels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;background:#e9e9f4;border-radius:13px}
+.desk .studio .duelLevels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;background:#e9e9f4;border-radius:13px}
 .desk .duelLevels button{font-size:14px;border-radius:9px}
 .desk .duelLevels button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#4b4281;border-radius:9px}
 .desk .missionMeter,.desk .night progress,.desk .flash progress,[data-page=relay] .studio progress{width:100%;height:9px;margin:0 0 18px;accent-color:#b7a6ff}
@@ -66,7 +66,7 @@
  .desk .middle .gameTitle .gameArt{right:-42px}
  .desk .middle article .gameTitle h1,.desk .middle .gameTitle h1{font-size:26px;max-width:64%}
  .desk .middle .intro .chooser nav,.desk .middle .chooser .mode{width:100%}
- .desk .middle .chooser .mode{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .desk .middle .chooser .mode{grid-template-columns:repeat(2,minmax(0,1fr))}
  .desk .middle .intro .chooser nav button,.desk .middle .chooser .mode button,.desk .duelLevels button{font-size:12px;padding:10px 2px}
  .desk .night nav button{font-size:13px;padding:10px 4px}
  .desk .activeRun>div:has(mark){gap:3px}
