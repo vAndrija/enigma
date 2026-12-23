@@ -1,3 +1,4 @@
+import {Journey} from './journey'
 import {Clues} from './clues'
 import {Speed,clock} from './speed'
 import {levelOf,prefix,label,levels,type Level} from '../packages/levels'
@@ -15,6 +16,7 @@ import './style.css'
 import './shell.css'
 import './play.css'
 import './departure.css'
+import './journey.css'
 import {Directory,Icon} from './directory'
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Beleške'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Beleške'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
@@ -72,6 +74,11 @@ function App(){
  fetch('/status',{signal:ctrl.signal}).then(r=>r.json()).then((data:any)=>setStatus(data?.games||{})).catch(()=>{})
  return ()=>ctrl.abort()
  },[tier,page])
+ useEffect(()=>{
+ if(!error)return
+ const timer=setTimeout(()=>F(''),4000)
+ return ()=>clearTimeout(timer)
+ },[error])
  function leave(){S(null);A('');F('')}
  const board=s?.p?.board
  async function play(value?:string){
@@ -80,7 +87,7 @@ function App(){
  try{
  const res=await fetch('/play',{method:'POST',headers:{'x-game':'1','Content-Type':'application/json'},body:JSON.stringify({level:tier,begin:!s,hard,en,value,rev:s?.rev,game:s?.game})})
  if(token!==generation.current)return
- if(res.status===409){leave();return}
+ if(res.status===409){leave();setStatus({});F(t('Izazov je promenjen. Pokreni današnju igru.','The challenge changed. Start today’s game.'));return}
  if(!res.ok)throw Error()
  const next:any=await res.json()
  if(token!==generation.current)return
@@ -96,7 +103,7 @@ function App(){
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr-Latn-RS';localStorage.mode=level;localStorage.lang=en?'en':'sr'},[en,tier])
  useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.step,s?.finished])
  React.useLayoutEffect(()=>{if(s)window.scrollTo({top:0,behavior:"instant"})},[s?.started,s?.step,s?.finished])
- const sec=s?Math.max(0,Math.floor(((s.finished??now+(s.offset||0))-s.started)/1000)):0
+ 
  return <main className="desk" data-page={page} data-playing={!!s} data-level={tier}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
  <div className="middle" key={visit}>{(page!=='train'||s)&&<Guide page={page} en={en}/>}
  {page==='rank'?<Hub en={en} level={tier} choose={H} play={()=>go('train')}/>:page==='admin'?<News en={en} admin/>:page==='duel'?<Duel en={en} level={level} back={library}/>:<>
@@ -112,20 +119,19 @@ function App(){
  </div>
  <div className="platform"><Guide page={page} en={en}/><Speed level={tier} en={en} now={now}/></div>
  </>}
- {s&&<><aside>{s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1500</span></aside><Speed level={tier} en={en} now={now} run={s}/>
- <progress className="missionMeter" aria-label={t('Napredak','Progress')} value={s.step} max={5}/>
+ {s&&<><Journey en={en} run={s} now={now}/><Speed level={tier} en={en} now={now} run={s}/>
  <article className="activeRun" key={s.step}><small>{label(tier,en)}　/　{t('NOĆNI VOZ','NIGHT TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
  <section className={hard?'expert':''}>{board?<Board data={s.p.data} answer={answer} set={A} en={en}/>:s.p.options?<Clues p={s.p} value={answer} set={A} en={en}/>:<pre>{s.p.data}</pre>}</section></>:<><h1 className="celebrate">{t('Sef je otvoren.','Vault opened.')}</h1><p>{t('Pronašao si kartu za noćni voz.','You found a ticket for the night train.')} +{s.score}</p></>}
- <div>{Array.from({length:5},(_,i)=><mark key={i} className={i===s.step?'current':''}><small>0{i+1}</small>{s.past[i]?.length>6?s.past[i][0]+"…"+s.past[i].slice(-1):s.past[i]||'·'}</mark>)}</div>
+ <div className="stubs">{Array.from({length:5},(_,i)=><mark key={i} className={i===s.step?'current':''}><small>0{i+1}</small>{s.past[i]?.length>6?s.past[i][0]+"…"+s.past[i].slice(-1):s.past[i]||'·'}</mark>)}</div>
  {s.p?<>{hard&&<Notes key={s.game+s.started} id={s.game+s.started} en={en}/>}<form onSubmit={e=>{e.preventDefault();if(!busy&&answer)play(answer)}}>{board?<button type="button" onClick={()=>A('')}>{t('Vrati tablu','Reset board')}</button>:s.p.options?null:<input aria-label={t('Odgovor','Answer')} inputMode="numeric" autoComplete="off" maxLength={6} placeholder={t('Tvoj odgovor','Your answer')} value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))}/>}<button disabled={busy||!answer||!!s.p.take&&answer.length!==s.p.take}>{t('Proveri','Submit')} →</button></form>
  {s.p.hint?<p>✳ {s.p.hint}</p>:<button disabled={busy} onClick={()=>play('hint')}>+ {t('Otkrij trag','Reveal hint')} (−50)</button>}</>:<>
  {s.board.length>0&&<h3>{t('Danas • Top 10','Today • Top 10')}</h3>}
  {s.board.map((r:any,i:number)=><aside key={i}>{i+1}. {r.me?t('Ti','You'):r.name||t('Putnik','Traveller')}<span>{r.score}{' · '+clock(r.elapsed)}</span></aside>)}
- <button onClick={()=>navigator.clipboard.writeText('ENIGMA '+(label(tier,en)+' ')+s.date+' • '+s.score+'/1500 · '+clock(s.finished-s.started)+' '+location.origin).then(()=>F(t('Kopirano','Copied'))).catch(()=>F(location.origin))}>{t('Kopiraj rezultat','Copy result')} ↗</button></>}
+ <button className="tune" onClick={()=>navigator.clipboard.writeText('ENIGMA '+(label(tier,en)+' ')+s.date+' • '+s.score+'/1500 · '+clock(s.finished-s.started)+' '+location.origin).then(()=>F(t('Kopirano','Copied'))).catch(()=>F(location.origin))}>{t('Kopiraj rezultat','Copy result')} ↗</button></>}
  </article>
  {<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
  {s?.finished&&<div className="raceLinks"><button onClick={()=>go('duel')}><Icon id="duel"/>{t('Igraj sa društvom','Play together')}</button><button onClick={()=>go('rank')}><Icon id="rank"/>{t('Današnji rezultati','Today’s scores')}</button></div>}
- <p role="status">{error}</p></>}<Report page={page} en={en}/></div></main>
+ {error&&<p className="railToast" role="status">{error}</p>}</>}<Report page={page} en={en}/></div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

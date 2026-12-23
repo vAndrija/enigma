@@ -1,0 +1,68 @@
+/* Night train interior */
+.desk[data-page=rank] .middle{max-width:760px;margin:auto}
+.desk .middle article:is(.activeRun,.groupRide,.dailyScores):not(.intro){
+ --gold:#ffcf8b;--paper:#f9f4ea;
+ background:radial-gradient(ellipse at 95% 0%,#39345580,transparent 53%),linear-gradient(145deg,#1c223c,#14192d);
+ color:var(--paper);border:1px solid #ffffff21;box-shadow:0 24px 60px #070a164d;
+ border-radius:24px;padding:clamp(16px,4vw,40px);overflow-wrap:anywhere;text-align:left
+}
+.desk .middle article:is(.activeRun,.groupRide,.dailyScores) :is(h1,h2){font:750 clamp(29px,4vw,46px)/1.08 Arial;letter-spacing:-.045em;color:#fff6e9;margin:15px 0}
+.desk .middle article:is(.activeRun,.groupRide,.dailyScores) p{font:400 16px/1.54 system-ui;color:#d7daed;margin:10px 0 18px}
+.desk .middle article:is(.activeRun,.groupRide,.dailyScores) small{color:var(--gold);letter-spacing:1.2px;font:650 12px/1.5 system-ui}
+.desk .middle article:is(.activeRun,.groupRide,.dailyScores) :is(summary,label,footer,h3){color:#d5d9f5}
+.desk .middle article:is(.activeRun,.groupRide,.dailyScores) button{color:#e3ddff}
+.desk .middle article:is(.activeRun,.groupRide) :is(form button:last-child,button.tune):not(.rail button){background:linear-gradient(120deg,#ffe4ac,#ffbc73);border:0;border-radius:16px;color:#231e34;min-height:50px;padding:12px 21px;font:700 16px system-ui}
+.desk .middle article:is(.activeRun,.groupRide) :is(form button:last-child,button.tune):disabled{opacity:.55}
+.desk .middle article:is(.activeRun,.groupRide) form{gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.desk .middle article:is(.activeRun,.groupRide) form:has(>button:only-child) button{width:100%}
+.desk .middle article:is(.activeRun,.groupRide) form input{background:#101629;border:1px solid #6c6c8c;color:#fff;flex:1 1 130px;border-radius:14px;padding:14px;font:700 19px monospace}
+.desk .middle article:is(.activeRun,.groupRide)>section:not(.speedResult),.desk .middle article:is(.activeRun,.groupRide)>pre{background:#0f1429;border:1px solid #ffffff14;color:#ffdfa4;box-shadow:none;border-radius:18px;white-space:pre-wrap;word-break:normal;letter-spacing:0}
+.desk .middle article:is(.activeRun,.groupRide)>section:not(.speedResult){display:block;padding:10px;min-height:0}
+.desk .middle article:is(.activeRun,.groupRide) pre{text-align:center;padding:16px;line-height:1.6;font-variant-numeric:tabular-nums;color:#ffda9a}
+.desk .middle article:is(.activeRun,.groupRide) .evidenceCards{background:none;padding:5px}
+.desk .middle article:is(.activeRun,.groupRide) .evidenceCards>div button{color:#faf8ff;background:#202940;border-color:#49506d;transition:background .16s,transform .16s}
+.desk .middle article:is(.activeRun,.groupRide) .evidenceCards>div button[aria-pressed=true]{color:#ffe1a8;background:#463a35;border-color:#ffca83}
+.desk .middle .activeRun>.stubs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0}
+.desk .middle .activeRun>.stubs mark{background:#10152a;border:1px dashed #414966;color:#faf3e8;text-align:center;padding:10px 0;border-radius:10px;letter-spacing:0}
+.desk .middle .activeRun>.stubs mark.current{box-shadow:none;background:#403443;border:1px solid #f2c48c}
+.desk .middle .activeRun>.stubs mark small{display:block;font:11px monospace;margin-bottom:4px}
+.desk .middle .journey{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;gap:clamp(8px,3vw,25px);align-items:center;padding:10px 0;margin:4px 0;color:#fff}
+.journey span{font:600 12px system-ui;color:#c8cbe0}
+.journey strong{display:block;font:700 15px system-ui;letter-spacing:0;color:#ffe3aa}
+.journey time{font:700 22px monospace;font-variant-numeric:tabular-nums}
+.journey ol{position:relative;list-style:none;display:flex;justify-content:space-between;margin:0;padding:0;isolation:isolate}
+.journey ol:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#4a5373;z-index:-1}
+.journey li{display:grid;place-items:center;width:clamp(21px,4vw,32px);aspect-ratio:1;border-radius:50%;background:#232b47;border:1px solid #545b7a;font:600 12px system-ui}
+.journey li.current{background:#ffd38c;color:#141b30;box-shadow:0 0 18px #ffcc8660}
+.journey li.passed{background:#214944;color:#88f9d5}
+.desk .middle article:is(.dailyScores,.groupRide) .duelLevels{background:#0d1426;border:1px solid #ffffff24;border-radius:16px;padding:5px}
+.desk .middle article:is(.dailyScores,.groupRide) .duelLevels button[aria-pressed=true]{color:#ffda9c;background:#363049;border:1px solid #e8b976;border-radius:12px}
+.desk .middle article.groupRide .roomTop{margin:0;display:flex;justify-content:space-between}
+.desk .middle article.groupRide .seatStrip{margin:24px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.seatStrip span{display:grid;place-items:center;border-radius:18px 18px 8px 8px;aspect-ratio:1.25;background:linear-gradient(#494878,#222c4c);box-shadow:inset 0 -6px #101727;color:#cbcef4;font:600 13px monospace}
+.seatStrip span:first-child{background:linear-gradient(#ffdc97,#ef9567);color:#181c35}
+.desk .middle article.groupRide :is(.inviteBtn,.foldCrew){border-radius:13px;background:#363b60;padding:12px 17px;margin:8px 0}
+.desk .middle article.groupRide .foldCrew{width:100%;text-align:left}
+.desk .middle article.groupRide .quitRide{color:#ffbcae;display:block;font:500 14px system-ui}
+.desk .middle article.groupRide .solved{color:#ffe6a4;background:#33354b;padding:16px;border-radius:12px}
+.desk .middle article.groupRide output,.desk .middle .railToast{color:#ffdfaf;font:600 15px system-ui;overflow-wrap:anywhere}
+.desk .middle .railToast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:13px 22px;border:1px solid #75654b;border-radius:20px;background:#1a1c2f;z-index:20;margin:0;width:max-content;max-width:90vw}
+.desk .middle article.dailyScores .scoreBanner{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 6px;background:#0f142a;border-radius:16px;margin:20px 0;text-align:center}
+.scoreBanner span{font:500 13px system-ui;color:#c6c9de}
+.scoreBanner strong{font:700 26px system-ui;color:#ffda92;display:block;letter-spacing:0}
+.desk .middle article.dailyScores aside{display:flex;align-items:center;padding:12px 6px;border-bottom:1px solid #ffffff15;margin:0;font:500 14px system-ui;letter-spacing:0;font-variant-numeric:tabular-nums;color:#ebeaff}
+.desk .middle article.dailyScores aside b{display:flex;align-items:center;gap:9px;font:600 15px system-ui;color:inherit}
+.dailyScores aside i{font:600 14px monospace;color:#ffc679;min-width:24px}
+.desk .middle article.dailyScores aside.myScore{background:#214742;color:#a6ffda}
+.desk .middle article.dailyScores label{display:block;margin-top:18px;font:14px system-ui}
+@media(max-width:550px){
+.desk .middle article:is(.activeRun,.dailyScores,.groupRide):not(.intro){padding:15px 12px}
+.desk .middle article:is(.activeRun,.groupRide)>section:not(.speedResult){padding:4px}
+.desk .middle article:is(.activeRun,.dailyScores,.groupRide) p{font-size:15px}
+.desk .middle article.dailyScores aside{font-size:12px}
+.desk .middle article.dailyScores aside b{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+.journey li.current{animation:stopGlow 2s ease-in-out infinite alternate}
+@keyframes stopGlow{to{box-shadow:0 0 0 5px #ffd38c18,0 0 22px #ffd38c50}}
+}

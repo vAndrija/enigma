@@ -44,15 +44,17 @@ function week(date:string){
 }
 // Runs store base XP. Compute speed for every finisher, including older entries.
 const duration="r.finished-json_extract(r.state,'$.started')"
-function standings(level:Level){
+function standings(level:Level,personal=false){
  const speed=bands(level).map(b=>'WHEN '+duration+' BETWEEN 0 AND '+b.limit+' THEN '+b.points).join(' ')
- return `SELECT r.score+(CASE ${speed} ELSE 0 END) AS score,r.player=? AS me,${duration} elapsed,CASE WHEN a.listed=1 THEN p.nickname END name FROM runs r LEFT JOIN agents a ON a.player=r.player LEFT JOIN profiles p ON p.id=r.player WHERE r.game=? AND r.finished IS NOT NULL ORDER BY score DESC,elapsed,r.finished LIMIT 10`
+ const query=`SELECT r.score+(CASE ${speed} ELSE 0 END) AS score,r.player=? AS me,${duration} elapsed,CASE WHEN a.listed=1 THEN p.nickname END name FROM runs r LEFT JOIN agents a ON a.player=r.player LEFT JOIN profiles p ON p.id=r.player WHERE r.game=? AND r.finished IS NOT NULL ORDER BY score DESC,elapsed,r.finished`
+ return personal?`WITH scores AS (${query}), placed AS (SELECT *,RANK() OVER (ORDER BY score DESC,elapsed) place,ROW_NUMBER() OVER (ORDER BY score DESC,elapsed) position,COUNT(*) OVER () total FROM scores) SELECT * FROM placed WHERE position<=10 OR me ORDER BY position`:query+' LIMIT 10' 
 }
 app.get('/daily',async c=>{
  c.header('Cache-Control','no-store')
  const level=levelOf(c.req.query('level'),false),date=day(),id=await player(c)
- const board=(await c.env.DB.prepare(standings(level)).bind(id||'',prefix(level)+date).all()).results
- return c.json({date,board})
+ const board=(await c.env.DB.prepare(standings(level,true)).bind(id||'',prefix(level)+date).all()).results
+ const rows=board as {place:number,total:number,position:number,me:number}[]
+ return c.json({date,board:rows.slice(0,10).map(({place,total,position,...row})=>row),places:rows.slice(0,10).map(r=>r.place),total:rows[0]?.total||0,personal:rows.find(r=>r.me)||null})
 })
 app.get('/cup',async c=>{
  c.header('Cache-Control','no-store')

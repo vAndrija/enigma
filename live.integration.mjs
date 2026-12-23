@@ -115,6 +115,7 @@ try{
  assert.deepEqual(replay.board.map(x=>x.score),[1500,1400,1200])
  const daily=await (await call('/daily?level=easy','two')).json()
  assert.deepEqual(daily.board,replay.board)
+ assert.equal(daily.total,3);assert.equal(daily.personal.place,1)
  assert.equal((await (await call('/daily?level=hard','two')).json()).board.length,0)
  const practiceRun=await finish(true)
  const reset=await (await call('/play','two',{level:'easy',practice:true,game:practiceRun.game,rev:practiceRun.rev,value:'reset'})).json()
