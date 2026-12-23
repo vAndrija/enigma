@@ -25,7 +25,7 @@ const captions:Record<string,string[]>={
  escape:['Pronađi izlaz iz čekaonice','Find a way out'],
  duo:['Dva igrača, dvije epohe','Two players, two eras'],
  relay:['Zajednička misija svih igrača','A community mission'],
- lab:['Šest logičkih mini-igara','Six logic mini games'],
+ lab:['Krijesnice, Signal i još četiri igre','Fireflies, Signal and four more'],
  news:['Otkrij ko laže','Find out who is lying'],
  party:['Pronađi uljeza u grupi','Find the impostor']
 }
@@ -84,10 +84,11 @@ export function Library({en,go,full=false}:Omit<Props,'page'>&{full?:boolean}){
  const filtered=(group===4?stars:sets[group].slice(2)).filter(id=>(full||id!=='train'||group!==0||!!query.trim())&&norm([...games[id].slice(0,2),...captions[id],id==='studio'?'enigma os':id==='month'?'Šesti vagon Negativ 17 Ponoćna plima':''].join(' ')).includes(norm(query.trim())))
  return <div className="library">
  <div className="libTitle"><h2>{full?(en?'All games':'Sve igre'):(en?'Explore games':'Istraži igre')}</h2>
- <label><Icon id="search"/><input type="search" aria-label={en?'Search games':'Pretraži igre'} placeholder={en?'Search games':'Pretraži igre'} value={query} onChange={e=>Q(e.target.value)}/></label></div>
- <button className="arcadeEntry" onClick={()=>go('arcade')}><span aria-hidden="true">◈</span><div><b>{en?'Signal room':'Šifarnica'}</b><small>{en?'24 puzzle types · 240 levels':'24 vrste zagonetki · 240 nivoa'}</small></div><Icon id="arrow"/></button>
+ {!full?<button onClick={()=>go('library')}>{en?'All games':'Sve igre'} →</button>:<label><Icon id="search"/><input type="search" aria-label={en?'Search games':'Pretraži igre'} placeholder={en?'Search games':'Pretraži igre'} value={query} onChange={e=>Q(e.target.value)}/></label>}</div>
+ {full&&<><button className="arcadeEntry" onClick={()=>go('arcade')}><span aria-hidden="true">◈</span><div><b>{en?'Signal room':'Šifarnica'}</b><small>{en?'30 puzzle types · 300 levels':'30 vrsta zagonetki · 300 nivoa'}</small></div><Icon id="arrow"/></button>
  <div className="chips">{sets.map((set,i)=><button key={i} aria-pressed={i===group} onClick={()=>G(i)}>{i===4&&<Icon id="heart"/>}{set[+en]}</button>)}</div>
- <div className="gallery">{filtered.map(id=>{
+ </>}
+ <div className="gallery">{(full?filtered:['lab','night','escape']).map(id=>{
  const liked=stars.includes(id)
  return <div className="tile" key={id}><button className="gameOpen" data-id={id} onClick={()=>go(id)}><Cover id={id}/><span>{games[id][+en]}<Icon id="arrow"/></span><em>{captions[id][+en]}</em></button>
  <button className="star" aria-label={(en?'Favorite ':'Omiljeno ')+games[id][+en]} aria-pressed={liked} onClick={()=>{const next=liked?stars.filter(x=>x!==id):[...stars,id];S(next);try{localStorage.enigmaStars=JSON.stringify(next)}catch{}}}><Icon id="heart" fill={liked}/></button></div>

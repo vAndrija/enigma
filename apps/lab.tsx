@@ -1,6 +1,7 @@
+import {MemoryGame} from './memory'
 import {GameTitle} from './directory'
 import {feedback} from './feedback'
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useEffect,useState} from 'react'
 const range=(n:number)=>Array.from({length:n},(_,i)=>i)
 const rand=(n:number)=>Math.floor(Math.random()*n)
 function shuffle<T>(a:T[]){
@@ -33,29 +34,14 @@ function round(type:number,level:number){
  const hours=shuffle(range(60)).slice(0,goal)
  return {pattern,target,series,base,faulty,start,finish,route,barriers,hours,odd:rand(Math.min(16,7+level))}
 }
-const names=['Fotografsko pamćenje|Photographic memory','Arhitekta|Architect','Signal|Signal','Inspektor|Inspector','Podzemlje|Underground','Alibi|Alibi']
+const names=['Krijesnice|Fireflies','Arhitekta|Architect','Signal|Signal','Inspektor|Inspector','Podzemlje|Underground','Alibi|Alibi']
 const instructions=['Zapamti osvijetljena polja. Za tri sekunde ponovi cijeli raspored.|Memorise the lit cells. Rebuild the layout after three seconds.','Zamisli da je uzorak okrenut 90° udesno. Nacrtaj ga u donjoj mreži.|Rebuild the top pattern rotated 90° clockwise in the bottom grid.','Ponovi niz tonova i bljeskova. Uključi zvuk po želji.|Repeat the sequence of tones and flashes. Sound optional.','Koja dozvola ima izmijenjenu jednu cifru?|Which pass has one changed digit?','Stigni do zastavice. Vidiš samo susjedne zidove. Možeš se vratiti.|Reach the flag. Only adjacent walls are visible. You can backtrack.','Odaberi zapise od najranijeg do najkasnijeg prije nego istekne vrijeme.|Select entries from earliest to latest before time runs out.']
 const saved=(i:number)=>Math.min(10,Math.max(0,Number(localStorage["enigma-lab-"+i])||0))
 export function Lab({en,back}:{en:boolean,back:()=>void}){
  const l=(s:string)=>s.split('|')[+en]
  const [type,Y]=useState(0),[level,L]=useState(()=>Math.min(9,saved(0))),[g,G]=useState(()=>round(0,0)),[phase,P]=useState('idle')
- const [picked,C]=useState<number[]>([]),[tick,T]=useState(0),[sound,S]=useState(false)
- const audio=useRef<AudioContext|null>(null)
- function tone(n:number){
- const ctx=audio.current
- if(!ctx||!sound)return
- const osc=ctx.createOscillator(),gain=ctx.createGain()
- osc.frequency.value=[330,440,554,659][n]
- gain.gain.value=.07;gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22)
- osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23)
- }
- useEffect(()=>()=>{audio.current?.close()},[])
+ const [picked,C]=useState<number[]>([]),[tick,T]=useState(0)
  useEffect(()=>{
- if(phase==='show'){
- if(type===2&&tick%2===0)tone(g.series[tick/2])
- const id=setTimeout(()=>{if(type===2&&tick<2*g.series.length-1)T(tick+1);else{T(0);P('play')}},type===2?420-level*16:3000)
- return ()=>clearTimeout(id)
- }
  if(phase==='play'&&type===5){
  const id=setTimeout(()=>tick<14?T(tick+1):P('loss'),1000)
  return ()=>clearTimeout(id)
@@ -64,12 +50,8 @@ export function Lab({en,back}:{en:boolean,back:()=>void}){
  const key='enigma-lab-'+type
  function start(n:number){
  if(n>9||n>saved(type))return
- if(sound&&type===2&&window.AudioContext){
- audio.current??=new AudioContext()
- audio.current.resume()
- }
  const next=round(type,n)
- L(n);G(next);C(type===4?[next.start]:[]);T(0);P(type===0||type===2?'show':'play')
+ L(n);G(next);C(type===4?[next.start]:[]);T(0);P('play')
  }
  function finish(ok:boolean){
  feedback(ok?'win':'bad')
@@ -87,13 +69,14 @@ export function Lab({en,back}:{en:boolean,back:()=>void}){
  C([...picked,i]);if(i===g.finish)finish(true)
  return
  }
- if(type===2)tone(i)
- const seq=type===2?g.series:[...g.hours].sort((a,b)=>a-b)
+ const seq=[...g.hours].sort((a,b)=>a-b)
  if(i!==seq[picked.length])return finish(false)
  C([...picked,i])
  if(picked.length+1===seq.length)finish(true)
  }
  const active=phase==='show'||phase==='play'
+ if(type===0||type===2)return <><MemoryGame key={type} signal={type===2} change={Y} high={saved(type)} level={Math.min(9,saved(type))} en={en} back={back}/>
+ <details className="otherDrills"><summary>{en?'More in the lab':'Ostale igre Poligona'}</summary>{names.map((name,i)=>i!==0&&i!==2&&<button key={i} onClick={()=>{window.scrollTo(0,0);Y(i);L(Math.min(9,saved(i)));P('idle');C([])}}>{l(name)}</button>)}</details></>
  return <article className="studio lab"><button onClick={back}>← {l('Sve igre|All games')}</button><small>LAB　/　06</small>
  <GameTitle id={'lab'}>{l('Poligon|Training lab')}</GameTitle>
  <select aria-label="Game" value={type} onChange={e=>{Y(+e.target.value);P('idle');L(Math.min(9,saved(+e.target.value)));C([])}}>{names.map((name,i)=><option key={i} value={i}>{l(name)}</option>)}</select>
@@ -101,7 +84,7 @@ export function Lab({en,back}:{en:boolean,back:()=>void}){
  <aside>{l('Nivo|Level')} {level+1}/10<span>{l('Lični rekord|Personal best')} · {saved(type)}</span></aside>
  {!active&&<div className="steps">{range(10).map(i=><button key={i} disabled={i>saved(type)} aria-pressed={i===level} onClick={()=>{L(i);P('idle')}}>{i<saved(type)?'✓':i+1}</button>)}</div>}
  {!active&&<p className="locked">🔒 {l('Nivo 11|Level 11')} · ENIGMA+</p>}
- {type===2&&!active&&<button onClick={()=>S(!sound)}>{sound?'♪ ON':'♪ OFF'}</button>}
+
  {active&&<>
  {type===1&&<div className="matrix sample">{range(16).map(i=><i key={i} className={g.pattern.includes(i)?'on':''}/>)}</div>}
  {type===5&&<progress max={15} value={15-tick}/>}

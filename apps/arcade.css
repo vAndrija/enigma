@@ -34,3 +34,27 @@
 .desk .signals nav{display:grid;width:100%;box-sizing:border-box}
 .desk .signals nav button{width:100%;box-sizing:border-box}
 .desk .signals .transmission{overflow-wrap:normal}
+.signals.set4{--ink:#8ae3f5}
+.desk .signals nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.desk .signals nav button{font-size:14px;padding:10px 3px}
+@media(max-width:650px){.desk .signals nav{grid-template-columns:repeat(2,minmax(0,1fr))}.desk .signals nav button:last-child{grid-column:1/-1}}
+.machine .moveCount{color:var(--ink);font:600 15px monospace;text-align:center;margin:14px 0}
+.mechanism{display:grid;margin:auto;max-width:355px;gap:6px;padding:9px;border-radius:16px;background:#11172b}
+.desk .signals .mechanism button{position:relative;aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:9px;font-size:clamp(17px,4vw,25px);color:#edeffa;background:linear-gradient(155deg,#434964,#292e50);box-shadow:inset 0 1px 0 #ffffff33,0 2px 2px #07091b80;font-variant-numeric:tabular-nums}
+.desk .signals .mechanism button:disabled:not([aria-pressed=true]){opacity:1}
+.desk .signals .mechanism .tip{outline:3px solid #ffcb6b;outline-offset:-3px}
+.desk .signals .mechanism .gap{visibility:hidden}
+.desk .signals .kind0{gap:2px}
+.desk .signals .kind0 button{color:#919ab5;border-radius:5px}
+.desk .signals .kind0 button.flow{color:#7defff;background:#205068}
+.mechanism svg{width:100%;height:100%}
+.desk .signals .kind2 sub{position:absolute;top:2%;right:7%;font-size:14px;color:var(--ink)}
+.desk .signals :is(.kind2,.kind3) button:disabled{background:#1c223c;box-shadow:none}
+.desk .signals .kind3 button:enabled{background:#275269;color:#bff7ff}
+.desk .signals .kind4 button.sun{color:#ffdf98;background:#593e37}
+.desk .signals .kind5 button{background:none;box-shadow:none}
+.kind5 i{display:block;border-radius:50%;width:73%;aspect-ratio:1}
+.kind5 .marble{background:radial-gradient(circle at 32% 26%,#fcffff,#84edff 20%,#3390b7 56%,#203458 80%);box-shadow:0 4px 6px #080b22}
+.kind5 .socket{background:#090e20;box-shadow:inset 0 4px 6px #040619,0 1px 2px #8ba9e766}
+.kind5 .selected .marble{outline:3px solid #ffdb84;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.kind5 .marble,.mechanism .flow svg,.mechanism .sun{animation:pin .22s ease-out}}

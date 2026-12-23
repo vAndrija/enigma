@@ -177,3 +177,25 @@ test('24 collections × 10 distinct puzzles, hints, selection and lock',()=>{
  assert.throws(()=>arcadePuzzle(id,11))
  })
 })
+
+import {workshop,move,cleared} from './packages/workshop.ts'
+test('Workshop: six games, 60 distinct playable layouts and level cap',()=>{
+ for(let kind=0;kind<6;kind++){
+ const seen=new Set()
+ for(let level=1;level<=10;level++){
+ const g=workshop(kind,level)
+ let state=g.initial
+ seen.add(state.join(','))
+ assert(!cleared(g,state))
+ for(const key of g.solution){
+ const next=move(g,state,key)
+ assert.notEqual(next,state)
+ state=next
+ if(cleared(g,state))break
+ }
+ assert(cleared(g,state))
+ }
+ assert.equal(seen.size,10)
+ assert.throws(()=>workshop(kind,11))
+ }
+})

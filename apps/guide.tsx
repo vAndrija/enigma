@@ -1,7 +1,7 @@
 import {Effects,feedback} from './feedback'
 import React,{useRef,useState} from 'react'
 const lessons:Record<string,string[]>={
- arcade:['Odaberi jednu od četiri zbirke i otvori igru.|Pick one of four collections and a game.','Na mreži dodirni polja, a na karticama obrati pažnju na redoslijed. Ponovi dodir da poništiš izbor.|Tap squares or cards. Watch the order. Tap again to deselect.','Provjeri odgovor za sljedeći nivo. Pomoć je besplatna.|Check your answer to advance. Hints are free.'],
+ arcade:['Odaberi jednu od pet zbirki i otvori igru.|Pick one of five collections and a game.','Na mreži dodirni polja, a na karticama obrati pažnju na redoslijed. Ponovi dodir da poništiš izbor.|Tap squares or cards. Watch the order. Tap again to deselect.','Provjeri odgovor za sljedeći nivo. Pomoć je besplatna.|Check your answer to advance. Hints are free.'],
  train:['Izaberi nivo i dnevnu misiju ili trening.|Choose a level, then daily play or practice.','Četiri zadatka daju podatke za sef. Zapiši ih redom.|Four tasks provide clues for the vault. Keep them in order.','Pomoć košta 50 bodova, a greška 10. Brzina donosi do 500 dodatnih bodova.|Hints cost 50 points and mistakes cost 10. Speed earns up to 500 extra points.'],
  studio:['Izaberi fasciklu i otvori dokumente.|Choose a folder and inspect the documents.','Zakači važne dokaze na tablu. Uporedi vrijeme i iskaze.|Pin useful evidence. Cross-check times and testimonies.','Popuni izvještaj ili namjesti cifre na sefu.|File your report or set the safe dials.'],
  month:['Otvori današnji datum ili raniji neriješen dan.|Open today or any earlier unsolved day.','Riješi zadatak da sačuvaš dio priče u dosijeu.|Solve the puzzle to save the story fragment.','Posljednjeg dana poveži sve dokaze i predaj izvještaj.|On the last day combine all the evidence and file the report.'],
@@ -27,7 +27,7 @@ const examples:Record<string,[string,string[],number,string]>={
  duo:['Impuls 4, brzina 3, pomak 5. Koja je cifra kanala?|Pulse 4, speed 3, offset 5. Which digit?',['7','5','2'],0,'4 × 3 + 5 = 17. Zadrži 7.|4 × 3 + 5 = 17. Keep 7.'],
  party:['Koliko je glasova najmanje potrebno za strogu većinu od 6 igrača?|How many votes form a strict majority of 6?',['2','3','4'],2,'Treba više od polovine glasova.|You need more than half the votes.'],
  relay:['Imamo 7 od 9 fragmenata. Koliko nedostaje?|We have 7 of 9 fragments. How many are missing?',['1','2','3'],1,'Zbir doprinosa svih igrača otključava poruku.|Everyone’s contributions unlock the message.'],
- lab:['Gdje se pomjera gornje lijevo polje nakon rotacije za 90° udesno?|Where does the upper left cell move after a 90° clockwise turn?',['↗','↙','↘'],0,'Zamisli tablu koja se okreće u smjeru kazaljke na satu.|Imagine the board rotating clockwise.'],
+ lab:['Svici su sletjeli na četiri lista i nestali. Šta je važno zapamtiti?|Fireflies landed on four leaves and vanished. What matters?',['Boju neba|Sky colour','Položaj listova sa svicima|Which leaves had fireflies','Redoslijed slijetanja|Landing order'],1,'Dodirni iste listove bilo kojim redom.|Tap the same leaves in any order.'],
  cup:['Isti broj bodova. Koje vrijeme pobjeđuje?|Same score. Which time wins?',['02:10','02:03','02:08'],1,'Kod jednakih bodova pobjeđuje kraće vrijeme.|With equal points, the fastest wins.'],
  news:['Samo jedna osoba je ušla u 19:00. Iva je ušla u 18:55, Vuk poslije 19:00. Ko ostaje?|Only one entered at 19:00. Iva came at 18:55, Vuk after 19:00. Who remains?',['Iva','Vuk','Ana'],2,'Oba druga vremena isključuju se.|Both other times are excluded.'],
  duel:['Prije bonusa za brzinu imaš 1.000 bodova, jedan trag i dvije greške. Koliko ostaje?|Before the time bonus, 1,000 points, one hint and two mistakes. How many remain?',['930','940','980'],0,'1.000 − 50 − 10 − 10 = 930.|1,000 − 50 − 10 − 10 = 930.']
@@ -36,7 +36,7 @@ function Demo({en,page}:{en:boolean,page:string}){
  const [question,choices,answer,why]=examples[page]
  const [choice,C]=useState(-1)
  return <div className="demo"><small>{en?'TRY IT · NO POINTS':'PROBA · BEZ BODOVA'}</small><p>{question.split('|')[+en]}</p>
- <div>{choices.map((v,i)=><button key={i} aria-pressed={choice===i} onClick={()=>{C(i);feedback(i===answer?'good':'bad')}}>{v}</button>)}</div>
+ <div>{choices.map((v,i)=><button key={i} aria-pressed={choice===i} onClick={()=>{C(i);feedback(i===answer?'good':'bad')}}>{v.split('|')[+en]||v}</button>)}</div>
  <output aria-live="polite">{choice<0?'':choice===answer?'✓ '+why.split('|')[+en]:en?'Try again.':'Pokušaj ponovo.'}</output></div>
 }
 export function Guide({page,en}:{page:string,en:boolean}){

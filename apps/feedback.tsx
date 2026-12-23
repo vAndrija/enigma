@@ -3,6 +3,21 @@ import './motion.css'
 import React,{useEffect,useState} from 'react'
 let context:AudioContext|undefined
 let enabled=localStorage.enigmaAudio==='on'
+export function chime(frequency:number,duration:number){
+ if(!enabled||!window.AudioContext)return
+ try{
+ const c=context??=new AudioContext()
+ if(c.state==='suspended')void c.resume().catch(()=>{})
+ for(const harmonic of [1,2]){
+ const o=c.createOscillator(),gain=c.createGain(),now=c.currentTime
+ o.frequency.value=frequency*harmonic
+ gain.gain.setValueAtTime(.0001,now)
+ gain.gain.exponentialRampToValueAtTime(harmonic===1?.1:.018,now+.012)
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
+ o.connect(gain).connect(c.destination);o.start(now);o.stop(now+duration+.01)
+ }
+ }catch{}
+}
 const patterns={tap:[530],good:[520,784],bad:[220,165],win:[392,494,587,784,988]}
 export function feedback(kind:keyof typeof patterns){
  if(kind!=='tap')window.dispatchEvent(new CustomEvent('enigma-feedback',{detail:kind}))
@@ -32,7 +47,7 @@ export function Effects({en}:{en:boolean}){
  timeout=window.setTimeout(()=>B(null),kind==='win'?1800:480)
  }
  function tap(e:MouseEvent){
- if((e.target as Element)?.closest('button:not(.audioKey):not([disabled])'))feedback('tap')
+ if(!(e.target as Element)?.closest('.memoryWorld')&&(e.target as Element)?.closest('button:not(.audioKey):not([disabled])'))feedback('tap')
  }
  window.addEventListener('enigma-feedback',respond)
  document.addEventListener('click',tap,true)

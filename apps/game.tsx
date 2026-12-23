@@ -89,7 +89,7 @@ function App(){
  const mode=cup?ranking?.status:status[key]
  useEffect(()=>{
  const ctrl=new AbortController()
- fetch('/status',{signal:ctrl.signal}).then(r=>r.json()).then((data:any)=>setStatus(data.games)).catch(()=>{})
+ fetch('/status',{signal:ctrl.signal}).then(r=>r.json()).then((data:any)=>setStatus(data?.games||{})).catch(()=>{})
  return ()=>ctrl.abort()
  },[tier,practice])
  function leave(){S(null);A('');F('')}
@@ -119,7 +119,7 @@ function App(){
  const sec=s?Math.max(0,Math.floor(((s.finished??now+(s.offset||0))-s.started)/1000)):0
  return <main className="desk" data-page={page} data-playing={!!s} data-level={tier}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
 
- <div className="middle" key={visit}><Guide page={page} en={en}/> {!en&&!s&&<Season page={page}/>} {!en&&!['news','admin','rank','library','arcade'].includes(page)&&<Bonus mode={page}/>}{page==='arcade'?<Arcade en={en} back={library}/>:page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={library}/>:page==='duel'?<Duel en={en} level={level} back={library}/>:page==='lab'?<Lab en={en} back={library}/>:page==='relay'?<Relay en={en} back={library}/>:page==='party'?<Party en={en} back={library}/>:page==='escape'?<Escape en={en} back={library}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={library}/>:<>
+ <div className="middle" key={visit}><Guide page={page} en={en}/>  {page==='arcade'?<Arcade en={en} back={library}/>:page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={library}/>:page==='duel'?<Duel en={en} level={level} back={library}/>:page==='lab'?<Lab en={en} back={library}/>:page==='relay'?<Relay en={en} back={library}/>:page==='party'?<Party en={en} back={library}/>:page==='escape'?<Escape en={en} back={library}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={library}/>:<>
  {cup?<><small>ENIGMA CUP　/　{ranking?.game.slice(4)}</small><GameTitle id="cup">{t('Sedmični turnir','Weekly cup')}</GameTitle>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vrijeme od starta, uključujući pauze. Novi turnir ponedjeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
  {ranking&&!ranking.signed&&<p>{t('Prijavi se za učešće.','Sign in to compete.')}</p>}
@@ -155,6 +155,6 @@ function App(){
  {practice&&<>{(s.stage||1)<10?<button className="tune" disabled={busy} onClick={()=>play('reset')}>{t('Sljedeći nivo','Next level')} · {(s.stage||1)+1}/10 →</button>:<p className="locked">🔒 {t('Nivo 11','Level 11')} · ENIGMA+</p>}
  <button disabled={busy} onClick={()=>play('repeat')}>↻ {t('Ponovi nivo','Replay level')}</button></>}
  {!practice&&!cup&&<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&!cup&&<Library en={en} go={go}/>}<p role="status">{error}</p></>}<Report page={page} en={en}/></div></main>
+ {(!s||s.finished)&&!cup&&<Library en={en} go={go}/>}<p role="status">{error}</p></>}{!en&&!s&&<Season page={page}/>}{!en&&!s&&!['news','admin','rank','library','arcade'].includes(page)&&<Bonus mode={page}/>}<Report page={page} en={en}/></div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
