@@ -37,9 +37,9 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  const diff=ready?(a.points-b.points||b.elapsed-a.elapsed):0
  const last=localStorage.latestDuel
  const live=useLive(!ready&&m?.seats.some((s:any)=>s.me)?'d:'+m.room:undefined,busy,()=>send('read'))
- return <article className="studio"><button onClick={back}>← {t('Sve igre','All games')}</button>
+ return <article className="studio"><button onClick={back}>← {t('Noćni voz','Night train')}</button>
  <small>1 VS 1　/　24 H</small><GameTitle id={'duel'}>{t('Dvoboj','Duel')}</GameTitle>{live&&<small role="status">🟢 {t('Uživo','Live')}</small>}
- {!run&&<p>{t('Izaberi nivo pre kreiranja duela. Pošalji link prijatelju. Igrate istih pet zadataka, svako u svom terminu. Više bodova pobeđuje, a kod izjednačenja odlučuje vreme. Oba igrača se prijavljuju i vide nadimke.','Choose a level before creating a duel. Share a link. Solve the same five tasks at your own pace. Points decide, then elapsed time. Both players sign in and see nicknames.')}</p>}
+ {!run&&<p>{t('Dvoboj ima poseban niz zadataka i ne menja dnevni rezultat. Pošalji link prijatelju. Igrate istih pet zadataka, svako u svom terminu. Više bodova pobeđuje, a kod izjednačenja odlučuje vreme. Oba igrača se prijavljuju i vide nadimke.','Duels have separate puzzles and do not affect daily scores. Share a link. Solve the same five tasks at your own pace. Points decide, then elapsed time. Both players sign in and see nicknames.')}</p>}
  {!m&&!id?<div className="duelLevels">{levels.map(l=><button key={l} aria-pressed={level===l} onClick={()=>L(l)}>{label(l,en)}</button>)}</div>:<h3>{label(m?.level||level,en)}</h3>}
  <Speed level={m?.level||level} en={en} run={run} now={now}/>
  {!m&&!id&&<><button className="tune" disabled={busy} onClick={()=>send('create')}>{t('Kreiraj duel','Create duel')}</button>

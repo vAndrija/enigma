@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 export const games:Record<string,string[]> = {
- train:['Poslednji voz','The last train','M6 17V6Q6 3 12 3T18 6V17H6ZM6 11H18M12 5V11M9 14H9.1M15 14H15.1M9 17L5 21M15 17L19 21'],
+ train:['Noćni voz','Night train','M6 17V6Q6 3 12 3T18 6V17H6ZM6 11H18M12 5V11M9 14H9.1M15 14H15.1M9 17L5 21M15 17L19 21'],
  month:['Mesečna misterija','Monthly mystery','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
  studio:['Istražni sto','Case desk','M3 19V5H10L12 8H21V19ZM3 11H21'],
  news:['Kratke istrage','Short cases','M16 10A6 6 0 1 1 4 10A6 6 0 1 1 16 10M14 14L21 21M8 10L10 12L13 8'],
@@ -47,7 +47,7 @@ export function Icon({id,fill=false}:{id:string,fill?:boolean}){
 }
 type Props={en:boolean,page:string,go:(id:string)=>void}
 export function Directory({en,page,go}:Props){
- return <nav className="toplinks">{[['train','home','Početna','Home'],['library','grid','Sve igre','All games'],['cup','cup','Turnir','Cup'],['rank','rank','Rang-lista','Rankings']].map(([id,icon,sr,english])=><button key={id} aria-current={page===id?'page':id==='library'&&Object.hasOwn(games,page)&&!['train','cup'].includes(page)?'true':undefined} onClick={()=>go(id)}><Icon id={icon}/>{en?english:sr}</button>)}</nav>
+ return <nav className="toplinks">{[['train','home','Noćni voz','Night train'],['duel','duel','Dvoboj','Duel'],['rank','rank','Rang-lista','Rankings']].map(([id,icon,sr,english])=><button key={id} aria-current={page===id?'page':id==='library'&&Object.hasOwn(games,page)&&!['train','cup'].includes(page)?'true':undefined} onClick={()=>go(id)}><Icon id={icon}/>{en?english:sr}</button>)}</nav>
 }
 const colors:Record<string,string[]>={
  night:['#123961','#45cfd1'],studio:['#633231','#ffbc6d'],duel:['#413270','#b594fe'],month:['#742337','#ff795c'],sprint:['#66501e','#ffd575'],cup:['#57371b','#ffb93c'],duo:['#223573','#80adff'],news:['#673044','#ffa9aa'],lab:['#08514e','#62dfd6'],party:['#671d35','#ff669e'],relay:['#193952','#51c6f8'],train:['#603b37','#ff9958']

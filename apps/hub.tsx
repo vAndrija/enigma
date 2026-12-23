@@ -1,53 +1,42 @@
-import {Leagues} from './leagues'
 import React,{useEffect,useState} from 'react'
 import './hub.css'
-const icons=['◈','♞','✦','◉','♜','✳']
-export function Hub({en,refresh}:{en:boolean,refresh:string}){
- const t=(a:string,b:string)=>en?b:a
- const [me,M]=useState<any>(),[scope,S]=useState('week'),[rank,R]=useState<any[]>([]),[version,U]=useState(0),[error,F]=useState('')
+import {levels,label,type Level} from '../packages/levels'
+import {clock} from './speed'
+type Row={name:string|null,score:number,elapsed:number,me:number}
+type Agent={listed:number,avatar:number}
+export function Hub({en,level,choose,play}:{en:boolean,level:Level,choose:(l:Level)=>void,play:()=>void}){
+ const t=(sr:string,eng:string)=>en?eng:sr
+ const [data,set]=useState<{board:Row[],date:string}>(),[agent,user]=useState<Agent>(),[version,reload]=useState(0),[error,fail]=useState(false),[saving,busy]=useState(false)
  useEffect(()=>{
- const a=new AbortController()
- const request=(url:string)=>fetch(url,{signal:a.signal}).then(r=>{if(!r.ok)throw Error();return r.json()})
- request('/hub').then(M).catch(()=>{if(!a.signal.aborted)F('Offline')})
- request('/hub/rank?scope='+scope).then(v=>R(v as any[])).catch(()=>{if(!a.signal.aborted)F('Offline')})
- return ()=>a.abort()
- },[scope,refresh,version])
- useEffect(()=>{const fn=()=>U(x=>x+1);window.addEventListener('career',fn);return()=>window.removeEventListener('career',fn)},[])
- async function save(b:object){
- F('')
+ const ctrl=new AbortController()
+ set(undefined);fail(false)
+ fetch('/daily?level='+level,{signal:ctrl.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>set(v as typeof data)).catch(()=>{if(!ctrl.signal.aborted)fail(true)})
+ return ()=>ctrl.abort()
+ },[level,version])
+ useEffect(()=>{
+ const ctrl=new AbortController()
+ fetch('/hub',{signal:ctrl.signal}).then(r=>r.json()).then((v:any)=>user(v.agent)).catch(()=>{})
+ return ()=>ctrl.abort()
+ },[])
+ async function visibility(){
+ if(!agent)return
+ busy(true);fail(false)
  try{
- const r=await fetch('/hub',{method:'POST',headers:{'x-game':'1'},body:JSON.stringify(b)})
+ const listed=!agent.listed
+ const r=await fetch('/hub',{method:'POST',headers:{'x-game':'1'},body:JSON.stringify({avatar:agent.avatar,listed})})
  if(!r.ok)throw Error()
- U(x=>x+1)
- }catch{F(t('Proveri oznaku ili prijavu.','Check the tag or sign in.'))}
+ user({...agent,listed:+listed});reload(x=>x+1)
+ }catch{fail(true)}finally{busy(false)}
  }
- const a=me?.agent
- const badges=t('Prvi trag|Savršena misija|Tri dana|7 dokaza|10 bez pomoći|Ceo mesec|Detektiv|U paru','First clue|Perfect run|Three days|7 clues|10 unaided|Full month|Detective|Partner').split('|')
- return <>
- <Leagues en={en} signed={!!a}/>
- <div className="playerRail"><div className="railpanel leftpane">
- <div className="identity"><span>{icons[a?.avatar||0]}</span><div><small>{t('NIVO','LEVEL')} {me?.level||1}</small><h3>{a?.nickname||t('Gost','Guest')}</h3></div></div>
- <progress max={1000} value={(me?.xp||0)%1000}/><aside>{me?.xp||0} XP<span>+{1000-(me?.xp||0)%1000} XP ↗</span></aside>
- <div className="dashstats"><span>{me?.streak||0}<small>{t('DANA U NIZU','DAY STREAK')}</small></span><span>{me?.completed||0}<small>{t('MISIJA','MISSIONS')}</small></span></div>
- <details><summary>{t('Aktivnost i bedževi','Activity & badges')}</summary>
- <p>{t('Dnevne misije · 28 dana','Daily missions · 28 days')}</p><div className="heat">{me?.days.map((v:any)=><i key={v.date} title={v.date} className={v.played?'yes':''}/>)}</div>
- {badges.map((b,i)=><p key={i} style={{opacity:me?.badges[i]?1:.55}}>{me?.badges[i]?'✦':'○'}　{b}</p>)}
- <small>{t('POSLEDNJE PARTIJE','RECENT RUNS')}</small>
- {me?.history.map((r:any)=><aside key={r.game}>{r.game}<span>{r.score} XP</span></aside>)}
- </details>
- {a&&<details><summary>{t('Avatar i vidljivost','Avatar & visibility')}</summary><div className="avatars">{icons.map((x,i)=><button key={x} aria-pressed={i===a.avatar} onClick={()=>save({avatar:i,listed:!!a.listed})}>{x}</button>)}</div>
- <label><input type="checkbox" checked={!!a.listed} onChange={e=>save({avatar:a.avatar,listed:e.target.checked})}/>{t('Prikaži nadimak i XP na javnoj listi','List nickname and XP publicly')}</label></details>}
- <output>{error}</output></div>
- <div className="railpanel rightpane">
- <small>✦　{t('RANG-LISTA','LEADERBOARD')}</small>
- <div className="tabs">{['week','all','friends'].map((q,i)=><button key={q} onClick={()=>S(q)} aria-pressed={q===scope}>{t('7 dana|Sve|Prijatelji','7 days|All|Friends').split('|')[i]}</button>)}</div>
- {rank.length?rank.map((u,i)=><aside key={i}>{i+1}　{icons[u.avatar]} <b>{u.nickname}</b><span>{u.xp}</span></aside>):<p>{t('Još nema javnih rezultata. Uključi vidljivost da se pridružiš.','No public scores yet. Enable visibility to join.')}</p>}
- <details><summary>{t('Prijatelji','Friends')} · {me?.friends.length||0}</summary>
- {a?<><p>{t('Tvoja oznaka','Your tag')} <code>{a.tag}</code></p>
- <form onSubmit={e=>{e.preventDefault();save({tag:new FormData(e.currentTarget).get('tag')})}}><input name="tag" required maxLength={8} placeholder={t('Oznaka','Tag')}/><button>+</button></form>
- {me.friends.map((f:any)=><aside key={f.tag}>{f.nickname}<button onClick={()=>save({tag:f.tag,remove:true})}>×</button></aside>)}<p>{t('Pratiš javne rezultate. Lista prijatelja pokriva 7 dana.','You follow public scores. Friends shows 7 days.')}</p></>:<p>{t('Prijavi se za praćenje prijatelja.','Sign in to follow friends.')}</p>}</details>
- <details><summary>{t('Kako do XP-a?','How to earn XP')}</summary><p>{t('Dnevne misije donose osvojene bodove. Svaki mesečni trag, rasplet i završeni dosije donose po 100 XP. Trening je van konkurencije.','Daily runs earn their score. Monthly clues, finales and solved files earn 100 XP each. Practice is unranked.')}</p></details>
- </div></div></>
+ return <article className="studio dailyScores">
+ <small>{t('NOĆNI VOZ','NIGHT TRAIN')}　/　{data?.date}</small>
+ <h2>{t('Danas · Top 10','Today · Top 10')}</h2>
+ <div className="duelLevels">{levels.map(l=><button key={l} aria-pressed={l===level} onClick={()=>choose(l)}>{label(l,en)}</button>)}</div>
+ <p>{t('Više bodova donosi bolji plasman. Ako je broj bodova isti, prednost ima kraće vreme. Novi izazov stiže u ponoć po vremenu u Beogradu.','Higher scores win. Faster times break ties. A new challenge starts at midnight in Belgrade.')}</p>
+ {error?<p role="alert">{t('Proveri vezu i pokušaj ponovo.','Check your connection and retry.')}</p>:!data?<p>…</p>:!data.board.length?<p>{t('Još nema rezultata. Osvoji prvo mesto!','No scores yet. Claim first place!')}</p>:data.board.map((r,i)=><aside className={r.me?'myScore':''} key={i}><b>{i+1}. {r.me?t('Ti','You'):r.name||t('Putnik','Traveler')}</b><span>{r.score} · {clock(r.elapsed)}</span></aside>)}
+ {agent&&<label><input type="checkbox" checked={!!agent.listed} disabled={saving} onChange={visibility}/> {t('Prikaži moj nadimak na javnoj rang-listi','Show my nickname on the public leaderboard')}</label>}
+ <div className="raceLinks"><button onClick={play}>{t('Noćni voz','Night train')} →</button><button onClick={()=>reload(x=>x+1)}>↻ {t('Osveži','Refresh')}</button></div>
+ </article>
 }
 export function Express(){
  return <svg className="express" viewBox="0 0 720 235" aria-hidden="true">

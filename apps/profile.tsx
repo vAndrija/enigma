@@ -46,8 +46,8 @@ export function Profile({en,go}:{en:boolean,go:(s:string)=>void}){
  <button onClick={()=>submit('logout')}>{t('Odjavi se','Sign out')}</button></>:<>
  <small>ENIGMA / GOOGLE</small><h2>{t('Sačuvaj napredak','Save progress')}</h2>
  {location.search.includes('login=failed')&&<p role="alert">{messages[reason||'']||failure} {ref&&/^[a-f0-9]{8}$/.test(ref)?'#'+ref:''}</p>}
- <p>{t('Prijavom prenosiš misije i mesečne tragove ovog gosta na Google profil u igri. Ako ista partija već postoji, zadržava se ona s profila.','Sign in to transfer guest missions and monthly clues. Existing account runs take priority.')}</p>
- <p>{t('Karte, beleške i sprint ostaju na ovom uređaju.','Tickets, notes and sprint stay on this device.')}</p>
+ <p>{t('Prijavom prenosiš dnevne rezultate ovog gosta na Google profil u igri. Ako ista partija već postoji, zadržava se ona s profila.','Sign in to transfer guest daily scores. Existing account runs take priority.')}</p>
+ <p>{t('Beleške ostaju na ovom uređaju.','Notes stay on this device.')}</p>
  <a onClick={()=>{if(location.pathname==='/admin')sessionStorage.pendingInvite='/admin';else if(/^#(duo|room|duel)-/.test(location.hash))sessionStorage.pendingInvite=location.hash;else sessionStorage.removeItem('pendingInvite')}} href="/api/auth/google">{t('Nastavi sa Google nalogom','Continue with Google')} →</a>
  <button onClick={()=>O(false)}>{t('Igraj kao gost','Play as guest')}</button></>}
  <output>{err}</output></dialog>}</>

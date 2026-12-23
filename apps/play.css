@@ -125,3 +125,10 @@
 .desk .middle .evidenceCards button strong{margin-left:auto;color:#ffe19c}
 .desk .middle .evidenceCards button[aria-pressed=true]:not(.rail button):not(fieldset button){background:#464079;border-color:#d1bcff;color:white}
 .desk .middle .evidenceCards>button{background:none;border:none;font-size:13px;color:#dcd7ff;justify-content:center}
+.desk .raceLinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.desk .middle .raceLinks button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 160px;margin:0;padding:15px 10px;font-size:14px;color:#ece8ff;background:#24243d;border:1px solid #494664;border-radius:15px}
+.desk .middle .raceLinks button:hover{background:#393557}
+.dailyScores aside b{overflow-wrap:anywhere;min-width:0}
+.dailyScores aside span{white-space:nowrap}
+.desk .dailyScores aside.myScore{background:#d3ffea;color:#103831;padding:10px;border-radius:10px}
+.desk .dailyScores label input{width:auto;display:inline}

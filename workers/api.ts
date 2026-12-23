@@ -2,8 +2,6 @@ import {leagues} from './leagues.ts'
 import {bands} from '../packages/timing.ts'
 import type {Level} from '../packages/levels.ts'
 import {levelOf,prefix,levels} from '../packages/levels.ts'
-import {autoEdition} from './editions.ts'
-import {prepare} from './planner.ts'
 import {news} from './news.ts'
 import {live} from './live.ts'
 export {LiveRoom} from './live.ts'
@@ -49,6 +47,12 @@ function standings(level:Level){
  const speed=bands(level).map(b=>'WHEN '+duration+' BETWEEN 0 AND '+b.limit+' THEN '+b.points).join(' ')
  return `SELECT r.score+(CASE ${speed} ELSE 0 END) AS score,r.player=? AS me,${duration} elapsed,CASE WHEN a.listed=1 THEN p.nickname END name FROM runs r LEFT JOIN agents a ON a.player=r.player LEFT JOIN profiles p ON p.id=r.player WHERE r.game=? AND r.finished IS NOT NULL ORDER BY score DESC,elapsed,r.finished LIMIT 10`
 }
+app.get('/daily',async c=>{
+ c.header('Cache-Control','no-store')
+ const level=levelOf(c.req.query('level'),false),date=day(),id=await player(c)
+ const board=(await c.env.DB.prepare(standings(level)).bind(id||'',prefix(level)+date).all()).results
+ return c.json({date,board})
+})
 app.get('/cup',async c=>{
  c.header('Cache-Control','no-store')
  const id=await player(c),game=week(day())
@@ -122,8 +126,7 @@ app.post('/play',async c=>{
  return c.json({...view(state,seed,body.en,hard,level),level,board,stats,game,date})
 })
 export default {fetch:app.fetch,async scheduled(_:ScheduledController,env:Env){
- if(_.cron!=='0 3 * * *'){await prepare(env);return}
+ if(_.cron!=='0 3 * * *')return
  await env.DB.batch(['sessions','logins','salons'].map(table=>env.DB.prepare('DELETE FROM '+table+' WHERE expires<=?').bind(Date.now())))
  await seedFor(env.DB,day(new Date(Date.now()+86400000)))
- await autoEdition(env)
 }}
