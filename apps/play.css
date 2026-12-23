@@ -139,3 +139,10 @@
 .desk .middle .evidenceCards .trainGrid span{font:10px/1.2 monospace;text-align:center}
 .desk .middle .evidenceCards .trainGrid strong{position:absolute;top:1px;right:2px;font:700 11px/1.2 system-ui;background:#ffdc94;color:#191935;letter-spacing:0;border-radius:5px;padding:1px 3px}
 .desk .middle .evidenceCards .trainGrid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffd781}
+.desk .middle .studio .crew{display:block;background:#171c34;border-radius:18px;padding:16px;color:#fdfaff;margin:16px 0}
+.desk .middle .crew small{color:#ffda92;letter-spacing:1.5px}
+.desk .middle .crew aside{display:flex;justify-content:space-between;gap:6px;align-items:center;margin:0;padding:10px 0;border-bottom:1px solid #ffffff21;color:#e6e8ff;font:500 14px system-ui;letter-spacing:0}
+.desk .middle .crew aside:last-child{border:none;padding-bottom:0}
+.desk .middle .crew aside span:first-child{overflow-wrap:anywhere}
+.desk .middle .crew aside span:last-child{flex-shrink:0;font-size:12px;font-variant-numeric:tabular-nums}
+.desk .middle .crew aside.ownSeat{color:#ffda92;font-weight:bold}

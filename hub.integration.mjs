@@ -38,7 +38,7 @@ console.log('Career, opt-in rankings, friends and unique XP OK')
 import {salon} from './workers/salon.ts'
 import {room} from './workers/escape.ts'
 db.exec(readFileSync('migrations/0004.sql','utf8'))
-for(const who of ['three','four']){
+for(const who of ['three','four','five','six','seven']){
  const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(who))).toString('hex')
  db.prepare('INSERT INTO profiles VALUES (?,?,?)').run('u:'+who,who,who)
  db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(hash,'u:'+who,Date.now()+1e5)
@@ -79,15 +79,26 @@ import {duel} from './workers/duel.ts'
 const challenge=await call(duel,'one',{action:'create',hard:true})
 assert.equal(challenge.run,null)
 const duelId=challenge.room
-for(const name of ['one','two']){
- let match=await call(duel,name,{room:duelId,action:'begin'})
+const six=[...guests,'five','six']
+const status=async(who,action)=>(await duel.request(origin+'/',{headers:{origin,cookie:'__Host-enigma='+who,'x-game':'1'},method:'POST',body:JSON.stringify({action,room:duelId})},{DB})).status
+assert.equal(await status('one','begin'),409)
+await Promise.all(six.slice(1).map(name=>call(duel,name,{room:duelId,action:'join'})))
+assert.equal(await status('seven','join'),403)
+assert.equal(await status('two','begin'),403)
+const launch=await call(duel,'one',{room:duelId,action:'begin'})
+assert.equal(launch.seats.length,6)
+assert.equal(await status('one','begin'),409)
+await Promise.all(six.map(async name=>{
+ let match=await call(duel,name,{room:duelId,action:'read'})
+ assert.equal(match.run.started,launch.run.started)
+ assert.deepEqual(match.run.p,launch.run.p)
  assert(!('seed' in match.run))
  const seed=JSON.parse(db.prepare('SELECT doc FROM salons WHERE id=?').get('d:'+duelId).doc).seed
  for(const task of mysteries(seed,false,'hard',match.run.edition)){
  match=await call(duel,name,{room:duelId,action:'answer',rev:match.run.rev,value:task.answer})
  }
  assert.equal(match.run.score,1500)
-}
+}))
 const resultDuel=await call(duel,'one',{room:duelId,action:'read'})
 assert(resultDuel.seats.every(x=>x.points===1500))
-console.log('Duel start and completion OK')
+console.log('Six simultaneous players, shared start, capacity and finish OK')

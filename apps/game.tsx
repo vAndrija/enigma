@@ -125,7 +125,7 @@ function App(){
  <button onClick={()=>navigator.clipboard.writeText('ENIGMA '+(label(tier,en)+' ')+s.date+' • '+s.score+'/1500 · '+clock(s.finished-s.started)+' '+location.origin).then(()=>F(t('Kopirano','Copied'))).catch(()=>F(location.origin))}>{t('Kopiraj rezultat','Copy result')} ↗</button></>}
  </article>
  {<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {s?.finished&&<div className="raceLinks"><button onClick={()=>go('duel')}><Icon id="duel"/>{t('Izazovi prijatelja','Challenge a friend')}</button><button onClick={()=>go('rank')}><Icon id="rank"/>{t('Današnji rezultati','Today’s scores')}</button></div>}
+ {s?.finished&&<div className="raceLinks"><button onClick={()=>go('duel')}><Icon id="duel"/>{t('Igraj sa društvom','Play together')}</button><button onClick={()=>go('rank')}><Icon id="rank"/>{t('Današnji rezultati','Today’s scores')}</button></div>}
  <p role="status">{error}</p></>}<Report page={page} en={en}/></div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

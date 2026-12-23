@@ -10,14 +10,14 @@ export const games:Record<string,string[]> = {
  duo:['Misija za dvoje','Duo mission','M11 7A4 4 0 1 1 3 7A4 4 0 1 1 11 7M2 20V18Q2 14 7 14T12 18V20M15 4Q22 7 15 11M16 14Q22 14 22 20'],
  party:['Saboter','Saboteur','M2 6Q12 10 22 6V11Q21 22 12 16Q3 22 2 11ZM6 11L9 12M15 12L18 11'],
  relay:['Protokol 17','Protocol 17','M12 11V21M8 16Q4 11 8 6M16 16Q20 11 16 6M5 19Q-2 11 5 3M19 3Q26 11 19 19'],
- duel:['Dvoboj','Duel','M3 3L7 4L20 20M14 19L19 14M3 3L4 7L9 12M14 9L20 3L21 7L16 12M4 20L10 14M5 14L10 19'],
+ duel:['Sa društvom','Play together','M3 3L7 4L20 20M14 19L19 14M3 3L4 7L9 12M14 9L20 3L21 7L16 12M4 20L10 14M5 14L10 19'],
  cup:['Nedeljni turnir','Weekly cup','M7 4H17V10A5 5 0 0 1 7 10ZM7 6H3Q3 12 8 12M17 6H21Q21 12 16 12M12 15V20M7 21H17']
 }
 const captions:Record<string,string[]>={
  train:['Pet povezanih zagonetki','Five connected puzzles'],
  studio:['Pregledaj dokaze i zatvori slučaj','Study evidence and close the case'],
  night:['Poveži svih 25 stanica','Connect all 25 stops'],
- duel:['Izazovi prijatelja na dvoboj','Challenge a friend'],
+ duel:['Igra za 2 do 6 igrača','2 to 6 players'],
  month:['Novi trag svakog dana','A new clue every day'],
  sprint:['Uoči razliku za 60 sekundi','Spot the odd ticket in 60s'],
  cup:['Jedan pokušaj nedeljno','One attempt per week'],
@@ -47,7 +47,7 @@ export function Icon({id,fill=false}:{id:string,fill?:boolean}){
 }
 type Props={en:boolean,page:string,go:(id:string)=>void}
 export function Directory({en,page,go}:Props){
- return <nav className="toplinks">{[['train','home','Noćni voz','Night train'],['duel','duel','Dvoboj','Duel'],['rank','rank','Rang-lista','Rankings']].map(([id,icon,sr,english])=><button key={id} aria-current={page===id?'page':id==='library'&&Object.hasOwn(games,page)&&!['train','cup'].includes(page)?'true':undefined} onClick={()=>go(id)}><Icon id={icon}/>{en?english:sr}</button>)}</nav>
+ return <nav className="toplinks">{[['train','home','Noćni voz','Night train'],['duel','duel','Sa društvom','Play together'],['rank','rank','Rang-lista','Rankings']].map(([id,icon,sr,english])=><button key={id} aria-current={page===id?'page':id==='library'&&Object.hasOwn(games,page)&&!['train','cup'].includes(page)?'true':undefined} onClick={()=>go(id)}><Icon id={icon}/>{en?english:sr}</button>)}</nav>
 }
 const colors:Record<string,string[]>={
  night:['#123961','#45cfd1'],studio:['#633231','#ffbc6d'],duel:['#413270','#b594fe'],month:['#742337','#ff795c'],sprint:['#66501e','#ffd575'],cup:['#57371b','#ffb93c'],duo:['#223573','#80adff'],news:['#673044','#ffa9aa'],lab:['#08514e','#62dfd6'],party:['#671d35','#ff669e'],relay:['#193952','#51c6f8'],train:['#603b37','#ff9958']

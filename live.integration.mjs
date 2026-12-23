@@ -158,8 +158,14 @@ try{
  const {webSocket:socket}=await call(live,'one')
  socket.accept()
  const update=new Promise(resolve=>socket.addEventListener('message',e=>resolve(e.data)))
- assert.equal((await call(path,'two',{action:duel?'begin':'join',room})).status,200)
+ assert.equal((await call(path,'two',{action:'join',room})).status,200)
  assert.equal(await Promise.race([update,new Promise(r=>setTimeout(r,3000).unref())]),'refresh')
+ if(duel){
+ const launch=await (await call('/duel','one',{action:'begin',room})).json()
+ const guest=await (await call('/duel','two',{action:'read',room})).json()
+ assert.equal(guest.run.started,launch.run.started)
+ assert.deepEqual(guest.run.p,launch.run.p)
+ }
  socket.close()
  }
  console.log('Admin, hidden answers, weekly cup and both live rooms OK')
