@@ -1,0 +1,61 @@
+body:has(.departure){background:#090e20;overflow-x:clip}
+.desk:has(.departure){--gold:#ffd18a;max-width:1430px;padding-bottom:20px}
+.desk:has(.departure)>header{margin:0;border:0;position:relative;z-index:4}
+.desk:has(.departure) .toplinks button[aria-current]{background:none;color:var(--gold)}
+.desk:has(.departure) .brand svg path:first-child{fill:var(--gold)}
+.desk:has(.departure) .middle{position:relative;isolation:isolate}
+.nightSky{position:absolute;top:-84px;left:50%;transform:translateX(-50%);width:100vw;height:calc(100% + 45px);pointer-events:none;z-index:-1;overflow:hidden}
+.nightSky svg{width:100%;height:100%;position:absolute;right:0;top:0}
+.nightSky:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090e20 0%,#090e20eb 9%,transparent 31%),linear-gradient(90deg,#090e20 1%,#090e20ed 18%,#090e20ba 32%,transparent 65%),linear-gradient(#090e20bd,transparent 23%)}
+.departure{min-height:clamp(510px,69vh,820px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:52px 0 62px 3%}
+.dateLine{display:flex;align-items:center;gap:13px;font:700 12px/1.5 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#ffdaa3}
+.dateLine i{height:7px;width:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px #ffd18a15,0 0 14px #ffaf49}
+.dateLine span{width:36px;height:1px;background:#ffdaa378}
+.desk .departure h1{margin:22px 0 16px;color:#fff9ef;font:800 clamp(74px,7.7vw,118px)/1.06 Arial,sans-serif;letter-spacing:-.07em}
+.departure h1 em{font:italic 1.1em/.9 Georgia,serif;color:var(--gold);letter-spacing:-.06em}
+.desk .departure p{font:400 clamp(17px,1.35vw,20px)/1.56 system-ui;color:#dedfed;max-width:min(410px,40vw);margin:0;text-wrap:pretty}
+.desk .departure nav{display:flex;background:none;margin:30px 0 18px;padding:0;gap:8px}
+.desk .middle .departure nav button{display:flex;gap:9px;align-items:center;justify-content:center;border:1px solid #ffffff30;background:#0f14289c;border-radius:100px;font:600 15px system-ui;color:#c6cada;margin:0;padding:10px 20px;min-width:119px}
+.desk .middle .departure nav button[aria-pressed=true]{background:#fff2db16;border-color:var(--gold);color:var(--gold)}
+.desk .middle .departure .depart{display:flex;align-items:center;justify-content:space-between;width:fit-content;min-width:246px;gap:24px;margin:0;padding:18px 25px;border:0;border-radius:100px;color:#221927;background:linear-gradient(110deg,#ffe1a5,#ffbd72);box-shadow:0 8px 32px #ffaf431f;font:750 18px system-ui;transition:transform .2s,box-shadow .2s}
+.desk .middle .departure button:hover{transform:translateY(-2px);box-shadow:0 6px 32px #ffbb6533}
+.departure small{margin-top:14px;color:white}
+.platform{display:flex;align-items:baseline;gap:32px;margin:0 3%;padding:12px 0;border-top:1px solid #ffffff20}
+.desk .platform .playTools{display:contents}
+.desk .middle .platform .speedInfo,.desk .middle .platform .playTools button,.desk .middle .platform .speedInfo summary{font:500 14px/1.5 system-ui;color:#c9cbe0;background:none;border:0;padding:6px 0;margin:0}
+.desk .middle .platform .speedInfo{margin-left:auto;max-width:390px}
+.desk .middle .platform .speedInfo summary{width:fit-content;margin-left:auto}
+.desk:has(.departure) .reportBug{margin:12px auto}
+.desk:has(.departure) .reportBug summary{color:#959ab5;font-size:12px}
+@media(min-width:761px) and (max-aspect-ratio:14/10){
+ .nightSky svg{width:110%;height:80%;top:9%;right:-9%;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+ .departure{min-height:60vh;padding-left:0}
+}
+@media(max-width:760px){
+ .desk:has(.departure)>header{background:#090e20}
+ .nightSky{top:0;height:clamp(260px,69vw,400px)}
+ .nightSky svg{width:125%;right:-4%}
+ .nightSky:after{background:linear-gradient(#090e20 0%,transparent 21%,transparent 60%,#090e20 96%)}
+ .departure{min-height:0;align-items:center;text-align:center;padding:clamp(188px,50vw,290px) 0 26px}
+ .desk .departure h1{font-size:clamp(58px,15vw,80px);margin:12px 0}
+ .dateLine{font-size:10px;gap:9px}
+ .desk .departure p{font-size:16px;max-width:360px}
+ .desk .departure nav{margin:20px 0 13px}
+ .platform{margin:0;gap:4px;flex-wrap:wrap;justify-content:space-between}
+ .desk .middle .platform .speedInfo{margin:auto}
+ .desk .middle .platform .speedInfo summary{margin:auto}
+ .desk .platform .playTools{display:flex;width:100%;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.desk .middle .departure button:hover{transform:none}}
+.desk:has(.departure)>header{background:transparent;box-shadow:none}
+@media(min-width:761px){
+ .nightSky{max-width:1860px;height:clamp(620px,calc(69vh + 140px),960px);max-height:82vw}
+ .nightSky svg{height:100%;max-height:73vw}
+ .nightSky:after{background:linear-gradient(0deg,#090e20 0%,#090e20e0 10%,transparent 31%),linear-gradient(90deg,#090e20 1%,#090e20ed 18%,#090e20bf 33%,transparent 65%),linear-gradient(#090e20bd,transparent 23%)}
+ .desk .middle .departure nav button[aria-pressed=true]{background:#302c33}
+}
+@media(min-width:761px) and (max-aspect-ratio:14/10){
+ .nightSky svg{height:80%;max-height:64vw}
+ .departure{min-height:min(60vh,70vw)}
+}
+@media(min-width:1860px){.nightSky{mask-image:linear-gradient(90deg,#000 85%,transparent)}}

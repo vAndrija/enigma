@@ -14,6 +14,7 @@ import {createRoot} from 'react-dom/client'
 import './style.css'
 import './shell.css'
 import './play.css'
+import './departure.css'
 import {Directory,Icon} from './directory'
 function Notes({id,en}:{id:string,en:boolean}){
  return <details><summary>{en?'Scratchpad':'Beleške'}</summary><textarea maxLength={1800} aria-label={en?'Notes':'Beleške'} defaultValue={localStorage.getItem(id)||''} onChange={e=>localStorage.setItem(id,e.target.value)}/></details>
@@ -97,19 +98,20 @@ function App(){
  React.useLayoutEffect(()=>{if(s)window.scrollTo({top:0,behavior:"instant"})},[s?.started,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished??now+(s.offset||0))-s.started)/1000)):0
  return <main className="desk" data-page={page} data-playing={!!s} data-level={tier}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
- <div className="middle" key={visit}><Guide page={page} en={en}/>
+ <div className="middle" key={visit}>{(page!=='train'||s)&&<Guide page={page} en={en}/>}
  {page==='rank'?<Hub en={en} level={tier} choose={H} play={()=>go('train')}/>:page==='admin'?<News en={en} admin/>:page==='duel'?<Duel en={en} level={level} back={library}/>:<>
- {!s&&<article className="intro"><Express/><div className="panelbody">
- <small><i/>{t('DNEVNI IZAZOV','DAILY CHALLENGE')}　·　{t('5 ZADATAKA','5 STAGES')}</small>
- <h1>{t('Noćni voz','Night train')}</h1>
- <p>{t('Četiri traga, jedan sef. Danas svi na istoj težini rešavaju iste zadatke. Možeš li prvi do karte?','Four clues, one vault. Everyone on your difficulty gets the same puzzles today. Can you get the ticket first?')}</p>
- <div className="chooser">
- <nav className="mode" aria-label={t('Težina','Difficulty')}>{levels.map(l=><button key={l} disabled={busy} aria-pressed={tier===l} onClick={()=>{if(tier!==l){leave();H(l)}}}>{label(l,en)}</button>)}</nav>
+ {!s&&<>
+ <div className="nightSky"><Express/></div>
+ <div className="departure">
+ <div className="dateLine"><i/>{t('Dnevni izazov','Daily challenge')}<span/> {new Intl.DateTimeFormat(en?'en-GB':'sr-Latn-RS',{day:'numeric',month:'long',timeZone:'Europe/Belgrade'}).format(new Date())}</div>
+ <h1>{t('Noćni','Night')} <em>{t('voz','train')}</em></h1>
+ <p>{t('Reši četiri zagonetke i otvori sef. U njemu je tvoja karta za noćni voz.','Solve four puzzles and open the vault. Your ticket for the night train is inside.')}</p>
+ <nav aria-label={t('Težina','Difficulty')}>{levels.map(l=><button key={l} disabled={busy} aria-pressed={tier===l} onClick={()=>{if(tier!==l){leave();H(l)}}}><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">{[0,1,2].map(j=><rect key={j} x={1+j*6} y={10-j*4} width="4" height={5+j*4} rx="1" fill="currentColor" opacity={l==='hard'||!j?1:.3}/>)}</svg>{label(l,en)}</button>)}</nav>
+ <button className="depart" disabled={busy} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} <Icon id="arrow"/></button>
+ {mode==='resume'&&<small>{t('Vreme teče od prvog pokretanja.','Time runs from your first start.')}</small>}
  </div>
- <Speed level={tier} en={en} now={now}/>
-  <button disabled={busy} onClick={()=>play()}>{mode==='done'?t('Pogledaj rezultat','View result'):mode==='resume'?t('Nastavi igru','Continue game'):t('Započni igru','Start game')} <Icon id="arrow"/></button>
- <footer>{mode==='done'?t('Misija završena','Mission complete'):mode==='resume'?t('Vreme teče od prvog pokretanja.','Time runs from your first start.'):t('Do 1.500 bodova','Up to 1,500 points')}</footer>
- </div></article>}
+ <div className="platform"><Guide page={page} en={en}/><Speed level={tier} en={en} now={now}/></div>
+ </>}
  {s&&<><aside>{s.date} <span>◷ {Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}　{s.score} / 1500</span></aside><Speed level={tier} en={en} now={now} run={s}/>
  <progress className="missionMeter" aria-label={t('Napredak','Progress')} value={s.step} max={5}/>
  <article className="activeRun" key={s.step}><small>{label(tier,en)}　/　{t('NOĆNI VOZ','NIGHT TRAIN')}</small>
@@ -123,7 +125,7 @@ function App(){
  <button onClick={()=>navigator.clipboard.writeText('ENIGMA '+(label(tier,en)+' ')+s.date+' • '+s.score+'/1500 · '+clock(s.finished-s.started)+' '+location.origin).then(()=>F(t('Kopirano','Copied'))).catch(()=>F(location.origin))}>{t('Kopiraj rezultat','Copy result')} ↗</button></>}
  </article>
  {<footer>{t('Novi dosije u ponoć • Beograd','Next case at midnight • Belgrade')}</footer>}</>}
- {(!s||s.finished)&&<div className="raceLinks"><button onClick={()=>go('duel')}><Icon id="duel"/>{t('Izazovi prijatelja','Challenge a friend')}</button><button onClick={()=>go('rank')}><Icon id="rank"/>{t('Današnji rezultati','Today’s scores')}</button></div>}
+ {s?.finished&&<div className="raceLinks"><button onClick={()=>go('duel')}><Icon id="duel"/>{t('Izazovi prijatelja','Challenge a friend')}</button><button onClick={()=>go('rank')}><Icon id="rank"/>{t('Današnji rezultati','Today’s scores')}</button></div>}
  <p role="status">{error}</p></>}<Report page={page} en={en}/></div></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
