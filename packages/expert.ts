@@ -1,5 +1,5 @@
 import {trains,pins,cargo} from './templates.ts'
-export function expert(seed:number,en=false){
+export function expert(seed:number,en=false,light=false){
  let x=seed|0
  function pick(k:number){
  x=(x+0x6d2b79f5)|0
@@ -20,7 +20,7 @@ export function expert(seed:number,en=false){
  })
  const reports=cargo[pick(cargo.length)].map(row=>row.slice(0,3).map(i=>c[i]).sort().join('  ')+'   →   '+row[3])
  const guesses=pins[pick(pins.length)].map(row=>row.slice(0,4).map(i=>v[i]).join(' ')+'   │   '+row[4]+'   '+row[5])
- const switches=digits(9).slice(0,5+pick(2)).sort()
+ const switches=digits(9).slice(0,(light?2:5)+pick(2)).sort()
  const lights=Array.from({length:9},(_,i)=>switches.filter(j=>{
  const k=Number(j)-1
  return Math.abs(k%3-i%3)+Math.abs(Math.floor(k/3)-Math.floor(i/3))<=1

@@ -1,6 +1,7 @@
+import {rotate} from './rotation.ts'
 import type {Level} from './levels.ts'
 import {expert} from './expert.ts'
-export type Puzzle={name:string,task:string,data:string,hint:string,answer:string,options?:string[],take?:number}
+export type Puzzle={name:string,task:string,data:string,hint:string,answer:string,options?:string[],take?:number,cols?:number,unordered?:boolean,board?:boolean}
 const riddles=[
  ['Imam gradove bez ljudi, reke bez vode i pruge bez vozova.','I have cities without people, rivers without water and tracks without trains.','Mapa','Map','Možeš me presaviti.','You can fold me.'],
  ['U tunelu ti vratim svaku reč, ali nikad ne započinjem razgovor.','In a tunnel I return every word, but never start a conversation.','Odjek','Echo','Za mene ti treba zvuk.','I need sound.'],
@@ -11,7 +12,7 @@ const riddles=[
  ['Mogu obići svet a da se ne pomerim iz ugla koverte.','I can travel the world without moving from the corner of an envelope.','Markica','Stamp','Traži me u pošti.','Look at the post office.'],
  ['Svaki put kad uzmeš deo zemlje iz mene, postajem veća.','Every time you take some earth out of me, I grow larger.','Rupa','Hole','Treba ti lopata.','You need a shovel.']
 ]
-export function mysteries(seed:number,en:boolean,level:Level):Puzzle[]{
+export function mysteries(seed:number,en:boolean,level:Level,edition?:number):Puzzle[]{
  let state=(seed^0x7b1931)>>>0
  const pick=(n:number)=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state*n/4294967296)}
  function mix<T>(arr:T[]){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -48,10 +49,12 @@ export function mysteries(seed:number,en:boolean,level:Level):Puzzle[]{
  const connections=seq.slice(1).map(i=>tracks[i-1]+' → '+tracks[i])
  const map=cards(t('Karta u jednom smeru','One-way ticket'),t('Poseti svaku stanicu jednom prateći strelice. Dodirni ih redom.','Visit every stop once following the arrows. Tap them in order.'),mix([...connections,tracks[0]+' → '+tracks[size-1],...(size>3?[tracks[1]+' → '+tracks[3]]:[])]).join('\n'),t('Počni na stanici ','Start at ')+tracks[0],tracks,seq)
  const claims=[0,...seq.slice(1,Math.floor((size-1)/2)+1).flatMap(j=>[j,j])]
- const witness=cards(t('Jedan svedok','One witness'),t('Samo jedan iskaz je tačan. Svaki svedok navodi ormarić u kojem je vidio jedini ključ. Koji ormarić otvaraš?','Exactly one statement is true. Each witness names a locker containing the only key. Which do you open?'),mix(claims).map((j,i)=>names[i]+' → '+lockers[j]).join('\n'),t('Ako se dva iskaza slažu, oba moraju biti lažna.','Matching statements must both be false.'),lockers,[0])
+ const witness=cards(t('Jedan svedok','One witness'),t('Samo jedan iskaz je tačan. Svaki svedok navodi ormarić u kojem je video jedini ključ. Koji ormarić otvaraš?','Exactly one statement is true. Each witness names a locker containing the only key. Which do you open?'),mix(claims).map((j,i)=>names[i]+' → '+lockers[j]).join('\n'),t('Ako se dva iskaza slažu, oba moraju biti lažna.','Matching statements must both be false.'),lockers,[0])
  const hard=tier>=2
- const stages=mix([hard?mix([order,chain,map])[0]:mix([voice,liar])[0],mix([luggage,compass])[0],hard?mix([voice,witness,glass])[0]:mix([order,chain,map])[0]])
- stages.splice(2,0,hard?expert(seed,en)[2]:glass)
+ const stages:Puzzle[]=mix([hard?mix([order,chain,map])[0]:mix([voice,liar])[0],mix([luggage,compass])[0],hard?mix([voice,witness,glass])[0]:mix([order,chain,map])[0]])
+ const switches={...expert(seed,en,edition!==undefined&&!hard)[2],board:true}
+ if(edition===undefined)stages.splice(2,0,hard?switches:glass)
+ else stages.splice(0,stages.length,...rotate(edition,seed,en,hard,[order,glass,liar,luggage,compass,chain,map,witness,switches]))
  const route=mix([0,1,2,3])
  const picks=route.map(i=>{const s=stages[i].answer;const last=pick(2);return {digit:last?s.slice(-1):s[0],line:'0'+(i+1)+'  ·  '+(last?t('poslednja','last'):t('prva','first'))}})
  return [...stages,{name:t('Izlazni peron','Exit platform'),task:t('Ispod vidiš brojeve izabranih polja iz svake etape. Za svaki red prepiši prvu ili poslednju cifru odgovarajuće etape. Čitaj odozgo.','Your chosen tile numbers are shown below. For each row copy the first or last digit from that stage. Read top to bottom.'),data:picks.map(p=>p.line).join('\n'),hint:t('Prva cifra je ','First digit: ')+picks[0].digit,answer:picks.map(p=>p.digit).join('')}]

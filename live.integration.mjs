@@ -99,7 +99,7 @@ try{
  const play=async(data)=>await (await call('/play','two',{level:'easy',practice,...data})).json()
  let cur=await play({begin:true})
  const seed=JSON.parse(await db.prepare('SELECT state FROM runs WHERE game=?').bind(cur.game).first('state')).seed
- for(const puzzle of stages(seed,false,'easy',cur.creative))cur=await play({game:cur.game,rev:cur.rev,value:puzzle.answer})
+ for(const puzzle of stages(seed,false,'easy',cur.creative,cur.edition))cur=await play({game:cur.game,rev:cur.rev,value:puzzle.answer})
  assert.equal(cur.score,1500)
  assert(cur.stats.record)
  return cur

@@ -73,7 +73,7 @@ function App(){
  return ()=>ctrl.abort()
  },[tier,page])
  function leave(){S(null);A('');F('')}
- const board=hard&&s?.step===2
+ const board=s?.p?.board
  async function play(value?:string){
  const token=generation.current
  B(true);F('')
@@ -94,8 +94,8 @@ function App(){
  }catch{if(token===generation.current)F(t('Veza je prekinuta. Osveži stranicu.','Connection lost. Refresh the page.'))}finally{if(token===generation.current)B(false)}
  }
  useEffect(()=>{if(s)play();document.documentElement.lang=en?'en':'sr-Latn-RS';localStorage.mode=level;localStorage.lang=en?'en':'sr'},[en,tier])
- useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.finished])
- React.useLayoutEffect(()=>{if(s)window.scrollTo({top:0,behavior:"instant"})},[s?.started,s?.finished])
+ useEffect(()=>{if(!s||s.finished)return;let i=setInterval(()=>T(Date.now()),1000);return()=>clearInterval(i)},[s?.started,s?.step,s?.finished])
+ React.useLayoutEffect(()=>{if(s)window.scrollTo({top:0,behavior:"instant"})},[s?.started,s?.step,s?.finished])
  const sec=s?Math.max(0,Math.floor(((s.finished??now+(s.offset||0))-s.started)/1000)):0
  return <main className="desk" data-page={page} data-playing={!!s} data-level={tier}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
  <div className="middle" key={visit}>{(page!=='train'||s)&&<Guide page={page} en={en}/>}
@@ -117,7 +117,7 @@ function App(){
  <article className="activeRun" key={s.step}><small>{label(tier,en)}　/　{t('NOĆNI VOZ','NIGHT TRAIN')}</small>
  {s.p?<><h1>{s.p.name}</h1><p>{s.p.task}</p>
  <section className={hard?'expert':''}>{board?<Board data={s.p.data} answer={answer} set={A} en={en}/>:s.p.options?<Clues p={s.p} value={answer} set={A} en={en}/>:<pre>{s.p.data}</pre>}</section></>:<><h1 className="celebrate">{t('Sef je otvoren.','Vault opened.')}</h1><p>{t('Pronašao si kartu za noćni voz.','You found a ticket for the night train.')} +{s.score}</p></>}
- <div>{Array.from({length:5},(_,i)=><mark key={i} className={i===s.step?'current':''}><small>0{i+1}</small>{s.past[i]||'·'}</mark>)}</div>
+ <div>{Array.from({length:5},(_,i)=><mark key={i} className={i===s.step?'current':''}><small>0{i+1}</small>{s.past[i]?.length>6?s.past[i][0]+"…"+s.past[i].slice(-1):s.past[i]||'·'}</mark>)}</div>
  {s.p?<>{hard&&<Notes key={s.game+s.started} id={s.game+s.started} en={en}/>}<form onSubmit={e=>{e.preventDefault();if(!busy&&answer)play(answer)}}>{board?<button type="button" onClick={()=>A('')}>{t('Vrati tablu','Reset board')}</button>:s.p.options?null:<input aria-label={t('Odgovor','Answer')} inputMode="numeric" autoComplete="off" maxLength={6} placeholder={t('Tvoj odgovor','Your answer')} value={answer} onChange={e=>A(e.target.value.replace(/\D/g,''))}/>}<button disabled={busy||!answer||!!s.p.take&&answer.length!==s.p.take}>{t('Proveri','Submit')} →</button></form>
  {s.p.hint?<p>✳ {s.p.hint}</p>:<button disabled={busy} onClick={()=>play('hint')}>+ {t('Otkrij trag','Reveal hint')} (−50)</button>}</>:<>
  {s.board.length>0&&<h3>{t('Danas • Top 10','Today • Top 10')}</h3>}

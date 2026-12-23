@@ -214,3 +214,68 @@ test('Serbian site copy stays Ekavian',()=>{
   }
  }
 })
+
+import {schedule,editionFor} from './packages/rotation.ts'
+import {textCase} from './packages/cases500.ts'
+import {voices} from './packages/voices.ts'
+test('Night Train rotation, localized cases and dated answers',()=>{
+ assert.equal(editionFor('2026-12-23'),undefined)
+ assert.equal(editionFor('2026-12-24'),0)
+ assert.equal(voices.length,100)
+ assert(voices.every(v=>v.length===4&&v.every(Boolean)))
+ for(const level of ['easy','hard']){
+ const hard=level==='hard'
+ const seen=[new Set(),new Set()], types=new Set()
+ for(let day=0;day<500;day++){
+ const window=Array.from({length:11},(_,i)=>schedule(day-day%11+i,hard)).flat()
+ assert.equal(new Set(Array.from({length:10},(_,i)=>schedule(day+i,hard)).flat()).size,30)
+ assert.equal(new Set(window).size,33)
+ const seed=Math.imul(day+3,3735928559)>>>0
+ const r={...start(),creative:true,edition:day}
+ const deck=byLevel(seed,false,level,true,day)
+ assert.equal(deck.length,5)
+ assert.equal(new Set(deck.map(p=>p.name)).size,5)
+ const english=byLevel(seed,true,level,true,day)
+ assert.deepEqual(deck.map(p=>p.answer),english.map(p=>p.answer))
+ for(const lang of [0,1]){
+ const q=textCase((day+(hard?251:0))%500,!!lang,hard,seed)
+ seen[lang].add(q.task+'|'+q.data)
+ assert((lang?english:deck).some(p=>p.data===q.data&&p.task===q.task))
+ }
+ for(const [j,p] of deck.entries()){
+ if(j<4)types.add(p.name)
+ assert.match(p.answer,/^\d{1,24}$/)
+ assert(!JSON.stringify(p).includes('undefined'))
+ if(p.options){
+ const sel=p.answer.match(p.cols?/\d{2}/g:/\d/g)
+ assert.equal(sel.length,new Set(sel).size)
+ assert.equal(p.answer.length,p.take)
+ assert(sel.every(x=>p.options[Number(x)-1]))
+ if(p.cols)assert.equal(p.cols*p.cols,p.options.length)
+ else assert.equal(new Set(p.options).size,p.options.length)
+ if(p.unordered)assert.deepEqual(sel,sel.slice().sort())
+ }else if(p.board){
+ const lit=[...p.data].map(Number)
+ for(const key of p.answer){
+ const a=Number(key)-1
+ for(let i=0;i<9;i++)if(Math.abs(i%3-a%3)+Math.abs(Math.floor(i/3)-Math.floor(a/3))<=1)lit[i]^=1
+ }
+ assert(lit.every(v=>!v))
+ }else assert.equal(j,4)
+ const payload=view(r,seed,true,hard,level)
+ assert(!('answer' in payload.p))
+ assert.equal(payload.p.name,english[j].name)
+ advance(r,seed,p.answer,hard,level)
+ }
+ assert(r.finished)
+ }
+ assert.equal(types.size,54)
+ assert.deepEqual(seen.map(x=>x.size),[500,500])
+ }
+})
+test('Missing locale defaults to Serbian for duels and every story format',()=>{
+ for(let i=0;i<25;i++){
+ const r={...start(),creative:true,edition:i}
+ assert.deepEqual(view(r,17,undefined).p,view(r,17,false).p)
+ }
+})

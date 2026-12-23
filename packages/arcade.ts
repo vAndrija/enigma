@@ -5,9 +5,9 @@ export const titles=[
  'Otisci|Fingerprints','Nemi svedok|Silent witness','Rezervacije|Reservations','Porodično stablo|Family tree','Domine|Dominoes','Čuvar tajne|Keeper',
  'Negativ|Negative','Dvostruka ekspozicija|Double exposure','Presavijeni film|Film strip','Neparni pečat|Odd stamp','Nestali prozor|Missing window','Pokidana traka|Broken tape'
 ]
-export function puzzle(id:number,level:number,en=false){
+export function puzzle(id:number,level:number,en=false,seed?:number){
  if(!Number.isInteger(id)||!titles[id]||!Number.isInteger(level)||level<1||level>10)throw Error('invalid puzzle')
- let s=(id+1)*914113+level*130043
+ let s=((id+1)*914113+level*130043)^(seed??0)
  const rand=(n:number)=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return Math.floor(s/4294967296*n)}
  function mix<T>(items:T[]){const a=items.slice();for(let j=a.length-1;j>0;j--){const k=rand(j+1);[a[k],a[j]]=[a[j],a[k]]}return a}
  const range=(n:number)=>Array.from({length:n},(_,i)=>i)
@@ -31,7 +31,7 @@ export function puzzle(id:number,level:number,en=false){
  const side=size,all=range(side*side),x=(i:number)=>i%side,y=(i:number)=>Math.floor(i/side)
  const near=(i:number,j:number)=>Math.abs(x(i)-x(j))+Math.abs(y(i)-y(j))===1
  const coord=(i:number)=>'ABCDEF'[x(i)]+(y(i)+1)
- const positions=mix(all),origin=id===7?(7*level+3)%(side*side):positions[0]
+ const positions=mix(all),origin=id===7&&seed===undefined?(7*level+3)%(side*side):positions[0]
  const blank=all.map(()=> '·')
  const gridHint=(i:number)=>t('Jedno traženo polje je ','One target is ')+coord(i)
  switch(id){

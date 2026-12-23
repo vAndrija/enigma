@@ -83,7 +83,7 @@ for(const name of ['one','two']){
  let match=await call(duel,name,{room:duelId,action:'begin'})
  assert(!('seed' in match.run))
  const seed=JSON.parse(db.prepare('SELECT doc FROM salons WHERE id=?').get('d:'+duelId).doc).seed
- for(const task of mysteries(seed,false,'hard')){
+ for(const task of mysteries(seed,false,'hard',match.run.edition)){
  match=await call(duel,name,{room:duelId,action:'answer',rev:match.run.rev,value:task.answer})
  }
  assert.equal(match.run.score,1500)

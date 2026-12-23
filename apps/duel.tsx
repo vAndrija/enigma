@@ -12,6 +12,7 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  const [m,M]=useState<any>(),[value,V]=useState(''),[busy,B]=useState(false),[msg,F]=useState(''),[now,T]=useState(Date.now())
  const [level,L]=useState(initial)
  const run=m?.run
+ React.useLayoutEffect(()=>{if(run)window.scrollTo({top:0,behavior:"instant"})},[run?.started,run?.step])
  async function send(action:string,answer?:string){
  const originUrl=location.href
  B(true);F('')
@@ -49,10 +50,10 @@ export function Duel({en,level:initial,back}:{en:boolean,level:Level,back:()=>vo
  {m.host&&<button onClick={()=>navigator.clipboard.writeText(location.href).then(()=>F(t('Link kopiran','Link copied'))).catch(()=>F(location.href))}>↗ {t('Kopiraj poziv','Copy invite')}</button>}
  {!run&&<button disabled={busy} className="tune" onClick={()=>send('begin')}>{t('Započni igru','Start game')} →</button>}
  {run?.p&&<><aside>{clock(now+(run.offset||0)-run.started)} <span>{run.score} pts</span></aside><h2>{run.p.name}</h2><p>{run.p.task}</p>
- {m.hard&&run.step===2?<section><Board data={run.p.data} set={V} answer={value} en={en}/></section>:run.p.options?<Clues p={run.p} value={value} set={V} en={en}/>:<pre>{run.p.data}</pre>}
- <p>{run.past.join('  ·  ')}</p>
+ {run.p.board?<section><Board data={run.p.data} set={V} answer={value} en={en}/></section>:run.p.options?<Clues p={run.p} value={value} set={V} en={en}/>:<pre>{run.p.data}</pre>}
+ <p>{run.past.map((v:string)=>v.length>6?v[0]+'…'+v.slice(-1):v).join('  ·  ')}</p>
  <form onSubmit={e=>{e.preventDefault();if(!busy&&value)send('answer',value)}}>
- {!run.p.options&&!(m.hard&&run.step===2)&&<input inputMode="numeric" aria-label={en?"Answer":"Odgovor"} maxLength={6} value={value} onChange={e=>V(e.target.value.replace(/\D/g,''))}/>}
+ {!run.p.options&&!(run.p.board)&&<input inputMode="numeric" aria-label={en?"Answer":"Odgovor"} maxLength={6} value={value} onChange={e=>V(e.target.value.replace(/\D/g,''))}/>}
  <button disabled={busy||!value||!!run.p.take&&value.length!==run.p.take}>{t('Proveri','Submit')}</button></form>
  {m.level==='nightmare'?null:run.p.hint?<p>{run.p.hint}</p>:<button disabled={busy} onClick={()=>send('answer','hint')}>{t('Trag','Hint')} −50</button>}</>}
  {ready?<div className="solved">{diff?t('Pobednik · ','Winner · ')+(diff>0?a:b).name:t('Nerešeno','Draw')}</div>:run?.finished?<p>{t('Čeka se drugi rezultat.','Waiting for opponent.')}</p>:null}</>}
