@@ -17,7 +17,7 @@ const captions:Record<string,string[]>={
  train:['Pet povezanih zagonetki','Five connected puzzles'],
  studio:['Pregledaj dokaze i zatvori slučaj','Study evidence and close the case'],
  night:['Poveži svih 25 stanica','Connect all 25 stops'],
- duel:['Igra za 2 do 6 igrača','2 to 6 players'],
+ duel:['Igra za 2 do 30 igrača','2 to 30 players'],
  month:['Novi trag svakog dana','A new clue every day'],
  sprint:['Uoči razliku za 60 sekundi','Spot the odd ticket in 60s'],
  cup:['Jedan pokušaj nedeljno','One attempt per week'],

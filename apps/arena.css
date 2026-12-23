@@ -1,0 +1,22 @@
+.groupRide .arena,.groupRide .arenaIntro{background:linear-gradient(125deg,#302654,#14213c);border:1px solid #b7aeff40;border-radius:18px;padding:16px;margin:14px 0;color:#f4f2ff;font-variant-numeric:tabular-nums}
+.groupRide .arenaIntro{display:flex;justify-content:space-between;font-weight:700;color:#ffd695;gap:8px;flex-wrap:wrap}
+.groupRide .pulseLine{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.groupRide .pulseLine strong{font-size:21px;color:#ffdb91;white-space:nowrap}
+.groupRide .health{height:10px;background:#080e27;border-radius:10px;overflow:hidden;margin:12px 0}
+.groupRide .health i{display:block;height:100%;background:linear-gradient(90deg,#28bfa0,#9dffca);transition:width .6s}
+.groupRide .pulseLine b{color:#8af8c4}
+.groupRide .pulseLine :is(.urgent,.damage){color:#ff929a}
+.groupRide .battleNote{margin:14px 0;padding:12px;background:#0c112c80;border-radius:12px;font-size:15px;color:#ffe1a4;overflow-wrap:anywhere}
+.groupRide .arena summary{cursor:pointer;font-weight:600}
+.groupRide .crew{max-height: min(40vh,380px);overflow:auto;overscroll-behavior:contain}
+.groupRide .arena .crew aside span:last-child{white-space:pre}
+@media(prefers-reduced-motion:no-preference){
+.arena .urgent{animation:alarm .5s ease-in-out infinite alternate}
+.arena .damage{animation:hit .5s ease-out}
+@keyframes alarm{to{transform:scale(1.14);text-shadow:0 0 14px #fc6262}}
+@keyframes hit{from{transform:translateY(12px) scale(1.5);opacity:.4}}
+}
+.desk .middle article.groupRide .arena .pulseLine strong{letter-spacing:normal;font-size:20px;margin:0}
+.desk .middle article.groupRide .arena .pulseLine b{font-size:17px;letter-spacing:normal}
+.groupRide .arena .pulseLine:first-child{position:sticky;top:4px;background:#272347;border-radius:9px;padding:6px;z-index:3}
+.groupRide .arena{padding:10px 12px}

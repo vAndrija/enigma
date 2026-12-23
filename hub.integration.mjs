@@ -115,3 +115,51 @@ await act('one','leave')
 assert.equal((await act('one','read')).run,null)
 assert.equal((await act('two','read')).seats.filter(s=>s.out).length,1)
 console.log('Host transfer, recent rounds and withdrawal OK')
+const crowd=Array.from({length:31},(_,i)=>'racer'+i)
+for(const who of crowd){
+ const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(who))).toString('hex')
+ db.prepare('INSERT INTO profiles VALUES (?,?,?)').run('u:'+who,who,who)
+ db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(hash,'u:'+who,Date.now()+86400000)
+}
+const arena=await call(duel,crowd[0],{action:'create',mode:'survival',level:'easy'})
+const raceCall=(i,action,value,rev=1)=>call(duel,crowd[i],{room:arena.room,action,rev,value})
+await Promise.all(crowd.slice(1,30).map((_,i)=>raceCall(i+1,'join')))
+await assert.rejects(raceCall(30,'join'),/403/)
+let running=await raceCall(0,'begin')
+assert.equal(running.seats.length,30)
+assert.equal(running.run.p.answer,undefined)
+const stored=JSON.parse(db.prepare('SELECT doc FROM salons WHERE id=?').get('d:'+arena.room).doc)
+const solution1=mysteries(stored.seed,false,'easy',stored.edition)[0].answer
+const real=Date.now
+let clock=real()
+Date.now=()=>clock
+const leader=await raceCall(0,'answer',solution1)
+assert.equal(leader.race.until,clock+10000)
+assert.equal(leader.run,null)
+clock+=1000
+await Promise.all(crowd.slice(1,30).map((_,i)=>raceCall(i+1,'answer',i===0?solution1:'999999999999')))
+running=await raceCall(0,'read')
+assert.equal(running.seats[0].hp,1000)
+assert.equal(running.seats[1].hp,950)
+assert.equal(running.seats[2].hp,760)
+assert(running.race.break)
+clock+=5000
+running=await raceCall(1,'answer',solution1)
+assert.equal(running.run.rev,2)
+assert.equal(running.seats[1].answered,false)
+for(let round=2;round<=4;round++){
+ const answer=mysteries(stored.seed,false,'easy',stored.edition)[round-1].answer
+ await raceCall(0,'answer',answer,round)
+ clock+=11000
+ running=await raceCall(2,'read')
+ clock+=5000
+ await raceCall(0,'read')
+}
+assert.equal(running.seats[2].hp,0)
+assert.equal((await raceCall(2,'answer','1',5)).run,null)
+await raceCall(1,'leave')
+running=await raceCall(0,'read')
+assert(running.race.done)
+assert.equal(running.seats.filter(s=>s.hp).length,1)
+Date.now=real
+console.log('30-player survival, cutoff, deadline, scoring, spectating and victory OK')

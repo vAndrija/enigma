@@ -13,7 +13,7 @@ const lessons:Record<string,string[]>={
  lab:['Izaberi jednu od šest vežbi.|Choose one of six drills.','Pročitaj pravila odabrane vežbe i pokreni nivo.|Read the drill instructions and start a level.','Svaki prolaz otključava teži nivo. Rekord ostaje na uređaju.|Win to unlock a harder level. Records stay on this device.'],
  cup:['Prijavi se pre početka. Imaš jedan pokušaj nedeljno.|Sign in first. You have one entry per week.','Od starta vreme teče i tokom pauze.|Once started, time includes breaks.','Pobednika određuju bodovi pa vreme. Novi krug je u ponedeljak.|Score wins, then time. A new round starts on Monday.'],
  news:['Otvori slučaj i pročitaj pitanje.|Open a case and read the question.','Uporedi četiri traga sa svakim osumnjičenim.|Check all four clues against each suspect.','Odaberi odgovor da vidiš obrazloženje.|Choose the correct answer to see the explanation.'],
- duel:['Prijavi se i napravi sobu za 2 do 6 igrača.|Sign in and create a room for 2–6 players.','Pošalji link prijateljima. Svako mora da klikne na „Pridruži se“.|Share the link. Everyone needs to click Join room.','Domaćin pokreće sat za sve. Više bodova pobeđuje, zatim kraće vreme.|The host starts all clocks. Highest score wins, then fastest time.']
+ duel:['Prijavi se i napravi sobu za 2 do 30 igrača.|Sign in and create a room for 2–30 players.','Pošalji link prijateljima. Svako mora da klikne na „Pridruži se“.|Share the link. Everyone needs to click Join room.','Prvi tačan odgovor skraćuje sat na najviše 10 sekundi. Poslednji putnik sa životima pobeđuje.|First correct cuts the clock to at most 10 seconds. Last survivor wins.']
 }
 const examples:Record<string,[string,string[],number,string]>={
  arcade:['Legenda: ★ = A, ● = B. Šta piše ★ ● ★?|Legend: ★ = A, ● = B. Read ★ ● ★.',['BAA','ABA','ABB'],1,'Zvezda na oba kraja označava A.|The stars at both ends mean A.'],
@@ -28,7 +28,7 @@ const examples:Record<string,[string,string[],number,string]>={
  lab:['Svici su sleteli na četiri lista i nestali. Šta je važno zapamtiti?|Fireflies landed on four leaves and vanished. What matters?',['Boju neba|Sky colour','Položaj listova sa svicima|Which leaves had fireflies','Redosled sletanja|Landing order'],1,'Dodirni iste listove bilo kojim redom.|Tap the same leaves in any order.'],
  cup:['Isti broj bodova. Koje vreme pobeđuje?|Same score. Which time wins?',['02:10','02:03','02:08'],1,'Kod jednakih bodova pobeđuje kraće vreme.|With equal points, the fastest wins.'],
  news:['Samo jedna osoba je ušla u 19:00. Iva je ušla u 18:55, Vuk posle 19:00. Ko ostaje?|Only one entered at 19:00. Iva came at 18:55, Vuk after 19:00. Who remains?',['Iva','Vuk','Ana'],2,'Oba druga vremena isključuju se.|Both other times are excluded.'],
- duel:['Pre bonusa za brzinu imaš 1.000 bodova, jedan trag i dve greške. Koliko ostaje?|Before the time bonus, 1,000 points, one hint and two mistakes. How many remain?',['930','940','980'],0,'1.000 − 50 − 10 − 10 = 930.|1,000 − 50 − 10 − 10 = 930.']
+ duel:['Koliko pokušaja imaš po rundi?|How many tries per round?',['1','2','3'],0,'Jedan pokušaj.|One try.']
 }
 function Demo({en,page}:{en:boolean,page:string}){
  const [question,choices,answer,why]=examples[page]
