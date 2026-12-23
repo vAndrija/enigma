@@ -32,6 +32,7 @@ assert.equal(cb.headers.get('location'),'/')
 assert.match((await call(path)).headers.get('location'),/login=failed&reason=expired&ref=[a-f0-9]{8}/)
 cookie=cb.headers.getSetCookie().find(c=>c.startsWith('__Host-enigma=')).split(';')[0]
 assert.equal((await (await call('/me')).json()).points,900)
+assert.equal(JSON.parse(db.prepare("SELECT state FROM runs WHERE finished=1000").get().state).unranked,1)
 assert.equal((await call('/name','Andrija')).status,200)
 assert.equal((await (await call('/me')).json()).name,'Andrija')
 db.prepare("INSERT INTO profiles VALUES ('u:b','b','Čeda','čeda')").run()

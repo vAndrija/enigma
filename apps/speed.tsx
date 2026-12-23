@@ -12,7 +12,7 @@ export function Speed({level,en,run,now}:{level:Level,en:boolean,run?:any,now:nu
  if(run?.finished)return <section className="speedResult">
  <strong>{run.base} + {run.speed} {t('za brzinu','for speed')} = {run.score}</strong>
  <p>{t('Vreme','Time')} · {clock(ms)}</p>
- {stats&&<><p>{stats.record?t('★ Novi lični rekord','★ New personal best'):t('Lični rekord','Personal best')} · {clock(stats.best)}</p>
+ {stats?.unranked?<p>{t('Rezultat gosta se ne rangira. Za plasman se prijavi pre završetka izazova.','Guest scores are unranked. Sign in before finishing to qualify.') }</p>:stats&&<><p>{stats.record?t('★ Novi lični rekord','★ New personal best'):t('Lični rekord','Personal best')} · {clock(stats.best)}</p>
  {stats.n>0?<><p>{t('Prosek ostalih','Others’ average')} ({stats.n}) · {clock(stats.average)}</p>
  <strong>{en?'Faster than '+stats.faster+'% of other players':'Brži si od '+stats.faster+'% ostalih igrača'}</strong></>:stats.n===0?<p>{t('Još nema drugih rezultata za ovaj izazov.','No other times for this challenge yet.')}</p>:null}</>}
  </section>

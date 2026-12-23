@@ -44,9 +44,10 @@ function week(date:string){
 }
 // Runs store base XP. Compute speed for every finisher, including older entries.
 const duration="r.finished-json_extract(r.state,'$.started')"
+const rankedRuns=`FROM runs r JOIN profiles p ON p.id=r.player LEFT JOIN agents a ON a.player=r.player WHERE r.game=? AND r.finished IS NOT NULL AND json_extract(r.state,'$.unranked') IS NOT 1`
 function standings(level:Level,personal=false){
  const speed=bands(level).map(b=>'WHEN '+duration+' BETWEEN 0 AND '+b.limit+' THEN '+b.points).join(' ')
- const query=`SELECT r.score+(CASE ${speed} ELSE 0 END) AS score,r.player=? AS me,${duration} elapsed,CASE WHEN a.listed=1 THEN p.nickname END name FROM runs r LEFT JOIN agents a ON a.player=r.player LEFT JOIN profiles p ON p.id=r.player WHERE r.game=? AND r.finished IS NOT NULL ORDER BY score DESC,elapsed,r.finished`
+ const query=`SELECT r.score+(CASE ${speed} ELSE 0 END) AS score,r.player=? AS me,${duration} elapsed,CASE WHEN a.listed=1 THEN p.nickname END name ${rankedRuns} ORDER BY score DESC,elapsed,r.finished`
  return personal?`WITH scores AS (${query}), placed AS (SELECT *,RANK() OVER (ORDER BY score DESC,elapsed) place,ROW_NUMBER() OVER (ORDER BY score DESC,elapsed) position,COUNT(*) OVER () total FROM scores) SELECT * FROM placed WHERE position<=10 OR me ORDER BY position`:query+' LIMIT 10' 
 }
 app.get('/daily',async c=>{
@@ -118,12 +119,12 @@ app.post('/play',async c=>{
  const pattern=(cup?'cup-':prefix(level))+'20??-??-??'
  const [leaders,others,personal]=await db.batch([
  db.prepare(standings(level)).bind(id,game),
- db.prepare(`SELECT count(*) n,avg(${duration}) average,sum(CASE WHEN ${duration}>? THEN 1 ELSE 0 END) slower FROM runs r WHERE r.game=? AND r.player<>? AND r.finished IS NOT NULL AND ${duration}>=0`).bind(elapsed,game,id),
+ db.prepare(`SELECT count(*) n,avg(${duration}) average,sum(CASE WHEN ${duration}>? THEN 1 ELSE 0 END) slower ${rankedRuns} AND r.player<>? AND ${duration}>=0`).bind(elapsed,game,id),
  db.prepare(`SELECT min(${duration}) previous FROM runs r WHERE r.player=? AND r.game GLOB ? AND r.game<>? AND r.finished IS NOT NULL AND ${duration}>=0`).bind(id,pattern,game)])
  board=leaders.results
  const {n,average,slower}=others.results[0] as {n:number,average:number|null,slower:number}
  const previous=(personal.results[0] as {previous:number|null}).previous
- stats={n,average,faster:n?Math.floor(100*slower/n):null,best:Math.min(previous??Infinity,elapsed),record:elapsed<(previous??Infinity)}
+ stats=!id.startsWith('u:')||('unranked' in r&&r.unranked)?{unranked:true}:{n,average,faster:n?Math.floor(100*slower/n):null,best:Math.min(previous??Infinity,elapsed),record:elapsed<(previous??Infinity)}
  }
  }
  return c.json({...view(state,seed,body.en,hard,level),level,board,stats,game,date})

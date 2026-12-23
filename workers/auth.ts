@@ -73,7 +73,7 @@ auth.get('/callback/google',async c=>{
  const token=crypto.randomUUID()+crypto.randomUUID()
  const jobs=[db.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(await digest(token),user.id,Date.now()+lifetime*1000)]
  if(login.guest){
- jobs.push(db.prepare('UPDATE OR IGNORE runs SET player=? WHERE player=?').bind(user.id,login.guest))
+ jobs.push(db.prepare(`UPDATE OR IGNORE runs SET player=?,state=CASE WHEN finished IS NULL THEN state ELSE json_set(state,'$.unranked',1) END WHERE player=?`).bind(user.id,login.guest))
  }
  await db.batch(jobs)
  setCookie(c,session,token,{...opts,maxAge:lifetime})

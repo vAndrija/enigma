@@ -106,8 +106,9 @@ try{
  }
  const done=await finish(false)
  assert.equal(done.stats.n,0)
- for(const [player,ms,points] of [['slow',300000,1000],['fast',10000,900]]){
- await db.prepare('INSERT INTO runs(player,game,state,rev,score,finished) VALUES (?,?,?,1,?,?)').bind(player,done.game,JSON.stringify({started:100}),points,100+ms).run()
+ for(const [player,ms,points] of [['slow',300000,1000],['fast',10000,900],['guest',1,1000],['imported',1,1000]]){
+ if(player!=='guest')await db.prepare('INSERT INTO profiles VALUES (?,?,?,?)').bind('u:'+player,player,player,player).run()
+ await db.prepare('INSERT INTO runs(player,game,state,rev,score,finished) VALUES (?,?,?,1,?,?)').bind(player==='guest'?crypto.randomUUID():'u:'+player,done.game,JSON.stringify({started:100,unranked:player==='imported'?1:0}),points,100+ms).run()
  }
  const replay=await (await call('/play','two',{level:'easy',begin:true})).json()
  assert.equal(replay.stats.average,155000)
@@ -115,6 +116,8 @@ try{
  assert.deepEqual(replay.board.map(x=>x.score),[1500,1400,1200])
  const daily=await (await call('/daily?level=easy','two')).json()
  assert.deepEqual(daily.board,replay.board)
+ const spectator=await (await call('/daily?level=easy','guest')).json()
+ assert.equal(spectator.personal,null);assert.equal(spectator.total,3)
  assert.equal(daily.total,3);assert.equal(daily.personal.place,1)
  assert.equal((await (await call('/daily?level=hard','two')).json()).board.length,0)
  const practiceRun=await finish(true)
