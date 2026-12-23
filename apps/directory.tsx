@@ -4,7 +4,6 @@ export const games:Record<string,string[]> = {
  month:['Mesečna misterija','Monthly mystery','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11V18H8Z'],
  studio:['Istražni sto','Case desk','M3 19V5H10L12 8H21V19ZM3 11H21'],
  news:['Kratke istrage','Short cases','M16 10A6 6 0 1 1 4 10A6 6 0 1 1 16 10M14 14L21 21M8 10L10 12L13 8'],
- escape:['Čekaonica','Waiting room','M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17'],
  night:['Noćna linija','Night line','M20 15A9 9 0 0 1 9 4A9 9 0 1 0 20 15ZM17 3V9M14 6H20'],
  sprint:['Lažna karta','Fake ticket','M3 5H21V10A2 2 0 0 0 21 14V19H3V14A2 2 0 0 0 3 10ZM15 5V7M15 11V13M15 17V19'],
  lab:['Poligon','Lab','M8 3H16M10 3V10L4 20H20L14 10V3M8 14H16'],
@@ -22,7 +21,6 @@ const captions:Record<string,string[]>={
  month:['Novi trag svakog dana','A new clue every day'],
  sprint:['Uoči razliku za 60 sekundi','Spot the odd ticket in 60s'],
  cup:['Jedan pokušaj nedeljno','One attempt per week'],
- escape:['Pronađi izlaz iz čekaonice','Find a way out'],
  duo:['Dva igrača, dve epohe','Two players, two eras'],
  relay:['Zajednička misija svih igrača','A community mission'],
  lab:['Svici, Signal i još četiri igre','Fireflies, Signal and four more'],
@@ -30,8 +28,8 @@ const captions:Record<string,string[]>={
  party:['Pronađi uljeza u grupi','Find the impostor']
 }
 const sets=[
- ['Sve','All','night','studio','duel','month','sprint','cup','escape','duo','news','lab','party','relay','train'],
- ['Istrage','Cases','studio','month','news','escape','train'],
+ ['Sve','All','night','studio','duel','month','sprint','cup','duo','news','lab','party','relay','train'],
+ ['Istrage','Cases','studio','month','news','train'],
  ['Brze igre','Quick play','night','sprint','lab'],
  ['Za društvo','Multiplayer','duel','duo','party','relay','cup'],
  ['Omiljene','Favorites']
@@ -52,7 +50,7 @@ export function Directory({en,page,go}:Props){
  return <nav className="toplinks">{[['train','home','Početna','Home'],['library','grid','Sve igre','All games'],['cup','cup','Turnir','Cup'],['rank','rank','Rang-lista','Rankings']].map(([id,icon,sr,english])=><button key={id} aria-current={page===id?'page':id==='library'&&Object.hasOwn(games,page)&&!['train','cup'].includes(page)?'true':undefined} onClick={()=>go(id)}><Icon id={icon}/>{en?english:sr}</button>)}</nav>
 }
 const colors:Record<string,string[]>={
- night:['#123961','#45cfd1'],studio:['#633231','#ffbc6d'],duel:['#413270','#b594fe'],month:['#742337','#ff795c'],sprint:['#66501e','#ffd575'],cup:['#57371b','#ffb93c'],escape:['#134941','#83e9ae'],duo:['#223573','#80adff'],news:['#673044','#ffa9aa'],lab:['#08514e','#62dfd6'],party:['#671d35','#ff669e'],relay:['#193952','#51c6f8'],train:['#603b37','#ff9958']
+ night:['#123961','#45cfd1'],studio:['#633231','#ffbc6d'],duel:['#413270','#b594fe'],month:['#742337','#ff795c'],sprint:['#66501e','#ffd575'],cup:['#57371b','#ffb93c'],duo:['#223573','#80adff'],news:['#673044','#ffa9aa'],lab:['#08514e','#62dfd6'],party:['#671d35','#ff669e'],relay:['#193952','#51c6f8'],train:['#603b37','#ff9958']
 }
 function Cover({id}:{id:string}){
  const [base,ink]=colors[id],dark='#0d1526'
@@ -88,7 +86,7 @@ export function Library({en,go,full=false}:Omit<Props,'page'>&{full?:boolean}){
  {full&&<><button className="arcadeEntry" onClick={()=>go('arcade')}><span aria-hidden="true">◈</span><div><b>{en?'Signal room':'Šifarnica'}</b><small>{en?'30 puzzle types · 300 levels':'30 vrsta zagonetki · 300 nivoa'}</small></div><Icon id="arrow"/></button>
  <div className="chips">{sets.map((set,i)=><button key={i} aria-pressed={i===group} onClick={()=>G(i)}>{i===4&&<Icon id="heart"/>}{set[+en]}</button>)}</div>
  </>}
- <div className="gallery">{(full?filtered:['lab','night','escape']).map(id=>{
+ <div className="gallery">{(full?filtered:['lab','night','month']).map(id=>{
  const liked=stars.includes(id)
  return <div className="tile" key={id}><button className="gameOpen" data-id={id} onClick={()=>go(id)}><Cover id={id}/><span>{games[id][+en]}<Icon id="arrow"/></span><em>{captions[id][+en]}</em></button>
  <button className="star" aria-label={(en?'Favorite ':'Omiljeno ')+games[id][+en]} aria-pressed={liked} onClick={()=>{const next=liked?stars.filter(x=>x!==id):[...stars,id];S(next);try{localStorage.enigmaStars=JSON.stringify(next)}catch{}}}><Icon id="heart" fill={liked}/></button></div>

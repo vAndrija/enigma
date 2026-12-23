@@ -121,12 +121,13 @@ test('time bands, cutoffs and penalties',()=>{
 })
 
 import {scenes,ids,challenge,seasonDay} from './packages/season100.ts'
-test('100 days, 13 modes and distinct solvable question formats',()=>{
+test('100 days, 12 modes and distinct solvable question formats',()=>{
  assert.equal(scenes.length,100)
  assert.equal(new Set(scenes).size,100)
  assert.equal(seasonDay('2026-12-22'),1)
  assert.equal(seasonDay('2027-03-31'),100)
- assert.equal(ids.length,13)
+ assert.equal(ids.length,12)
+ assert.ok(!ids.includes('escape'))
  for(const id of ids){
  const qs=scenes.map((_,i)=>challenge(id,i+1))
  assert.equal(new Set(qs.map(q=>q.question)).size,100)

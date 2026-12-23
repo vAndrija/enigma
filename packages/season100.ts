@@ -105,11 +105,13 @@ U kabini je dnevnik snimanja grada pre potapanja.
 Nestali vagon je pokretna arhiva, a putnici su njeni čuvari.
 Slaganjem poslednjeg kadra vraćaš ime gradu sa stare karte — Vidik.`.split('\n')
 export const ids=Object.keys(modes)
+// Preserve the original challenge seeds after retiring slot 6.
+export function seedIndex(mode:string){const i=ids.indexOf(mode);return i>=6?i+1:i}
 export function seasonDay(date:string){return 1+Math.floor((Date.parse(date)-Date.parse(premiere))/86400000)}
 const titles=['Red vožnje','Forenzika','Dve centrale','Arhiv','Trasa','Kontrola karata','Brava','Lažni iskaz','Izgubljeni paket','Vidno polje','Sudijski zapisnik','Alibi','Dvostruka igra']
 const time=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 export function challenge(mode:string,n:number,variant=0){
- const i=ids.indexOf(mode)
+ const i=seedIndex(mode)
  if(i<0||!Number.isInteger(n)||n<1||n>100)throw Error('invalid')
  let state=(n*31337+i*7919+variant*4391)>>>0
  const rand=(m:number)=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state*m/4294967296)}
@@ -152,15 +154,6 @@ export function challenge(mode:string,n:number,variant=0){
  const atIndex=1+rand(5)
  passes[atIndex]++
  return task('Jedan broj kvari pravilan niz. Upiši njegovu ispravnu vrednost.\n'+passes.join(' · '),passes[atIndex]-1,'Razlika susednih brojeva mora biti '+(v+2)+'.')
- }
- case 'escape':{
- const icons=['◆','♣','★','☀','▲','●']
- const keys=Array.from({length:4},()=>icons.splice(rand(icons.length),1)[0])
- const digits=[1,2,3,4,5,6,7,8,9]
- const pins=keys.map(()=>digits.splice(rand(digits.length),1)[0])
- const links=[0,1,2].map(j=>keys[j]+' → '+keys[j+1])
- const rev=n%2===0
- return task('Vrata '+ref+'. Složi simbole prateći strelice, pa unesi njihove cifre '+(rev?'od kraja ka početku.':'od početka ka kraju.')+'\n'+[links[1],links[2],links[0]].join('   ')+'\n'+[3,1,0,2].map(j=>keys[j]+' = '+pins[j]).join('  '),(rev?pins.reverse():pins).join(''),'Početni simbol je jedini bez ulazne strelice. To je '+keys[0]+'.')
  }
  case 'party':{
  const suspects=[a,a+b,a+b+c]

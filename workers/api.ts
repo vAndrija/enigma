@@ -10,7 +10,6 @@ export {LiveRoom} from './live.ts'
 import {duel} from './duel.ts'
 import {event} from './event.ts'
 import {salon} from './salon.ts'
-import {escape} from './escape.ts'
 import {files} from './files.ts'
 import {hub} from './hub.ts'
 import {player,auth} from './auth.ts'
@@ -30,7 +29,6 @@ app.route('/leagues',leagues)
 app.route('/files',files)
 app.route('/duel',duel)
 app.route('/salon',salon)
-app.route('/escape',escape)
 app.route('/event',event)
 app.on('GET',['/', '/admin'],c=>{c.header('Cache-Control','no-store');return c.html(html)})
 async function seedFor(db:D1Database,key:string){

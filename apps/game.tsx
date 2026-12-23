@@ -9,7 +9,7 @@ import {Guide} from "./guide"
 import {News,Bonus} from './news'
 import {Duel} from './duel'
 import {Lab} from './lab'
-import {Party,Escape,Relay} from './party'
+import {Party,Relay} from './party'
 import {Hub,Express} from './hub'
 import {Studio} from './studio'
 import {Profile} from './profile'
@@ -34,6 +34,7 @@ if(pending&&/^#(duo|room|duel)-[a-f0-9-]+$/.test(pending)&&!location.hash&&!loca
 function route(){
  if(location.pathname==='/admin')return 'admin'
  const id=location.hash.slice(1)
+ if(id==='escape')return 'library'
  if(Object.hasOwn(games,id)||id==='arcade'||id==='library'||id==='rank')return id
  if(id.startsWith('room-'))return 'party'
  return ['duo','duel','sprint'].find(x=>id.startsWith(x+'-'))||'train'
@@ -119,7 +120,7 @@ function App(){
  const sec=s?Math.max(0,Math.floor(((s.finished??now+(s.offset||0))-s.started)/1000)):0
  return <main className="desk" data-page={page} data-playing={!!s} data-level={tier}><header><button className="brand" aria-label={en?"Enigma home":"Enigma početna"} onClick={()=>go('train')}><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ad9aff" d="M18 0L36 18L18 36L0 18Z"/><path fill="#181729" d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15Z"/><circle cx="18" cy="18" r="3" fill="#133c39"/></svg> ENIGMA</strong></button><Directory en={en} page={page} go={go}/><Profile en={en} go={go}/><button disabled={busy} onClick={()=>E(!en)}>{en?'SR':'EN'} ⇄</button></header>
 
- <div className="middle" key={visit}><Guide page={page} en={en}/>  {page==='arcade'?<Arcade en={en} back={library}/>:page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={library}/>:page==='duel'?<Duel en={en} level={level} back={library}/>:page==='lab'?<Lab en={en} back={library}/>:page==='relay'?<Relay en={en} back={library}/>:page==='party'?<Party en={en} back={library}/>:page==='escape'?<Escape en={en} back={library}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={library}/>:<>
+ <div className="middle" key={visit}><Guide page={page} en={en}/>  {page==='arcade'?<Arcade en={en} back={library}/>:page==='library'?<Library en={en} go={go} full/>:page==='rank'?<><h2>{t('Rang-lista i napredak','Leaderboard and progress')}</h2><Hub en={en} refresh={page}/></>:page==='admin'||page==='news'?<News en={en} admin={page==='admin'}/>:page==='night'?<Night en={en}/>:page==='sprint'?<Flash en={en}/>:page==='month'?<Monthly key={String(en)} en={en} back={library}/>:page==='duel'?<Duel en={en} level={level} back={library}/>:page==='lab'?<Lab en={en} back={library}/>:page==='relay'?<Relay en={en} back={library}/>:page==='party'?<Party en={en} back={library}/>:page!=='train'&&!cup?<Studio en={en} duo={page==='duo'} back={library}/>:<>
  {cup?<><small>ENIGMA {t('KUP','CUP')}　/　{ranking?.game.slice(4)}</small><GameTitle id="cup">{t('Nedeljni turnir','Weekly cup')}</GameTitle>
  {!s&&<><p>{t('Jedan pokušaj po profilu. Prvo bodovi, zatim kraće vreme od starta, uključujući pauze. Novi turnir ponedeljkom u ponoć po Beogradu.','One entry per profile. Highest score wins, then fastest time including breaks. Resets Monday at midnight in Belgrade.')}</p>
  {ranking&&!ranking.signed&&<p>{t('Prijavi se za učešće.','Sign in to compete.')}</p>}

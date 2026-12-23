@@ -1,13 +1,13 @@
 import React,{useState} from 'react'
-import {challenge,chapters,scenes,ids,seasonDay} from '../packages/season100'
+import {challenge,chapters,scenes,ids,seedIndex,seasonDay} from '../packages/season100'
 import {feedback} from './feedback'
 const messages=['PRONAĐI SAT','PRATI RADIO','OKVIR SLIKE','PRONAĐI LIK','KLJUČ SOBE 7','TRAŽI TUNEL','SIĐI U METRO','NAĐI TRAKU 2','PRONAĐI VOZ','OVO JE VIDIK'].map(x=>x.replaceAll(' ',''))
 const paths:Record<string,string[]>={
- studio:['studio','news','sprint','party','month','night','lab','duo','train','escape'],
- party:['party','sprint','studio','duo','news','night','train','lab','duel','escape'],
- duo:['duo','night','lab','relay','month','duel','studio','train','news','escape'],
- duel:['duel','sprint','cup','lab','night','relay','party','duo','studio','escape'],
- news:['news','party','studio','sprint','train','month','lab','night','duo','escape']
+ studio:['studio','news','sprint','party','month','night','lab','duo','train','duel'],
+ party:['party','sprint','studio','duo','news','night','train','lab','duel','relay'],
+ duo:['duo','night','lab','relay','month','duel','studio','train','news','sprint'],
+ duel:['duel','sprint','cup','lab','night','relay','party','duo','studio','month'],
+ news:['news','party','studio','sprint','train','month','lab','night','duo','duel']
 }
 export function Season({page}:{page:string}){
  if(!ids.includes(page))return null
@@ -22,8 +22,8 @@ function SeasonPanel({page,current}:{page:string,current:number}){
  const [stage,S]=useState(Math.min(done,9)),[campaign,C]=useState(false),[day,N]=useState(current)
  const [message,M]=useState(''),[answer,A]=useState(''),[,update]=useState(0)
  const mode=campaign?path[stage]:page
- const n=campaign?1+((ids.indexOf(page)*7+stage*9)%100):day
- const q=challenge(mode,n,campaign?ids.indexOf(page)+1:0)
+ const n=campaign?1+((seedIndex(page)*7+stage*9)%100):day
+ const q=challenge(mode,n,campaign?seedIndex(page)+1:0)
  const key='vidik-'+page+'-'+day
  const solved=campaign?stage<done:!!localStorage[key]
  const solvedOn=(d:number)=>ids.filter(id=>localStorage['vidik-'+id+'-'+d]).length
@@ -37,7 +37,7 @@ function SeasonPanel({page,current}:{page:string,current:number}){
  {campaign?<><small>Samostalni zadaci · Na ovom uređaju · Nivo {stage+1}/10</small>
  <div className="steps">{path.map((_,i)=><button key={i} disabled={i>done} aria-pressed={stage===i} onClick={()=>{S(i);reset()}}>{i<done?'✓':i+1}</button>)}</div></>:<>
  <select aria-label="Arhiva 100 dana" value={day} onChange={e=>{N(+e.target.value);reset()}}>{Array.from({length:current},(_,i)=>current-i).map(d=><option key={d} value={d}>Dan {d} · {chapters[Math.floor((d-1)/10)]} {localStorage['vidik-'+page+'-'+d]?'✓':''}</option>)}</select>
- <p>{scenes[day-1]}</p><small>{count}/13 tragova · Tri igre dnevno otkrivaju deo poruke. Napredak ostaje na uređaju.</small><span className="fragment">{phrase}</span></>}
+ <p>{scenes[day-1]}</p><small>{count}/{ids.length} tragova · Tri igre dnevno otkrivaju deo poruke. Napredak ostaje na uređaju.</small><span className="fragment">{phrase}</span></>}
  <h3>{q.title}</h3><p>{q.question}</p>
  {solved?<><p role="status">✓ {q.answer} · {q.why}</p>
  {campaign&&(stage<9?<button onClick={()=>{S(stage+1);reset()}}>Sledeći nivo →</button>:<p>🔒 Nivo 11 · ENIGMA+</p>)}

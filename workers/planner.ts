@@ -71,6 +71,7 @@ export function assemble(base:Pick<Story,'title'|'scene'|'choices'>,seed:number,
 }
 export async function fill(db:D1Database){
  const days=dates(day())
+ await db.prepare("UPDATE lineup SET mode='news' WHERE mode='escape' AND story IS NULL AND date BETWEEN ? AND ?").bind(days[0],days[29]).run()
  const missing=await db.prepare('SELECT count(*) total FROM lineup WHERE date BETWEEN ? AND ?').bind(days[0],days[29]).first<number>('total')
  if(missing!==30)await db.batch(days.map(date=>db.prepare('INSERT OR IGNORE INTO lineup(date,mode) VALUES(?,?)').bind(date,modeFor(date))))
  return days
